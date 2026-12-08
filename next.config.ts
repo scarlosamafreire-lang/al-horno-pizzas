@@ -4,6 +4,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
+  devIndicators: false,
   experimental: { agentUpgrade: false },
   reactStrictMode: true,
   serverExternalPackages: ["pg", "node-forge"],

@@ -1,0 +1,7 @@
+# npx tsc --noEmit && npm run build   (2026-12-08T05:53:09Z)
+tsc: sin errores
+✓ Running next.config.ts took 31ms
+✓ Compiled successfully in 708ms
+✓ Generating static pages using 3 workers (26/26) in 141ms
+Route (app)
+ƒ Proxy (Middleware)

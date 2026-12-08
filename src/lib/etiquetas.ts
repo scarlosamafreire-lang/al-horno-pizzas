@@ -24,8 +24,11 @@ export const ACCION_CIERRE: Record<string, { accion: string; texto: string }> = 
 };
 
 export const usd = (c: number | string | null | undefined) => (c == null || c === "" ? "—" : `$${(Number(c) / 100).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
-export const hora = (d: string | Date | null | undefined) => (d ? new Date(d).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil" }) : "—");
-export const fecha = (d: string | Date | null | undefined) => (d ? new Date(d).toLocaleDateString("es-EC", { day: "2-digit", month: "short", year: "numeric", timeZone: "America/Guayaquil" }) : "—");
+export const hora = (d: string | Date | null | undefined) => (d ? new Date(d).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil", hourCycle: "h23" }) : "—");
+export const fecha = (d: string | Date | null | undefined) => (d ? new Date(d).toLocaleDateString("es-EC", { day: "2-digit", month: "short", year: "numeric", timeZone: "America/Guayaquil", hourCycle: "h23" }) : "—");
 export const fechaHora = (d: string | Date | null | undefined) => (d ? `${fecha(d)} ${hora(d)}` : "—");
 export const cantidad = (n: number | string, unidad: string) => `${Number(n).toLocaleString("es-EC", { maximumFractionDigits: 3 })} ${unidad}`;
 export const hoyEc = () => new Date(Date.now() - 5 * 3600_000).toISOString().slice(0, 10);
+
+/** "1 pedido", "3 pedidos": evita plurales rotos en textos con cantidades. */
+export const cuenta = (n: number, singular: string, plural: string) => `${n} ${n === 1 ? singular : plural}`;

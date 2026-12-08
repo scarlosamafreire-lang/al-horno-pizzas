@@ -1,0 +1,32 @@
+# npx playwright test --trace off   (2026-12-08T05:52:49Z) — dispositivos EMULADOS
+
+Running 26 tests using 1 worker
+
+  ✓   1 [escritorio] › tests/e2e/circuito-ui.spec.ts:8:1 › venta en mostrador para servir: POS → cobro → cocina → servir → Tracker (3.5s)
+  ✓   2 [escritorio] › tests/e2e/matriz.spec.ts:31:70 › mostrador × 4 modalidades › mostrador · para_llevar (171ms)
+  ✓   3 [escritorio] › tests/e2e/matriz.spec.ts:31:70 › mostrador × 4 modalidades › mostrador · servir (146ms)
+  ✓   4 [escritorio] › tests/e2e/matriz.spec.ts:31:70 › mostrador × 4 modalidades › mostrador · retirar (175ms)
+  ✓   5 [escritorio] › tests/e2e/matriz.spec.ts:31:70 › mostrador × 4 modalidades › mostrador · domicilio (257ms)
+  ✓   6 [escritorio] › tests/e2e/matriz.spec.ts:39:3 › mostrador × 4 modalidades › servir sin mesa y domicilio sin dirección se rechazan (60ms)
+  ✓   7 [escritorio] › tests/e2e/matriz.spec.ts:47:45 › WhatsApp › whatsapp · retirar: transferencia verificada por caja, comanda única (308ms)
+  ✓   8 [escritorio] › tests/e2e/matriz.spec.ts:47:45 › WhatsApp › whatsapp · domicilio: transferencia verificada por caja, comanda única (264ms)
+  ✓   9 [escritorio] › tests/e2e/matriz.spec.ts:62:46 › WhatsApp › whatsapp · para_llevar no se admite (31ms)
+  ✓  10 [escritorio] › tests/e2e/matriz.spec.ts:62:46 › WhatsApp › whatsapp · servir no se admite (48ms)
+  ✓  11 [escritorio] › tests/e2e/matriz.spec.ts:65:3 › WhatsApp › bot simulado: conversación, captura que no confirma, mensaje de estado (176ms)
+  ✓  12 [escritorio] › tests/e2e/matriz.spec.ts:79:5 › plataformas (adaptadores desactivados; simulador y contingencia manual) › pedidosya · retirar: reenvío idempotente, aceptar sin transferencia, cierre propio (184ms)
+  ✓  13 [escritorio] › tests/e2e/matriz.spec.ts:79:5 › plataformas (adaptadores desactivados; simulador y contingencia manual) › pedidosya · domicilio: reenvío idempotente, aceptar sin transferencia, cierre propio (197ms)
+  ✓  14 [escritorio] › tests/e2e/matriz.spec.ts:79:5 › plataformas (adaptadores desactivados; simulador y contingencia manual) › ubereats · retirar: reenvío idempotente, aceptar sin transferencia, cierre propio (212ms)
+  ✓  15 [escritorio] › tests/e2e/matriz.spec.ts:79:5 › plataformas (adaptadores desactivados; simulador y contingencia manual) › ubereats · domicilio: reenvío idempotente, aceptar sin transferencia, cierre propio (231ms)
+  ✓  16 [escritorio] › tests/e2e/matriz.spec.ts:94:3 › plataformas (adaptadores desactivados; simulador y contingencia manual) › contingencia: caja registra a mano un pedido que el adaptador no recibió (59ms)
+  ✓  17 [escritorio] › tests/e2e/matriz.spec.ts:102:93 › plataformas (adaptadores desactivados; simulador y contingencia manual) › pedidosya · para_llevar no se admite (52ms)
+  ✓  18 [escritorio] › tests/e2e/matriz.spec.ts:102:93 › plataformas (adaptadores desactivados; simulador y contingencia manual) › pedidosya · servir no se admite (42ms)
+  ✓  19 [escritorio] › tests/e2e/matriz.spec.ts:102:93 › plataformas (adaptadores desactivados; simulador y contingencia manual) › ubereats · para_llevar no se admite (56ms)
+  ✓  20 [escritorio] › tests/e2e/matriz.spec.ts:102:93 › plataformas (adaptadores desactivados; simulador y contingencia manual) › ubereats · servir no se admite (51ms)
+  ✓  21 [escritorio] › tests/e2e/matriz.spec.ts:108:3 › seguridad y permisos de punta a punta › sin sesión: 401; sin cabecera de la aplicación: 403; rol sin permiso: 403 y página bloqueada (1.0s)
+  ✓  22 [escritorio] › tests/e2e/matriz.spec.ts:126:3 › seguridad y permisos de punta a punta › webhooks reales desactivados responden 423 y no crean pedidos (34ms)
+  ✓  23 [escritorio] › tests/e2e/matriz.spec.ts:132:3 › seguridad y permisos de punta a punta › Tracker público: no expone datos personales; enlace revocado deja de funcionar (352ms)
+  ✓  24 [escritorio] › tests/e2e/matriz.spec.ts:152:3 › seguridad y permisos de punta a punta › cabeceras de seguridad en las páginas (29ms)
+  ✓  25 [tablet] › tests/e2e/circuito-ui.spec.ts:8:1 › venta en mostrador para servir: POS → cobro → cocina → servir → Tracker (3.9s)
+  ✓  26 [telefono] › tests/e2e/circuito-ui.spec.ts:8:1 › venta en mostrador para servir: POS → cobro → cocina → servir → Tracker (3.8s)
+
+  26 passed (17.6s)

@@ -1,0 +1,25 @@
+# npm run seguridad:escaneo   (2026-12-08T05:53:07Z)
+{
+  "fecha": "2026-12-08T05:53:08.305Z",
+  "dependencias": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "archivos_revisados": 147,
+  "rutas_api": 27,
+  "rutas_publicas": [
+    "src/app/api/sesion/route.ts",
+    "src/app/api/t/[token]/route.ts",
+    "src/app/api/webhooks/whatsapp/route.ts",
+    "src/app/api/webhooks/ubereats/route.ts",
+    "src/app/api/webhooks/pedidosya/route.ts",
+    "src/app/api/eventos/route.ts"
+  ],
+  "hallazgos": [],
+  "criticos": 0,
+  "altos": 0
+}

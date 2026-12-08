@@ -5,13 +5,15 @@ type Paso = { clave: string; titulo: string; detalle: string; estado: "hecho" | 
 type Datos = { numero: number; canal: string; modalidad: string; estado: string; cancelado: boolean; pasos: Paso[]; negocio: string;
   tiempo: { desde: string; eta_min: number | null; eta_max: number; estimado_listo: string } | null; hora_pactada: string | null; items: { cantidad: number; descripcion: string }[]; actualizado: string };
 
-const hora = (d: string) => new Date(d).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil" });
+const cuentaProductos = (n: number) => `${n} ${n === 1 ? "producto" : "productos"}`;
+const hora = (d: string) => new Date(d).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil", hourCycle: "h23" });
 const MOD: Record<string, string> = { para_llevar: "Para llevar", servir: "Para servir en el local", retirar: "Para retirar", domicilio: "A domicilio" };
 
 export function Seguimiento({ token, inicial }: { token: string; inicial: Datos | null }) {
   const [d, setD] = useState<Datos | null>(inicial);
   const [sinConexion, setSinConexion] = useState(false);
-  const [ahora, setAhora] = useState(() => Date.now());
+  // el primer render usa la hora del servidor para que la hidratación coincida; luego avanza con el reloj local
+  const [ahora, setAhora] = useState(() => (inicial ? new Date(inicial.actualizado).getTime() : 0));
   useEffect(() => {
     if (!inicial) return;
     const cargar = async () => {
@@ -23,6 +25,7 @@ export function Seguimiento({ token, inicial }: { token: string; inicial: Datos 
       } catch { setSinConexion(true); }
     };
     const t = setInterval(cargar, 15000);
+    setAhora(Date.now());
     const reloj = setInterval(() => setAhora(Date.now()), 30000);
     document.addEventListener("visibilitychange", cargar);
     return () => { clearInterval(t); clearInterval(reloj); document.removeEventListener("visibilitychange", cargar); };
@@ -66,7 +69,7 @@ export function Seguimiento({ token, inicial }: { token: string; inicial: Datos 
         </ol>
 
         <details className="mt-8 rounded-xl bg-papel border border-linea p-4">
-          <summary className="font-semibold cursor-pointer min-h-8">Tu pedido ({d.items.reduce((s, i) => s + i.cantidad, 0)} productos)</summary>
+          <summary className="font-semibold cursor-pointer min-h-8">Tu pedido ({cuentaProductos(d.items.reduce((s, i) => s + i.cantidad, 0))})</summary>
           <ul className="mt-2 text-[15px]">{d.items.map((i, k) => <li key={k}><span className="num font-semibold">{i.cantidad}×</span> {i.descripcion}</li>)}</ul>
         </details>
         <p className="text-[13px] text-oregano mt-6">{sinConexion ? "Sin conexión: se actualizará al volver la señal." : `Se actualiza solo. Última consulta ${hora(d.actualizado)}.`} Este enlace es personal: no lo compartas.</p>

@@ -4,7 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useDatos } from "@/lib/cliente";
-import { CANAL, ESTADO, MODALIDAD, hoyEc, usd } from "@/lib/etiquetas";
+import { CANAL, ESTADO, MODALIDAD, cuenta, hoyEc, usd } from "@/lib/etiquetas";
 import { Cargando, Encabezado, ErrorCarga, Nota, Panel, Pestanas } from "@/components/ui";
 
 type Datos = {
@@ -30,16 +30,18 @@ export function Tablero() {
   const f = datos.finanzas;
   const a = datos.alertas;
   const alertas = [
-    a.transferencias?.length && { texto: `${a.transferencias.length} transferencias por verificar`, href: "/caja" },
-    a.externos_por_aceptar?.length && { texto: `${a.externos_por_aceptar.length} pedidos de plataforma por aceptar`, href: "/caja" },
-    a.demorados?.length && { texto: `${a.demorados.length} pedidos pasaron su tiempo estimado`, href: "/cocina" },
-    a.impresion?.length && { texto: `${a.impresion.length} impresiones con error o sin confirmar`, href: "/impresion" },
+    a.transferencias?.length && { texto: cuenta(a.transferencias.length, "transferencia por verificar", "transferencias por verificar"), href: "/caja" },
+    a.externos_por_aceptar?.length && { texto: cuenta(a.externos_por_aceptar.length, "pedido de plataforma por aceptar", "pedidos de plataforma por aceptar"), href: "/caja" },
+    a.demorados?.length && { texto: cuenta(a.demorados.length, "pedido pasó su tiempo estimado", "pedidos pasaron su tiempo estimado"), href: "/cocina" },
+    a.impresion?.length && { texto: cuenta(a.impresion.length, "impresión con error o sin confirmar", "impresiones con error o sin confirmar"), href: "/impresion" },
     a.stock_bajo?.length && { texto: `Stock bajo: ${a.stock_bajo.slice(0, 4).map((x) => x.nombre).join(", ")}${a.stock_bajo.length > 4 ? "…" : ""}`, href: "/inventario" },
-    a.lotes_vencidos?.length && { texto: `${a.lotes_vencidos.length} lotes vencidos con existencia: registrar merma`, href: "/inventario" },
-    a.lotes_por_vencer?.length && { texto: `${a.lotes_por_vencer.length} lotes vencen en 3 días`, href: "/inventario" },
-    a.fiscal_pendiente?.length && { texto: `${a.fiscal_pendiente.length} ventas cobradas sin comprobante autorizado`, href: "/facturacion" },
+    a.lotes_vencidos?.length && { texto: cuenta(a.lotes_vencidos.length, "lote vencido con existencia: registrar merma", "lotes vencidos con existencia: registrar merma"), href: "/inventario" },
+    a.lotes_por_vencer?.length && { texto: cuenta(a.lotes_por_vencer.length, "lote vence en 3 días", "lotes vencen en 3 días"), href: "/inventario" },
+    a.fiscal_pendiente?.length && { texto: cuenta(a.fiscal_pendiente.length, "venta cobrada sin comprobante autorizado", "ventas cobradas sin comprobante autorizado"), href: "/facturacion" },
   ].filter(Boolean) as { texto: string; href: string }[];
   const maxHora = Math.max(1, ...datos.horas.map((h) => Number(h.total)));
+  // horario habitual 11–23 h, ampliado si hubo ventas fuera de él
+  const hDesde = Math.min(11, ...datos.horas.map((h) => h.hora)), hHasta = Math.max(23, ...datos.horas.map((h) => h.hora));
   const maxCanal = Math.max(1, ...datos.por_canal.map((c) => Number(c.total)));
   return (
     <div>
@@ -57,7 +59,7 @@ export function Tablero() {
           <Panel titulo="Ventas por hora">
             {datos.horas.length === 0 ? <p className="text-oregano">Todavía no hay ventas en este período.</p> : (
               <div className="flex items-end gap-1 h-44 pt-4" role="img" aria-label={`Ventas por hora: ${datos.horas.map((h) => `${h.hora}h ${usd(h.total)}`).join(", ")}`}>
-                {Array.from({ length: 13 }, (_, i) => i + 11).map((hr) => {
+                {Array.from({ length: hHasta - hDesde + 1 }, (_, i) => i + hDesde).map((hr) => {
                   const h = datos.horas.find((x) => x.hora === hr);
                   const v = Number(h?.total ?? 0);
                   return (
@@ -88,7 +90,7 @@ export function Tablero() {
             <ul className="flex flex-col gap-3">{["mostrador", "whatsapp", "pedidosya", "ubereats"].map((c) => {
               const x = datos.por_canal.find((y) => y.canal === c);
               const v = Number(x?.total ?? 0);
-              return <li key={c}><div className="flex justify-between text-[14px]"><span>{CANAL[c]} <span className="text-oregano">· {x?.pedidos ?? 0} pedidos</span></span><span className="num font-semibold">{usd(v)}</span></div>
+              return <li key={c}><div className="flex justify-between text-[14px]"><span>{CANAL[c]} <span className="text-oregano">· {cuenta(x?.pedidos ?? 0, "pedido", "pedidos")}</span></span><span className="num font-semibold">{usd(v)}</span></div>
                 <div className="h-2.5 rounded-full bg-harina-2 mt-1"><div className="h-full rounded-full bg-carbon-2" style={{ width: `${(v / maxCanal) * 100}%` }} /></div></li>;
             })}</ul>
             <p className="text-[14px] mt-4 text-carbon-2">Por modalidad: {datos.por_modalidad.length ? datos.por_modalidad.map((m) => `${MODALIDAD[m.modalidad]} ${m.pedidos}`).join(" · ") : "sin pedidos"}</p>

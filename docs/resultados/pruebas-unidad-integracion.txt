@@ -1,0 +1,38 @@
+# npx vitest run --reporter=verbose   (2026-12-08T05:52:46Z)
+
+ RUN  v5.1.2 /home/user/al-horno-pizzas
+
+ ✓ tests/int/modulos.test.ts > recetas versionadas (solo propietaria o delegado) > nueva versión: caja y administración sin delegación no pueden; aprobada cambia la fórmula sin tocar pedidos ya emitidos 44ms
+ ✓ tests/int/modulos.test.ts > compras y lotes > recepción parcial crea lote con caducidad y kardex; no se recibe más de lo pedido 9ms
+ ✓ tests/int/modulos.test.ts > plataformas: firma, reenvío, cancelación y liquidación > evento repetido se ignora; cancelación de la plataforma es idempotente; la liquidación concilia bruto, comisión y neto 52ms
+ ✓ tests/int/modulos.test.ts > conciliación bancaria > el extracto concilia la transferencia confirmada por caja; filas repetidas no se duplican 27ms
+ ✓ tests/int/modulos.test.ts > bot de WhatsApp (simulador local, sin envío real) > conversación completa → pedido pendiente de pago; captura sola no confirma; mensaje repetido se ignora; derivación a persona 39ms
+ ✓ tests/int/modulos.test.ts > sesiones y cuentas > clave incorrecta con mensaje genérico, bloqueo tras intentos fallidos, sesión revocada y cambio de rol invalida sesiones 664ms
+ ✓ tests/int/pedidos.test.ts > consumo exacto por fórmula > una Margarita mediana tradicional para llevar consume la fórmula congelada; dos consumen exactamente el doble 78ms
+ ✓ tests/int/pedidos.test.ts > consumo exacto por fórmula > para servir no consume caja (empaque según modalidad) y exige mesa 38ms
+ ✓ tests/int/pedidos.test.ts > consumo exacto por fórmula > el precio lo calcula el servidor (tamaño + extras) y el cupón se valida 31ms
+ ✓ tests/int/pedidos.test.ts > WhatsApp → transferencia verificada por caja → comanda única > flujo completo con tracker sincronizado 49ms
+ ✓ tests/int/pedidos.test.ts > WhatsApp → transferencia verificada por caja → comanda única > reserva vencida y pago tardío: vuelve a verificar disponibilidad antes de la comanda 17ms
+ ✓ tests/int/pedidos.test.ts > concurrencia e integridad > dos pedidos simultáneos por las últimas unidades: uno pasa, el otro falla y el stock nunca queda negativo 10ms
+ ✓ tests/int/pedidos.test.ts > concurrencia e integridad > la base rechaza stock negativo aunque se salte la aplicación 3ms
+ ✓ tests/int/pedidos.test.ts > concurrencia e integridad > una solicitud repetida con la misma clave no duplica el pedido 20ms
+ ✓ tests/int/pedidos.test.ts > plataformas externas > PedidosYa: reenvío no duplica; ingreso manual con el mismo id se rechaza; aceptar emite una comanda sin exigir transferencia 25ms
+ ✓ tests/int/pedidos.test.ts > plataformas externas > Uber Eats con mapeo incompleto no se puede aceptar 2ms
+ ✓ tests/int/pedidos.test.ts > cancelaciones > antes de la comanda libera reservas; después registra merma sin devolver stock 28ms
+ ✓ tests/int/pedidos.test.ts > impresión de comandas > una comanda original por pedido; falla de impresora no duplica ni reinicia el reloj; copia autorizada 47ms
+ ✓ tests/int/pedidos.test.ts > cobro, facturación simulada y cierre de caja > cobra, factura (simulada, sin validez) y no duplica documentos 199ms
+ ✓ tests/int/pedidos.test.ts > cobro, facturación simulada y cierre de caja > consumidor final no supera USD 50 26ms
+ ✓ tests/int/pedidos.test.ts > cobro, facturación simulada y cierre de caja > el arqueo detecta diferencias y exige explicación 5ms
+ ✓ tests/unit/seguridad.test.ts > firmas de webhooks > Meta (X-Hub-Signature-256): acepta la firma correcta y rechaza cuerpo alterado, prefijo ausente o secreto vacío 2ms
+ ✓ tests/unit/seguridad.test.ts > firmas de webhooks > Uber (X-Uber-Signature HMAC-SHA256 hex) y PedidosYa (Bearer provisional) 0ms
+ ✓ tests/unit/seguridad.test.ts > matriz de permisos (mínimo privilegio) > cada rol solo tiene permisos conocidos y la propietaria los tiene todos 3ms
+ ✓ tests/unit/seguridad.test.ts > matriz de permisos (mínimo privilegio) > separación de funciones 0ms
+ ✓ tests/unit/seguridad.test.ts > matriz de permisos (mínimo privilegio) > consulta es de solo lectura 0ms
+ ✓ tests/unit/seguridad.test.ts > Tracker: final distinto por modalidad > entregado en mostrador, servido, retirado y entregado a domicilio 2ms
+ ✓ tests/unit/seguridad.test.ts > Tracker: final distinto por modalidad > WhatsApp muestra el paso de pago y no avanza sin verificación 0ms
+
+ Test Files  3 passed (3)
+      Tests  28 passed (28)
+   Start at  05:52:46
+   Duration  2.62s (tests 93%, import 5%, transform 2%)
+

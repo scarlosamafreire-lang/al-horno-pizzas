@@ -1,0 +1,4 @@
+# npm run respaldo:simulacro   (2026-12-08T05:53:08Z)
+{"archivo":"backups/ahp-20261208-055308.ahpbak","bytes_sql":700708,"bytes_cifrado":700760,"sha256_cifrado":"(omitido)","tablas":48}
+{"restaurado_en":"al_horno_restauracion","tablas":48,"filas":2063,"diferencias":[],"simulacro":true}
+{"simulacro":"correcto","alteracion_detectada":true,"llave_incorrecta_rechazada":true,"texto_plano_en_archivo":false}

@@ -18,6 +18,7 @@
     "test:e2e": "playwright test --trace off",
     "respaldo:crear": "tsx scripts/respaldo.ts crear",
     "respaldo:restaurar": "tsx scripts/respaldo.ts restaurar",
+    "respaldo:simulacro": "tsx scripts/respaldo.ts simulacro",
     "seguridad:escaneo": "tsx scripts/escaneo-seguridad.ts",
     "capturas": "tsx scripts/capturas.ts"
   },

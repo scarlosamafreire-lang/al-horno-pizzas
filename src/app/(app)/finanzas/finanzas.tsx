@@ -3,7 +3,7 @@
 // plataformas y conciliación bancaria. Informativo: no reemplaza la contabilidad formal.
 import { useState } from "react";
 import { api, useDatos } from "@/lib/cliente";
-import { CANAL, fecha, hoyEc, usd } from "@/lib/etiquetas";
+import { CANAL, fecha, cuenta, hoyEc, usd } from "@/lib/etiquetas";
 import { Boton, Campo, Cargando, Dialogo, Encabezado, EntradaDolares, ErrorCarga, Insignia, Nota, Panel, Pestanas, Vacio } from "@/components/ui";
 import { usePuede } from "@/components/marco";
 
@@ -42,7 +42,7 @@ export function Finanzas() {
       {vista === "resultado" && <div className="grid lg:grid-cols-2 gap-5">
         <Panel titulo="Estado de resultados del período">
           <dl className="grid grid-cols-[1fr_auto] gap-y-1.5 num">
-            <dt>Ventas ({r.pedidos} pedidos)</dt><dd className="text-right">{usd(r.ventas_centavos)}</dd>
+            <dt>Ventas ({cuenta(Number(r.pedidos), "pedido", "pedidos")})</dt><dd className="text-right">{usd(r.ventas_centavos)}</dd>
             <dt>Costo de producción real</dt><dd className="text-right">−{usd(r.costo_produccion_centavos)}</dd>
             <dt className="font-semibold">Margen bruto</dt><dd className="text-right font-semibold">{usd(r.margen_bruto_centavos)}</dd>
             <dt>Mermas</dt><dd className="text-right">−{usd(r.mermas_centavos)}</dd>
