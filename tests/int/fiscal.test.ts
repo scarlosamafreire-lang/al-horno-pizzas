@@ -4,7 +4,7 @@ import { prepararBase, actorDe, tx, cerrarPool } from "../support/base";
 import { q, q1 } from "@/server/db";
 import { crearPedido } from "@/server/pedidos";
 import { abrirTurno, cobrar } from "@/server/caja";
-import { crearFactura, transmitir, modeloRide, exigirTransmisionReal } from "@/server/fiscal/emision";
+import { validarComprador, crearFactura, crearNotaCredito, transmitir, modeloRide, exigirTransmisionReal } from "@/server/fiscal/emision";
 import { leerConfigFiscal, guardarConfigFiscal } from "@/server/fiscal/configuracion";
 import type { Actor } from "@/server/seguridad/permisos";
 
@@ -95,5 +95,27 @@ describe("bloqueo de transmisión real", () => {
   it("solo pasa con todas las autorizaciones explícitas (y aun así el entorno de pruebas no las tiene)", () => {
     expect(() => exigirTransmisionReal(real, { SRI_TRANSMISION_HABILITADA: "si", ...credenciales } as unknown as NodeJS.ProcessEnv)).not.toThrow();
     expect(process.env.SRI_TRANSMISION_HABILITADA).not.toBe("si");
+  });
+});
+
+describe("notas de crédito (Res. NAC-DGERCGC25-00000014 reformada por -00000017)", () => {
+  it("una factura a consumidor final no admite nota de crédito; una identificada sí (simulada)", async () => {
+    const prop = await actorDe("propietaria");
+    const cf = await facturaCobrada();
+    await transmitir(caja, cf.factura.id);
+    await expect(tx((t) => crearNotaCredito(t, prop, cf.factura.id, "Devolución de prueba"))).rejects.toThrow(/consumidor final/);
+    const r = await tx((t) => crearPedido(t, caja, { canal: "mostrador", modalidad: "para_llevar", items: [margM()] }));
+    await tx((t) => cobrar(t, caja, r.id, { metodo: "efectivo", monto_centavos: 1050, recibido_centavos: 1050 }));
+    const f = await tx((t) => crearFactura(t, caja, r.id, { tipo: "cedula", identificacion: "1710034065", razon_social: "Comprador Ficticio" }));
+    await transmitir(caja, f.id);
+    const nc = await tx((t) => crearNotaCredito(t, prop, f.id, "Devolución de prueba"));
+    expect((await transmitir(caja, nc.id)).estado).toBe("autorizado_simulado");
+  });
+});
+
+describe("límite de consumidor final (Reglamento de Comprobantes de Venta, art. 19, num. 1: «no supere USD 50»)", () => {
+  it("USD 50,00 exactos admite consumidor final; USD 50,01 exige identificar al comprador", () => {
+    expect(validarComprador({ tipo: "consumidor_final" }, 5000).consumidorFinal).toBe(true);
+    expect(() => validarComprador({ tipo: "consumidor_final" }, 5001)).toThrow(/USD 50/);
   });
 });

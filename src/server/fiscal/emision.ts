@@ -190,7 +190,7 @@ export async function crearNotaCredito(tx: Tx, actor: Actor, facturaId: string, 
     "select * from comprobantes where id=$1 and cod_doc='01' for update", [facturaId], tx);
   if (!f) throw falla("NO_ENCONTRADO", "Factura no encontrada.");
   if (f.estado !== "autorizado" && !(f.estado === "autorizado_simulado" && f.simulado)) throw falla("ESTADO", "Solo se emite nota de crédito sobre una factura autorizada.");
-  if (f.comprador.consumidorFinal) throw falla("VALIDACION", "Una factura a consumidor final no admite nota de crédito (Res. NAC-DGERCGC25-00000014, art. 3, según la auditoría de Beauty Shop). Confirmar con asesoría tributaria.");
+  if (f.comprador.consumidorFinal) throw falla("VALIDACION", "Una factura a «consumidor final» no se anula ni admite nota de crédito (Res. NAC-DGERCGC25-00000014, art. 3, último inciso, vigente desde el 01-01-2026 por Res. NAC-DGERCGC25-00000017). Registra la devolución como movimiento interno de caja.");
   const ya = await q1<{ id: string }>("select id from comprobantes where documento_modificado_id=$1 and estado not in ('devuelto','no_autorizado')", [facturaId], tx);
   if (ya) throw falla("CONFLICTO", "La factura ya tiene una nota de crédito.");
   // devolución total: la nota de crédito replica exactamente las líneas, bases e IVA de la factura autorizada
