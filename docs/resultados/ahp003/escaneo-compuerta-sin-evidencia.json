@@ -1,0 +1,60 @@
+{
+  "fecha": "2026-12-08T06:40:56.012Z",
+  "compuerta": "BLOQUEADA: falta evidencia",
+  "sin_evidencia": [
+    "dependencias",
+    "semgrep"
+  ],
+  "criticos": 0,
+  "altos": 0,
+  "medios": 0,
+  "comprobaciones": {
+    "dependencias": {
+      "estado": "no_ejecutado",
+      "motivo": "Informe de npm audit incompleto o con error: no hay evidencia de que el registro respondiera.",
+      "hallazgos": []
+    },
+    "secretos_actuales": {
+      "estado": "ok",
+      "hallazgos": [],
+      "resumen": {
+        "archivos": 298
+      }
+    },
+    "historial": {
+      "estado": "ok",
+      "hallazgos": [],
+      "resumen": {
+        "commits": 13,
+        "lineas_añadidas_revisadas": 11269
+      }
+    },
+    "rutas_api": {
+      "estado": "ok",
+      "hallazgos": [],
+      "resumen": {
+        "rutas": 27,
+        "publicas": [
+          "src/app/api/sesion/route.ts",
+          "src/app/api/t/[token]/route.ts",
+          "src/app/api/webhooks/whatsapp/route.ts",
+          "src/app/api/webhooks/ubereats/route.ts",
+          "src/app/api/webhooks/pedidosya/route.ts",
+          "src/app/api/eventos/route.ts"
+        ]
+      }
+    },
+    "semgrep": {
+      "estado": "no_ejecutado",
+      "motivo": "Semgrep no está instalado (pip install semgrep). Sin él no hay análisis estático independiente.",
+      "hallazgos": []
+    },
+    "configuracion": {
+      "estado": "ok",
+      "hallazgos": [],
+      "resumen": {
+        "ambiente": "local"
+      }
+    }
+  }
+}

@@ -31,7 +31,7 @@ export function validarComprador(c: CompradorEntrada, totalCentavos: number) {
   if (c.tipo === "pasaporte" && !/^[A-Z0-9]{5,20}$/.test(id)) throw falla("VALIDACION", "Pasaporte no válido.");
   const nombre = (c.razon_social ?? "").trim();
   if (nombre.length < 3) throw falla("VALIDACION", "Nombre o razón social del comprador requerido.");
-  if (c.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) throw falla("VALIDACION", "Correo del comprador no válido.");
+  if (c.email && (c.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email))) throw falla("VALIDACION", "Correo del comprador no válido.");
   return { tipo: BUYER_ID_TYPES[c.tipo], razonSocial: nombre.slice(0, 300), identificacion: id, direccion: c.direccion?.trim().slice(0, 300) || null, email: c.email ?? null, consumidorFinal: false };
 }
 

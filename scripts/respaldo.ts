@@ -29,7 +29,7 @@ function ejecutar(cmd: string, args: string[], entrada?: Buffer) {
 
 export function cifrar(datos: Buffer) {
   const sal = randomBytes(16), iv = randomBytes(12);
-  const c = createCipheriv("aes-256-gcm", llave(sal), iv);
+  const c = createCipheriv("aes-256-gcm", llave(sal), iv, { authTagLength: 16 });
   const cuerpo = Buffer.concat([c.update(datos), c.final()]);
   return Buffer.concat([MAGIA, sal, iv, c.getAuthTag(), cuerpo]);
 }
@@ -37,7 +37,7 @@ export function cifrar(datos: Buffer) {
 export function descifrar(archivo: Buffer) {
   if (!archivo.subarray(0, 8).equals(MAGIA)) throw new Error("No es un respaldo de Al Horno.");
   const sal = archivo.subarray(8, 24), iv = archivo.subarray(24, 36), tag = archivo.subarray(36, 52);
-  const d = createDecipheriv("aes-256-gcm", llave(sal), iv);
+  const d = createDecipheriv("aes-256-gcm", llave(sal), iv, { authTagLength: 16 }); // etiqueta completa: no se aceptan etiquetas truncadas
   d.setAuthTag(tag);
   return Buffer.concat([d.update(archivo.subarray(52)), d.final()]); // lanza si la llave es incorrecta o el archivo cambió
 }

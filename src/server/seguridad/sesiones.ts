@@ -9,7 +9,7 @@ import type { Actor, Rol } from "./permisos";
 
 export const DURACION_SESION_HORAS = 12;
 /** Minutos sin acciones del usuario antes de cerrar la sesión (configurable; cocina suele usar una pantalla fija). */
-export function minutosInactividad(rol: Rol, env = process.env) {
+export function minutosInactividad(rol: Rol, env: Record<string, string | undefined> = process.env) {
   const general = Number(env.AHP_INACTIVIDAD_MIN ?? 30);
   const porRol = Number(env[`AHP_INACTIVIDAD_MIN_${rol.toUpperCase()}`] ?? (rol === "cocina" ? 240 : general));
   const v = Number.isFinite(porRol) && porRol > 0 ? porRol : general;

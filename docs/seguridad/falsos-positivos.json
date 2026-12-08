@@ -1,0 +1,8 @@
+[
+  { "regla": "node_insecure_random_generator", "archivo": "src/app/(app)/canales/canales.tsx", "justificacion": "Math.random solo genera el identificador visible de un pedido SIMULADO de plataforma en el simulador local; no protege nada ni se usa como secreto, token o clave de idempotencia." },
+  { "regla": "node_insecure_random_generator", "archivo": "src/components/ui.tsx", "justificacion": "Identificador interno de una notificación en pantalla (clave de React) para poder cerrarla; no es secreto ni llega al servidor." },
+  { "regla": "node_insecure_random_generator", "archivo": "src/lib/cliente.ts", "justificacion": "Respaldo de claveUnica solo si el navegador no ofrece crypto.randomUUID; la clave de idempotencia evita doble cobro accidental, no es un secreto (el servidor valida sesión y permisos)." },
+  { "regla": "regex_dos", "archivo": "src/server/caja.ts", "justificacion": "Expresiones ancladas con una sola clase de caracteres y longitud acotada ({4,40}, fecha fija): coincidencia lineal, sin retroceso catastrófico." },
+  { "regla": "regex_dos", "archivo": "src/server/canales/whatsapp.ts", "justificacion": "Teléfono: patrón anclado ^\\+?\\d{8,15}$ con longitud acotada; coincidencia lineal." },
+  { "regla": "regex_dos", "archivo": "src/server/fiscal/emision.ts", "justificacion": "Correo: la entrada se limita a 254 caracteres ANTES de evaluar la expresión (cambio AHP-003); el peor caso queda acotado." }
+]
