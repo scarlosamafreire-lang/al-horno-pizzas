@@ -7,7 +7,11 @@ import { mkdirSync } from "node:fs";
 const BASE = process.env.AHP_URL ?? "http://localhost:3000";
 const CLAVE = "PruebaLocal-2026";
 const H = { "x-ahp": "1", "content-type": "application/json" };
-const DIR = "docs/capturas";
+const DIR = process.env.AHP_CAPTURAS_DIR ?? "docs/capturas";
+// Matriz multi-dispositivo (AHP-003 §7.4): pantallas principales en cinco tamaños.
+const MATRIZ = process.env.AHP_CAPTURAS_MATRIZ === "1";
+const TAMANOS = [[1600, 900], [1440, 900], [1024, 768], [768, 1024], [390, 844], [360, 780]] as const;
+const PRINCIPALES = ["panel", "pos", "caja", "pedidos", "cocina", "despacho", "menu", "inventario", "finanzas", "facturacion"];
 const hoy = () => new Date(Date.now() - 5 * 3600_000).toISOString().slice(0, 10);
 
 async function sesion(cuenta: string) {
@@ -122,5 +126,16 @@ async function entrar(p: Page, cuenta: string) {
   const t = await llamar<{ url: string }>(caja, `/api/pedidos/${wa.id}/accion`, { accion: "tracker_nuevo" });
   const anon = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const pa = await anon.newPage(); await foto(pa, new URL(t.url).pathname, "33-telefono-tracker-publico");
+  if (MATRIZ) {
+    for (const [w, h] of TAMANOS) {
+      const movil = w < 500;
+      const cx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: movil, hasTouch: w < 1100 });
+      const pg = await cx.newPage(); await entrar(pg, "propietaria");
+      for (const r of PRINCIPALES) await foto(pg, `/${r}`, `m-${w}x${h}-${r}`);
+      await cx.close();
+      const an = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: movil, hasTouch: w < 1100 });
+      const pa2 = await an.newPage(); await foto(pa2, new URL(t.url).pathname, `m-${w}x${h}-tracker-publico`); await an.close();
+    }
+  }
   await caja.dispose(); await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });
