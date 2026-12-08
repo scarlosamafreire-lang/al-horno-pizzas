@@ -24,7 +24,7 @@ export default defineConfig({
   },
   projects: [
     { name: "escritorio", use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 860 } } },
-    { name: "tablet", use: { ...devices["iPad (gen 7)"], browserName: "chromium" }, testMatch: /circuito-ui/ },
-    { name: "telefono", use: { ...devices["Pixel 7"] }, testMatch: /circuito-ui/ },
+    { name: "tablet", use: { ...devices["iPad (gen 7)"], browserName: "chromium" }, testMatch: /(circuito|whatsapp)-ui/ },
+    { name: "telefono", use: { ...devices["Pixel 7"] }, testMatch: /(circuito|whatsapp)-ui/ },
   ],
 });
