@@ -6,10 +6,14 @@
 
 ## Puntos de restauración (Git)
 
-| Etiqueta | Qué contiene |
-|---|---|
-| `ahp-000-estado-inicial` | Repositorio antes de AHP-002 (directivas únicamente) |
-| `ahp-002-v0.1` | Esta entrega, rama `claude/ahp-002-plataforma` |
+| Punto | En GitHub (rama fija) | Commit | Qué contiene |
+|---|---|---|---|
+| Estado inicial | `claude/restauracion-ahp-000-estado-inicial` | `5f2edb8` | Repositorio antes de AHP-002 (directivas únicamente) |
+| Entrega v0.1 | `claude/restauracion-ahp-002-v0.1` | `64636d5` | Código, pruebas, capturas y documentos de esta entrega |
+
+Desarrollo vivo: rama `claude/ahp-002-plataforma`.
+
+También existen las etiquetas `ahp-000-estado-inicial` y `ahp-002-v0.1`, pero solo en la copia local: el acceso de esta sesión a GitHub permite publicar ramas y no etiquetas (respuesta 403). Por eso los puntos de restauración se publicaron como ramas fijas. Quien tenga permisos en el repositorio puede crear las etiquetas sobre esos mismos commits.
 
 No se reescribió historial ni se borró nada. La rama `main` no se tocó. No se abrió pull request.
 
