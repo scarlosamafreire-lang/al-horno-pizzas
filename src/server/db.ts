@@ -45,6 +45,9 @@ export async function transaccion<T>(fn: (tx: PoolClient) => Promise<T>, intento
       await c.query("rollback").catch(() => {});
       const code = (e as { code?: string }).code;
       if ((code === "40001" || code === "40P01") && i < intentos) continue;
+      // Dos envíos SIMULTÁNEOS con la misma clave de idempotencia (doble toque, reintento de red): el segundo choca con la
+      // restricción única. Se reintenta: la búsqueda previa por clave encuentra ahora el registro y devuelve el original.
+      if (code === "23505" && /clave_idempotencia/.test((e as { constraint?: string }).constraint ?? "") && i < intentos) continue;
       throw traducirError(e);
     } finally {
       c.release();

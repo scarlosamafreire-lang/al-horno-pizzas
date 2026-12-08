@@ -1,0 +1,51 @@
+{
+ "fecha": "2026-12-08T18:14:57.363Z",
+ "servidor": "http://localhost:3200",
+ "parametros": {
+  "sse": 40,
+  "cajas": 8,
+  "segundos": 120,
+  "pausa_ms": 5000
+ },
+ "sse": {
+  "abiertas": 40,
+  "errores": 0,
+  "avisos_recibidos": 12000,
+  "esperados_aprox": 6000,
+  "retraso_aviso_ms": {
+   "n": 150,
+   "p50": 40,
+   "p95": 155,
+   "p99": 281,
+   "max": 307
+  }
+ },
+ "pedidos": {
+  "solicitudes": 384,
+  "pedidos_unicos": 150,
+  "respuestas_por_estado": {
+   "200": 300,
+   "409 STOCK": 84
+  },
+  "latencia_doble_envio_ms": {
+   "n": 192,
+   "p50": 43,
+   "p95": 164,
+   "p99": 290,
+   "max": 314
+  },
+  "ids_distintos_en_doble_envio": 0
+ },
+ "lectura_cocina_ms": {
+  "n": 458,
+  "p50": 12,
+  "p95": 18,
+  "p99": 27,
+  "max": 33
+ },
+ "base": {
+  "claves_duplicadas": 0,
+  "insumos_negativos": 0,
+  "conexiones_postgres_al_final": 10
+ }
+}

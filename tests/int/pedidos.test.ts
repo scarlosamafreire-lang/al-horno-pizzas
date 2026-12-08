@@ -148,6 +148,14 @@ describe("concurrencia e integridad", () => {
     expect(b.id).toBe(a.id);
     expect(b.duplicado).toBe(true);
   });
+  it("dos envíos SIMULTÁNEOS con la misma clave: un pedido y ambos reciben el mismo, sin error (AHP-003, prueba de carga)", async () => {
+    const e = { canal: "mostrador" as const, modalidad: "para_llevar" as const, items: [margM()], clave_idempotencia: `pos-concurrente-${Date.now()}` };
+    const rs = await Promise.allSettled([0, 1, 2, 3].map(() => tx((t) => crearPedido(t, caja, e))));
+    expect(rs.map((r) => r.status)).toEqual(["fulfilled", "fulfilled", "fulfilled", "fulfilled"]);
+    const ids = new Set(rs.map((r) => (r as PromiseFulfilledResult<{ id: string }>).value.id));
+    expect(ids.size).toBe(1);
+    expect((await q1<{ n: number }>("select count(*)::int n from pedidos where clave_idempotencia=$1", [e.clave_idempotencia]))!.n).toBe(1);
+  });
 });
 
 describe("plataformas externas", () => {

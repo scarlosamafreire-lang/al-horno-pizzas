@@ -48,19 +48,45 @@ export function useLatidoActividad() {
   }, []);
 }
 
-/** Un solo EventSource por pestaña, compartido por todos los componentes. */
+/** Un solo EventSource por pestaña, compartido por todos los componentes.
+ * Conectividad (AHP-003 §5): una caída de red sin cierre TCP deja el flujo «abierto» sin error, así que:
+ *  - el servidor manda un evento «latido» cada 20 s y aquí se vigila: 45 s sin mensajes ⇒ se da por caída y se reconecta;
+ *  - los eventos del navegador «offline»/«online» se atienden en el acto;
+ *  - al reconectar se avisa a todas las pantallas para que recarguen y se pongan al día con lo ocurrido durante el corte;
+ *  - si el navegador da el flujo por cerrado (readyState CLOSED) se reintenta a los 3 s. */
 type Oyente = () => void;
 const oyentes = new Set<Oyente>();
 let fuente: EventSource | null = null;
 let estadoVivo: "conectado" | "reconectando" = "reconectando";
+let ultimoMensaje = 0, yaConecto = false, vigilando = false;
 const oyentesEstado = new Set<(e: typeof estadoVivo) => void>();
+const fijarEstado = (e: typeof estadoVivo) => { if (estadoVivo !== e) { estadoVivo = e; oyentesEstado.forEach((o) => o(e)); } };
+function reiniciarFuente() { fuente?.close(); fuente = null; fijarEstado("reconectando"); asegurarFuente(); }
 function asegurarFuente() {
   if (fuente || typeof window === "undefined") return;
-  fuente = new EventSource("/api/eventos");
-  fuente.addEventListener("pedido", () => oyentes.forEach((o) => o()));
-  fuente.addEventListener("sesion", () => { fuente?.close(); fuente = null; window.location.href = "/ingresar?vencida=1"; });
-  fuente.onopen = () => { estadoVivo = "conectado"; oyentesEstado.forEach((o) => o(estadoVivo)); };
-  fuente.onerror = () => { estadoVivo = "reconectando"; oyentesEstado.forEach((o) => o(estadoVivo)); };
+  const f = new EventSource("/api/eventos");
+  fuente = f;
+  ultimoMensaje = Date.now();
+  f.addEventListener("pedido", () => { ultimoMensaje = Date.now(); oyentes.forEach((o) => o()); });
+  f.addEventListener("latido", () => { ultimoMensaje = Date.now(); });
+  f.addEventListener("sesion", () => { f.close(); fuente = null; window.location.href = "/ingresar?vencida=1"; });
+  f.onopen = () => {
+    ultimoMensaje = Date.now();
+    fijarEstado("conectado");
+    if (yaConecto) oyentes.forEach((o) => o()); // reconexión: ponerse al día
+    yaConecto = true;
+  };
+  f.onerror = () => {
+    if (fuente !== f) return;
+    fijarEstado("reconectando");
+    if (f.readyState === EventSource.CLOSED) setTimeout(() => { if (fuente === f) reiniciarFuente(); }, 3000);
+  };
+  if (!vigilando) {
+    vigilando = true;
+    window.addEventListener("offline", () => { fuente?.close(); fuente = null; fijarEstado("reconectando"); });
+    window.addEventListener("online", () => reiniciarFuente());
+    setInterval(() => { if (fuente && Date.now() - ultimoMensaje > 45_000) reiniciarFuente(); }, 10_000);
+  }
 }
 
 export function useEstadoVivo() {
