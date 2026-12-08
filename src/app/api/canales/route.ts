@@ -44,7 +44,7 @@ export const POST = ruta(null, async ({ usuario, cuerpo: b }) => {
       exigir(usuario, "pedidos.gestionar");
       const canal = b.canal === "ubereats" ? "ubereats" : b.canal === "pedidosya" ? "pedidosya" : null;
       if (!canal) throw falla("VALIDACION", "Canal externo no válido.");
-      return recibirPedidoExterno(canal, `manual-${canal}-${String((b.pedido as PedidoExterno)?.id_externo ?? "")}`, b.pedido as PedidoExterno, { simulado: false, firmaValida: false, actor: usuario });
+      return recibirPedidoExterno(canal, `manual-${canal}-${String((b.pedido as PedidoExterno)?.id_externo ?? "")}`, b.pedido as PedidoExterno, { simulado: false, firmaValida: false, actor: usuario, manual: true });
     }
     case "externo_cancelar": {
       exigir(usuario, "canales.simular");

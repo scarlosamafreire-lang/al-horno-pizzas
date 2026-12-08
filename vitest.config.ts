@@ -8,7 +8,7 @@ if (existsSync(".env.local")) for (const l of readFileSync(".env.local", "utf8")
 const test = process.env.TEST_DATABASE_URL ?? env.TEST_DATABASE_URL;
 
 export default defineConfig({
-  resolve: { alias: { "@": path.resolve(import.meta.dirname, "src"), "server-only": path.resolve(__dirname, "tests/support/server-only.ts") } },
+  resolve: { alias: { "@": path.resolve(import.meta.dirname, "src"), "server-only": path.resolve(import.meta.dirname, "tests/support/server-only.ts") } },
   test: {
     include: ["tests/unit/**/*.test.ts", "tests/int/**/*.test.ts"],
     env: { ...env, DATABASE_URL: test ?? "", SRI_TRANSMISION_HABILITADA: "no", SRI_PRODUCCION_HABILITADA: "no", SRI_P12_B64: "", SRI_P12_PASSWORD: "" },

@@ -16,7 +16,7 @@ export function proxy(req: NextRequest) {
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,
-    `frame-ancestors 'self'`,
+    `frame-ancestors 'none'`,
     dev ? "" : `upgrade-insecure-requests`,
   ].filter(Boolean).join("; ");
   const headers = new Headers(req.headers);

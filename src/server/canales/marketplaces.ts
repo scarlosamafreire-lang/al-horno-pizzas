@@ -66,19 +66,20 @@ export function validarPedidoExterno(p: PedidoExterno) {
 }
 
 /** Registra un evento entrante (deduplicado por id de evento) y crea o actualiza el pedido. */
-export async function recibirPedidoExterno(canal: CanalExterno, idEvento: string, p: PedidoExterno, opciones: { simulado: boolean; firmaValida: boolean; actor?: Actor }) {
+export async function recibirPedidoExterno(canal: CanalExterno, idEvento: string, p: PedidoExterno, opciones: { simulado: boolean; firmaValida: boolean; actor?: Actor; manual?: boolean }) {
   validarPedidoExterno(p);
   return transaccion(async (tx) => {
     const ev = await q1<{ id: string }>("insert into eventos_entrantes(canal, id_evento, firma_valida, simulado, tipo, payload) values ($1,$2,$3,$4,'pedido',$5) on conflict do nothing returning id",
       [canal, idEvento, opciones.firmaValida, opciones.simulado, JSON.stringify(p)], tx);
     if (!ev) {
       const prev = await q1<{ pedido_id: string | null }>("select pedido_id from eventos_entrantes where canal=$1 and id_evento=$2", [canal, idEvento], tx);
+      if (opciones.manual) throw falla("CONFLICTO", "Ese pedido de plataforma ya se registró a mano.", { pedido_id: prev?.pedido_id ?? null });
       return { duplicado: true, pedido_id: prev?.pedido_id ?? null, advertencias: ["Evento repetido: ignorado."] };
     }
     const { items, faltan } = await mapear(canal, p);
     const modalidad: Modalidad = p.tipo_entrega === "delivery" ? "domicilio" : "retirar";
     const r = await crearPedido(tx, opciones.actor ?? integracion(canal), {
-      canal, modalidad, items: faltan.length ? [] : items, local_externo: p.local_externo, id_externo: p.id_externo, notas: p.notas ?? "",
+      canal, modalidad, items: faltan.length ? [] : items, local_externo: p.local_externo, id_externo: p.id_externo, notas: p.notas ?? "", ingreso_manual: opciones.manual ?? false,
       nombre_cliente: `${canal === "pedidosya" ? "PedidosYa" : "Uber Eats"} ${p.id_externo.slice(-6)}`,
       externo: { total_centavos: p.total_centavos, descuento_centavos: p.descuento_centavos, descuento_financiado_por: p.descuento_financiado_por, envio_centavos: p.envio_centavos, pagado: p.pagado, mapeo_incompleto: faltan.length > 0 },
     });
