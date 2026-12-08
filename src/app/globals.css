@@ -1,62 +1,140 @@
 @import "tailwindcss";
+@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/big-shoulders-display";
 
-/* Identidad PROVISIONAL de Al Horno (hasta recibir logo y marca): harina, carbón, albahaca y brasa.
-   La brasa se reserva para tiempo y urgencia; el rojo pomodoro, para errores y cancelaciones. */
+/* ─────────────────────────────────────────────────────────────────────────────
+   AL HORNO — FUEGO & MASA · sistema visual PROVISIONAL (AHP-003 §7). Ver DESIGN.md.
+   Paleta de la directiva ajustada a WCAG AA (contrastes medidos en DESIGN.md):
+     carbón #211D19 · harina #F7F1E7 · blanco hueso #FFFCF7 · tomate #A52D25 · brasa #D95A28 · albahaca #315A43
+   Reglas: la BRASA VIVA (#D95A28) solo como relleno/gráfico (no alcanza 4.5:1 como texto sobre harina);
+   para texto se usa «brasa» (#A8401A, 5.5:1). El tomate es la acción principal; la albahaca, «listo/correcto».
+   Los nombres de tokens anteriores se conservan para que las 19 secciones adopten el sistema sin reescribirse.
+   ───────────────────────────────────────────────────────────────────────────── */
 @theme {
-  --color-harina: #ecede7;
-  --color-harina-2: #e1e3db;
-  --color-papel: #fbfbf8;
-  --color-carbon: #2a2925;
-  --color-carbon-2: #4a4943;
-  --color-oregano: #6e7362;
-  --color-linea: #cfd2c6;
-  --color-albahaca: #2e5b3b;
-  --color-albahaca-2: #24492f;
-  --color-albahaca-claro: #dbe7dc;
-  --color-brasa: #e0561c;
-  --color-brasa-claro: #fbe4d6;
-  --color-ambar: #b7791f;
-  --color-ambar-claro: #f8ecd2;
-  --color-pomodoro: #a8281f;
-  --color-pomodoro-claro: #f6dcd8;
-  --color-cielo: #2f5f7f;
+  /* superficies */
+  --color-harina: #f7f1e7;        /* fondo general: harina */
+  --color-harina-2: #ece3d3;      /* rellenos sutiles, pistas de barras */
+  --color-masa: #e4d6bf;          /* masa cruda: separadores cálidos */
+  --color-papel: #fffcf7;         /* blanco hueso: superficies, tarjetas, comandas */
+  --color-hueso: #fffcf7;
+  /* tinta */
+  --color-carbon: #211d19;        /* carbón: texto principal y riel de navegación */
+  --color-carbon-2: #4a423b;      /* texto secundario fuerte (9.6:1 sobre harina) */
+  --color-oregano: #6b6259;       /* texto terciario (5.3:1 sobre harina) */
+  --color-tinta-2: #4a423b;
+  --color-linea: #d9ccb7;         /* bordes */
+  /* marca y estado */
+  --color-tomate: #a52d25;        /* acción principal (6.2:1 sobre harina; blanco encima 7.0:1) */
+  --color-tomate-2: #85221c;
+  --color-tomate-claro: #f6dfd9;
+  --color-brasa-viva: #d95a28;    /* SOLO relleno/gráfico: calor, cronómetros, llama */
+  --color-brasa: #a8401a;         /* brasa apta para texto (5.5:1) y rellenos con texto blanco (6.2:1) */
+  --color-brasa-claro: #fbe3d4;
+  --color-albahaca: #315a43;      /* listo / correcto (7.0:1) */
+  --color-albahaca-2: #24442f;
+  --color-albahaca-claro: #dbe8dc;
+  --color-ambar: #8a5a0b;         /* atención / pendiente (5.3:1) */
+  --color-ambar-claro: #f6e8c9;
+  --color-pomodoro: #a52d25;      /* error = tomate, siempre con icono y palabra («Error», «Cancelado») */
+  --color-pomodoro-claro: #f6dfd9;
+  --color-cielo: #2d5873;         /* informativo / en camino (6.8:1) */
   --color-cielo-claro: #dce8ef;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-condensada: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", ui-sans-serif, sans-serif;
+  /* tipografía */
+  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-condensada: "Big Shoulders Display Variable", "Arial Narrow", ui-sans-serif, sans-serif;
+  /* radios: jerarquía, no un único radio */
+  --radius-control: 10px;
+  --radius-superficie: 16px;
+  --radius-boca: 999px 999px 18px 18px; /* boca del horno: el gesto característico */
 }
 
 html { background: var(--color-harina); color: var(--color-carbon); -webkit-text-size-adjust: 100%; }
-body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
-.num { font-variant-numeric: tabular-nums; }
-.condensada { font-family: var(--font-condensada); font-stretch: condensed; letter-spacing: -0.01em; }
+body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; font-feature-settings: "tnum" 0; }
+.num, td, .tabla td { font-variant-numeric: tabular-nums; }
+/* Títulos expresivos: Big Shoulders Display (OFL), condensada, de rótulo de horno. */
+.condensada { font-family: var(--font-condensada); font-weight: 800; letter-spacing: 0.005em; line-height: .95; }
+h1.condensada { font-size: clamp(2rem, 1.4rem + 2vw, 2.9rem); }
+.cifra { font-family: var(--font-condensada); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: .01em; }
 
-:focus-visible { outline: 3px solid var(--color-brasa); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--color-carbon); outline-offset: 2px; border-radius: 6px; box-shadow: 0 0 0 6px var(--color-brasa-claro); }
+.riel :focus-visible { outline-color: var(--color-papel); box-shadow: 0 0 0 6px rgb(217 90 40 / .55); }
 
-/* Ticket de comanda: el único gesto decorativo de la interfaz; el borde perforado indica "esto es un pedido". */
-.ticket { position: relative; background: var(--color-papel); border-radius: 0 0 10px 10px; box-shadow: 0 1px 0 var(--color-linea), 0 6px 14px -10px rgb(42 41 37 / .45); }
+/* Grano de harina: textura casi imperceptible del fondo (SVG en línea, sin peticiones externas). */
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .32 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+body > * { position: relative; z-index: 1; }
+
+@layer components {
+/* Comanda: borde perforado = «esto es un pedido». Se usa en el ticket del POS, KDS y tracker. */
+.ticket { position: relative; background: var(--color-papel); border-radius: 0 0 14px 14px; box-shadow: 0 1px 0 var(--color-linea), 0 10px 22px -16px rgb(33 29 25 / .55); }
 .ticket::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 6px;
   background: radial-gradient(circle at 6px 0, transparent 5px, var(--color-papel) 5.5px) 0 0 / 12px 6px repeat-x; }
+.ticket-corte { border-top: 2px dashed var(--color-linea); }
 
-/* Barra de calor: verde → ámbar → brasa según el tiempo de cocina consumido. */
-.calor { height: 6px; border-radius: 99px; background: var(--color-harina-2); overflow: hidden; }
+/* Boca del horno: arco característico (logo, tracker, encabezado de ingreso). */
+.boca { border-radius: var(--radius-boca); }
+
+/* Vidrio selectivo: solo sobre el riel y la bandeja flotante, nunca sobre texto denso. */
+.vidrio { background: rgb(255 252 247 / .78); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); border: 1px solid rgb(255 255 255 / .6); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .vidrio { background: var(--color-papel); } }
+
+/* Barra de calor: albahaca → ámbar → brasa → tomate según el tiempo consumido. */
+.calor { height: 8px; border-radius: 99px; background: var(--color-harina-2); overflow: hidden; }
 .calor > span { display: block; height: 100%; border-radius: 99px; transition: width .6s ease; }
+
+}
 
 @keyframes latido { 0%, 100% { opacity: 1 } 50% { opacity: .45 } }
 .latido { animation: latido 1.6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .latido { animation: none; } .calor > span { transition: none; } }
+@keyframes brasa { 0%, 100% { box-shadow: 0 0 0 0 rgb(217 90 40 / .0) } 50% { box-shadow: 0 0 0 6px rgb(217 90 40 / .28) } }
+.alerta-retraso { animation: brasa 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .latido, .alerta-retraso { animation: none; }
+  .calor > span { transition: none; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
 
-dialog::backdrop { background: rgb(42 41 37 / .45); }
+dialog::backdrop { background: rgb(33 29 25 / .55); backdrop-filter: blur(2px); }
 input, select, textarea { font: inherit; }
 
+@layer components {
 /* Controles base */
-.entrada { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-linea); border-radius: 8px; background: #fff; color: var(--color-carbon); }
-.entrada:focus { outline: none; border-color: var(--color-albahaca); box-shadow: 0 0 0 3px var(--color-albahaca-claro); }
+.entrada { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-linea); border-radius: var(--radius-control); background: var(--color-papel); color: var(--color-carbon); }
+.entrada:hover { border-color: var(--color-oregano); }
+.entrada:focus { outline: none; border-color: var(--color-carbon); box-shadow: 0 0 0 3px var(--color-brasa-claro); }
 .entrada[aria-invalid="true"] { border-color: var(--color-pomodoro); }
 .entrada:disabled { background: var(--color-harina); color: var(--color-oregano); }
 textarea.entrada { min-height: 84px; }
 
 .tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tabla th { text-align: left; font-weight: 600; color: var(--color-oregano); font-size: 13px; padding: 8px 10px; border-bottom: 1px solid var(--color-linea); white-space: nowrap; }
-.tabla td { padding: 9px 10px; border-bottom: 1px solid var(--color-harina-2); vertical-align: top; }
+.tabla td { padding: 10px; border-bottom: 1px solid var(--color-harina-2); vertical-align: top; }
+.tabla tbody tr:hover td { background: rgb(236 227 211 / .45); }
 .tabla tr:last-child td { border-bottom: 0; }
 .tabla td.der, .tabla th.der { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Clases semánticas usadas por componentes sin Tailwind (diálogo de reautenticación) */
+.dialogo { border: 0; border-radius: var(--radius-superficie); background: var(--color-papel); color: var(--color-carbon); padding: 0; box-shadow: 0 30px 60px -20px rgb(33 29 25 / .5); }
+.titulo-seccion { font-family: var(--font-condensada); font-weight: 800; font-size: 1.75rem; line-height: 1; }
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; color: var(--color-carbon-2); }
+.campo input { font-weight: 400; min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-linea); border-radius: var(--radius-control); background: var(--color-papel); color: var(--color-carbon); }
+.campo input:focus { outline: none; border-color: var(--color-carbon); box-shadow: 0 0 0 3px var(--color-brasa-claro); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--radius-control); font-weight: 650; border: 1px solid transparent; cursor: pointer; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primario { background: var(--color-tomate); color: #fff; }
+.btn-primario:hover { background: var(--color-tomate-2); }
+.btn-fantasma { background: transparent; color: var(--color-carbon-2); }
+.btn-fantasma:hover { background: var(--color-harina-2); }
+.aviso-error { border-radius: var(--radius-control); background: var(--color-pomodoro-claro); color: var(--color-pomodoro); padding: 8px 12px; font-size: 14px; }
+
+}
+
+/* KDS en alta visibilidad (pantalla de cocina a 2–3 m) */
+.kds-alta { font-size: 18px; }
+.kds-alta .cifra-kds { font-size: clamp(2.4rem, 1.6rem + 2.2vw, 3.6rem); }
+
+@media (forced-colors: active) {
+  .ticket::before, body::before { display: none; }
+  .calor > span { background: Highlight !important; }
+}
+@media print { body::before { display: none; } }

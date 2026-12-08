@@ -122,7 +122,7 @@ function Contenido({ id }: { id: string }) {
           {p.estado === "confirmado" && !p.comanda_emitida_en && (p.canal !== "whatsapp" || p.estado_pago === "pagado") && (puede("pos.vender") || puede("pedidos.gestionar")) &&
             <Boton variante="primario" grande onClick={() => hacer("emitir_comanda", {}, "Comanda enviada a cocina.")}>Enviar comanda a cocina</Boton>}
           {p.estado === "en_preparacion" && puede("cocina.operar") && <Boton variante="brasa" grande onClick={() => hacer("en_horno")}>Al horno</Boton>}
-          {["en_preparacion", "en_horno"].includes(p.estado) && puede("cocina.operar") && <Boton variante="primario" grande onClick={() => hacer("listo", {}, `Pedido #${p.numero} listo.`)}>Marcar listo</Boton>}
+          {["en_preparacion", "en_horno"].includes(p.estado) && puede("cocina.operar") && <Boton variante="listo" grande onClick={() => hacer("listo", {}, `Pedido #${p.numero} listo.`)}>Marcar listo</Boton>}
           {p.estado === "listo" && (puede("despacho.operar") || puede("pedidos.gestionar")) && (p.modalidad === "domicilio"
             ? <Boton variante="primario" grande onClick={() => setForma("despachar")}>{cierre.texto}</Boton>
             : <Boton variante="primario" grande onClick={() => hacer(cierre.accion, {}, "Pedido cerrado.")}>{cierre.texto}</Boton>)}

@@ -9,7 +9,9 @@ import { usePuede } from "@/components/marco";
 
 type Datos = {
   rango: { desde: string; hasta: string };
-  resumen: { ventas_centavos: number; pedidos: number; costo_produccion_centavos: number; mermas_centavos: number; comisiones_centavos: number; gastos_centavos: number; margen_bruto_centavos: number; resultado_operativo_centavos: number; gastos: { categoria: string; total_centavos: number }[]; nota: string; comision_pendiente: boolean };
+  resumen: { ventas_centavos: number; pedidos: number; mermas_centavos: number; gastos_centavos: number; margen_contribucion_centavos: number | null; resultado_operativo_centavos: number | null; gastos: { categoria: string; total_centavos: number }[]; nota: string;
+    venta_realizada: { base_neta_centavos: number; iva_centavos: number }; devoluciones_base_centavos: number; costo: { real_centavos: number; pedidos_sin_costo: number };
+    comisiones: { reales_centavos: number; estimadas_centavos: number; pedidos_sin_comision: number }; resultado: { estado: string; faltantes: string[] } };
   productos: { producto: string; tamano: string | null; unidades: number; ventas_centavos: number; costo_centavos: number | null; margen_centavos: number | null; margen_pct: number | null }[];
   canales: { canal: string; pedidos: number; ventas_centavos: number; costo_centavos: number; comision_pct: number | null; comision_centavos: number | null; comision_pendiente: boolean; margen_centavos: number | null }[];
   gastos: { id: string; fecha: string; categoria: string; descripcion: string; monto_centavos: string; metodo: string; proveedor: string | null; usuario: string }[];
@@ -42,19 +44,25 @@ export function Finanzas() {
       {vista === "resultado" && <div className="grid lg:grid-cols-2 gap-5">
         <Panel titulo="Estado de resultados del período">
           <dl className="grid grid-cols-[1fr_auto] gap-y-1.5 num">
-            <dt>Ventas ({cuenta(Number(r.pedidos), "pedido", "pedidos")})</dt><dd className="text-right">{usd(r.ventas_centavos)}</dd>
-            <dt>Costo de producción real</dt><dd className="text-right">−{usd(r.costo_produccion_centavos)}</dd>
-            <dt className="font-semibold">Margen bruto</dt><dd className="text-right font-semibold">{usd(r.margen_bruto_centavos)}</dd>
+            <dt>Ventas realizadas con IVA ({cuenta(Number(r.pedidos), "pedido finalizado", "pedidos finalizados")})</dt><dd className="text-right">{usd(r.ventas_centavos)}</dd>
+            <dt className="text-oregano">IVA incluido en ventas</dt><dd className="text-right text-oregano">{usd(r.venta_realizada.iva_centavos)}</dd>
+            <dt>Ventas, base neta de IVA</dt><dd className="text-right">{usd(r.venta_realizada.base_neta_centavos)}</dd>
+            {r.devoluciones_base_centavos > 0 && <><dt>Devoluciones (base)</dt><dd className="text-right">−{usd(r.devoluciones_base_centavos)}</dd></>}
+            <dt>Costo de producción real{r.costo.pedidos_sin_costo > 0 && <span className="text-tomate-2"> (faltan {r.costo.pedidos_sin_costo})</span>}</dt><dd className="text-right">−{usd(r.costo.real_centavos)}</dd>
+            <dt>Comisiones reales</dt><dd className="text-right">−{usd(r.comisiones.reales_centavos)}</dd>
+            {r.comisiones.estimadas_centavos > 0 && <><dt>Comisiones estimadas por contrato <span className="text-ambar">(estimado)</span></dt><dd className="text-right">−{usd(r.comisiones.estimadas_centavos)}</dd></>}
+            <dt className="font-semibold">Margen de contribución</dt><dd className="text-right font-semibold">{r.margen_contribucion_centavos == null ? "Incompleto" : usd(r.margen_contribucion_centavos)}</dd>
             <dt>Mermas</dt><dd className="text-right">−{usd(r.mermas_centavos)}</dd>
-            <dt>Comisiones de plataformas{r.comision_pendiente && <span className="text-brasa"> (incompletas)</span>}</dt><dd className="text-right">−{usd(r.comisiones_centavos)}</dd>
             <dt>Gastos</dt><dd className="text-right">−{usd(r.gastos_centavos)}</dd>
-            <dt className="font-semibold border-t border-linea pt-1">Resultado operativo</dt><dd className="text-right font-semibold border-t border-linea pt-1 condensada text-2xl">{usd(r.resultado_operativo_centavos)}</dd>
+            <dt className="font-semibold border-t border-linea pt-1">Resultado operativo</dt><dd className="text-right border-t border-linea pt-1 cifra text-[1.8rem]">{r.resultado_operativo_centavos == null ? "Incompleto" : usd(r.resultado_operativo_centavos)}</dd>
           </dl>
+          {r.resultado.faltantes.length > 0 && <div className="mt-3"><Nota tono="ambar"><strong>Resultado incompleto. Falta:</strong><ul className="list-disc pl-5 mt-1">{r.resultado.faltantes.map((x) => <li key={x}>{x}</li>)}</ul></Nota></div>}
+          {r.resultado.estado === "estimado" && <div className="mt-3"><Nota tono="ambar">Resultado estimado: incluye comisiones calculadas por contrato, pendientes de liquidación real.</Nota></div>}
           <div className="mt-3"><Nota tono="neutro">{r.nota}</Nota></div>
         </Panel>
         <Panel titulo="Gastos por categoría">
           {r.gastos.length ? <ul className="flex flex-col gap-2">{r.gastos.map((g) => <li key={g.categoria}><div className="flex justify-between text-[14px] capitalize"><span>{g.categoria}</span><span className="num">{usd(g.total_centavos)}</span></div>
-            <div className="h-2 rounded-full bg-harina-2 mt-1"><div className="h-full rounded-full bg-carbon-2" style={{ width: `${(g.total_centavos / Math.max(1, r.gastos_centavos)) * 100}%` }} /></div></li>)}</ul> : <p className="text-oregano">Sin gastos en el período.</p>}
+            <div className="h-2 rounded-full bg-harina-2 mt-1"><div className="h-full rounded-full bg-carbon" style={{ width: `${(g.total_centavos / Math.max(1, r.gastos_centavos)) * 100}%` }} /></div></li>)}</ul> : <p className="text-oregano">Sin gastos en el período.</p>}
         </Panel>
       </div>}
       {vista === "productos" && <Panel sinRelleno><div className="overflow-x-auto"><table className="tabla"><thead><tr><th>Producto</th><th className="der">Unidades</th><th className="der">Ventas</th><th className="der">Costo real</th><th className="der">Margen</th><th className="der">%</th></tr></thead>

@@ -23,7 +23,11 @@ export const ACCION_CIERRE: Record<string, { accion: string; texto: string }> = 
   domicilio: { accion: "despachar", texto: "Despachar con repartidor" },
 };
 
-export const usd = (c: number | string | null | undefined) => (c == null || c === "" ? "—" : `$${(Number(c) / 100).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+export const usd = (c: number | string | null | undefined) => {
+  if (c == null || c === "") return "—";
+  const n = Number(c);
+  return `${n < 0 ? "−" : ""}$${(Math.abs(n) / 100).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+};
 export const hora = (d: string | Date | null | undefined) => (d ? new Date(d).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil", hourCycle: "h23" }) : "—");
 export const fecha = (d: string | Date | null | undefined) => (d ? new Date(d).toLocaleDateString("es-EC", { day: "2-digit", month: "short", year: "numeric", timeZone: "America/Guayaquil", hourCycle: "h23" }) : "—");
 export const fechaHora = (d: string | Date | null | undefined) => (d ? `${fecha(d)} ${hora(d)}` : "—");

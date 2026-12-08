@@ -4,11 +4,12 @@
 import { useMemo, useState } from "react";
 import { api, useDatos, claveUnica } from "@/lib/cliente";
 import { MODALIDAD, usd } from "@/lib/etiquetas";
-import { Boton, Campo, Cargando, Dialogo, ErrorCarga, Insignia, Nota, useAvisos } from "@/components/ui";
+import { Boton, Campo, Cargando, Dialogo, ErrorCarga, Icono, Insignia, Nota, useAvisos } from "@/components/ui";
+import { IlustracionProducto, IconoCategoria } from "@/components/ilustracion";
 import { DetallePedido } from "@/components/pedido";
 
 type Variante = { tamano_id: string | null; tamano: string; precio_centavos: number; disponibles: number; formula_pendiente: boolean };
-type Producto = { id: string; nombre: string; descripcion: string; categoria: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; variantes: Variante[]; disponible: boolean };
+type Producto = { id: string; nombre: string; descripcion: string; categoria: string; categoria_tipo: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; variantes: Variante[]; disponible: boolean };
 type Catalogo = { productos: Producto[]; masas: { id: string; nombre: string; activa: boolean }[]; extras: { id: string; nombre: string; activo: boolean; precios: { tamano_id: string; precio_centavos: number }[] }[]; categorias: { id: string; nombre: string }[] };
 type Linea = { clave: string; producto: Producto; variante: Variante; masa_id: string | null; masa: string | null; extras: { id: string; nombre: string; precio: number }[]; cantidad: number; notas: string };
 
@@ -26,9 +27,13 @@ export function Pos() {
   const [clave, setClave] = useState(claveUnica);
   const [abierto, setAbierto] = useState<string | null>(null);
   const [carritoMovil, setCarritoMovil] = useState(false);
+  const [buscar, setBuscar] = useState("");
 
   const categorias = useMemo(() => [...new Set((datos?.productos ?? []).filter((p) => p.activo).map((p) => p.categoria))], [datos]);
   const cat = categoria ?? categorias[0];
+  const tipoDe = (c: string) => datos?.productos.find((p) => p.categoria === c)?.categoria_tipo ?? "complemento";
+  const termino = buscar.trim().toLowerCase();
+  const visibles = (datos?.productos ?? []).filter((p) => p.activo && (termino ? `${p.nombre} ${p.descripcion}`.toLowerCase().includes(termino) : p.categoria === cat));
   const estimado = lineas.reduce((s, l) => s + l.cantidad * (l.variante.precio_centavos + l.extras.reduce((a, e) => a + e.precio, 0)), 0);
   const unidades = lineas.reduce((s, l) => s + l.cantidad, 0);
   const modalidadesValidas = canal === "whatsapp" ? (["retirar", "domicilio"] as const) : MODALIDADES;
@@ -55,11 +60,11 @@ export function Pos() {
     <div className="flex flex-col gap-4">
       <div role="radiogroup" aria-label="Canal" className="grid grid-cols-2 gap-2">
         {(["mostrador", "whatsapp"] as const).map((c) => <button key={c} role="radio" aria-checked={canal === c} onClick={() => { setCanal(c); if (c === "whatsapp" && !["retirar", "domicilio"].includes(modalidad)) setModalidad("retirar"); }}
-          className={`min-h-11 rounded-lg border font-semibold ${canal === c ? "bg-carbon text-papel border-carbon" : "bg-papel border-linea"}`}>{c === "mostrador" ? "Mostrador" : "WhatsApp (manual)"}</button>)}
+          className={`min-h-11 rounded-[10px] border font-semibold ${canal === c ? "bg-carbon text-papel border-carbon" : "bg-papel border-linea hover:border-carbon"}`}>{c === "mostrador" ? "Mostrador" : "WhatsApp (manual)"}</button>)}
       </div>
       <div role="radiogroup" aria-label="Modalidad" className="grid grid-cols-2 gap-2">
         {MODALIDADES.map((m) => <button key={m} role="radio" aria-checked={modalidad === m} disabled={!(modalidadesValidas as readonly string[]).includes(m)} onClick={() => setModalidad(m)}
-          className={`min-h-11 rounded-lg border font-semibold disabled:opacity-35 ${modalidad === m ? "bg-ambar-claro border-ambar text-[#6a430a]" : "bg-papel border-linea"}`}>{MODALIDAD[m]}</button>)}
+          className={`min-h-12 rounded-[10px] border font-semibold flex items-center justify-center gap-2 disabled:opacity-35 ${modalidad === m ? "bg-brasa-claro border-brasa text-[#7a2f12] shadow-[inset_0_0_0_1px_var(--color-brasa)]" : "bg-papel border-linea hover:border-carbon"}`}><Icono nombre={{ para_llevar: "bolsa", servir: "mesa", retirar: "mano", domicilio: "moto" }[m]} />{MODALIDAD[m]}</button>)}
       </div>
       {canal === "whatsapp" && <Nota>El pedido queda esperando la transferencia; la comanda sale cuando caja verifique el abono en el banco.</Nota>}
       <div className="grid grid-cols-2 gap-3">
@@ -71,7 +76,8 @@ export function Pos() {
           <Campo etiqueta="Referencia" className="col-span-2">{(id) => <input id={id} className="entrada" value={referencia} onChange={(e) => setReferencia(e.target.value)} />}</Campo></>}
       </div>
       <div className="ticket p-4 pt-5">
-        {lineas.length === 0 ? <p className="text-oregano text-center py-6">Toca una pizza para empezar el pedido.</p> : (
+        <div className="flex items-baseline justify-between mb-1"><h2 className="condensada text-[1.7rem] uppercase">Tu comanda</h2><span className="num text-[13px] text-oregano">{unidades} {unidades === 1 ? "producto" : "productos"}</span></div>
+        {lineas.length === 0 ? <p className="text-oregano text-center py-6">Toca un producto para empezar el pedido.</p> : (
           <ul className="flex flex-col divide-y divide-harina-2">
             {lineas.map((l) => (
               <li key={l.clave} className="py-2">
@@ -79,16 +85,16 @@ export function Pos() {
                   <span className="num">{usd(l.cantidad * (l.variante.precio_centavos + l.extras.reduce((a, e) => a + e.precio, 0)))}</span></div>
                 {(l.masa || l.extras.length > 0 || l.notas) && <p className="text-[13px] text-carbon-2">{[l.masa, ...l.extras.map((e) => `+ ${e.nombre}`), l.notas && `“${l.notas}”`].filter(Boolean).join(" · ")}</p>}
                 <div className="flex items-center gap-2 mt-1">
-                  <button aria-label={`Quitar una ${l.producto.nombre}`} className="size-10 rounded-lg border border-linea text-lg" onClick={() => setLineas((ls) => ls.flatMap((x) => x.clave !== l.clave ? [x] : x.cantidad > 1 ? [{ ...x, cantidad: x.cantidad - 1 }] : []))}>−</button>
+                  <button aria-label={`Quitar una ${l.producto.nombre}`} className="size-10 rounded-full border border-linea text-lg hover:border-carbon" onClick={() => setLineas((ls) => ls.flatMap((x) => x.clave !== l.clave ? [x] : x.cantidad > 1 ? [{ ...x, cantidad: x.cantidad - 1 }] : []))}>−</button>
                   <span className="num w-6 text-center font-bold" aria-live="polite">{l.cantidad}</span>
-                  <button aria-label={`Agregar una ${l.producto.nombre}`} className="size-10 rounded-lg border border-linea text-lg" onClick={() => setLineas((ls) => ls.map((x) => x.clave === l.clave ? { ...x, cantidad: Math.min(50, x.cantidad + 1) } : x))}>+</button>
+                  <button aria-label={`Agregar una ${l.producto.nombre}`} className="size-10 rounded-full border border-linea text-lg hover:border-carbon" onClick={() => setLineas((ls) => ls.map((x) => x.clave === l.clave ? { ...x, cantidad: Math.min(50, x.cantidad + 1) } : x))}>+</button>
                 </div>
               </li>
             ))}
           </ul>
         )}
-        <div className="border-t-2 border-dashed border-linea mt-2 pt-3 flex justify-between items-baseline">
-          <span className="text-oregano">Total estimado</span><span className="condensada text-3xl font-bold num">{usd(estimado)}</span>
+        <div className="ticket-corte mt-2 pt-3 flex justify-between items-baseline">
+          <span className="text-oregano font-semibold">Total estimado</span><span className="cifra text-[2.6rem] text-tomate">{usd(estimado)}</span>
         </div>
         <p className="text-[13px] text-oregano">El total final (cupones y envío) lo confirma el sistema al crear el pedido.</p>
       </div>
@@ -104,31 +110,41 @@ export function Pos() {
   return (
     <div className="lg:grid lg:grid-cols-[1fr_380px] lg:gap-6">
       <div>
-        <h1 className="condensada text-3xl font-bold mb-4">Vender</h1>
-        <div role="tablist" aria-label="Categorías" className="flex gap-2 overflow-x-auto pb-2 mb-3">
-          {categorias.map((c) => <button key={c} role="tab" aria-selected={cat === c} onClick={() => setCategoria(c)} className={`min-h-11 px-4 rounded-full font-semibold whitespace-nowrap border ${cat === c ? "bg-albahaca text-white border-albahaca" : "bg-papel border-linea"}`}>{c}</button>)}
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+          <h1 className="condensada uppercase">Vender</h1>
+          <label className="relative w-full sm:w-72">
+            <span className="sr-only">Buscar producto</span>
+            <Icono nombre="buscar" className="absolute left-3 top-1/2 -translate-y-1/2 text-oregano" />
+            <input type="search" className="entrada pl-10 rounded-full" placeholder="Buscar en el menú" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+          </label>
         </div>
+        <div role="tablist" aria-label="Categorías" className="flex gap-2 overflow-x-auto pb-2 mb-4">
+          {categorias.map((c) => <button key={c} role="tab" aria-selected={!termino && cat === c} onClick={() => { setCategoria(c); setBuscar(""); }} className={`min-h-12 pl-3 pr-5 rounded-full font-semibold whitespace-nowrap border flex items-center gap-2 ${!termino && cat === c ? "bg-carbon text-papel border-carbon" : "bg-papel border-linea hover:border-carbon"}`}><IconoCategoria tipo={tipoDe(c)} />{c}</button>)}
+        </div>
+        {termino && <p className="mb-3 text-carbon-2" role="status">{visibles.length} {visibles.length === 1 ? "resultado" : "resultados"} para «{buscar.trim()}»</p>}
+        {termino && visibles.length === 0 && <p className="py-8 text-center text-oregano">Ningún producto coincide. Prueba con otra palabra o elige una categoría.</p>}
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
-          {datos.productos.filter((p) => p.activo && p.categoria === cat).map((p) => {
+          {visibles.map((p) => {
             const desde = Math.min(...p.variantes.map((v) => v.precio_centavos));
             const pendiente = p.variantes.every((v) => v.formula_pendiente);
             const quedan = Math.max(0, ...p.variantes.map((v) => v.disponibles));
             return (
               <button key={p.id} disabled={!p.disponible} onClick={() => setEligiendo(p)}
-                className="text-left rounded-xl border border-linea bg-papel p-3 min-h-28 flex flex-col justify-between hover:border-albahaca disabled:opacity-55 disabled:hover:border-linea">
-                <span className="font-semibold text-[16px] leading-tight">{p.nombre}</span>
-                <span className="flex items-end justify-between gap-2 mt-2">
-                  <span className="num font-bold">{p.variantes.length > 1 ? "desde " : ""}{usd(desde)}</span>
+                className="group text-left rounded-[18px] border border-linea bg-papel p-3 pt-2 flex flex-col hover:border-carbon hover:shadow-[0_14px_28px_-20px_rgb(33_29_25/.7)] transition-[box-shadow,border-color] disabled:opacity-55 disabled:hover:border-linea disabled:hover:shadow-none">
+                <span className="font-bold text-[17px] leading-tight order-2 mt-1">{p.nombre}</span>
+                <span className="order-1 flex justify-center py-1"><span className="transition-transform duration-500 group-hover:rotate-[24deg] motion-reduce:transition-none"><IlustracionProducto tipo={p.categoria_tipo} nombre={p.nombre} descripcion={p.descripcion} tam={96} /></span></span>
+                <span className="order-3 flex items-end justify-between gap-2 mt-2">
+                  <span className="num font-bold text-[16px]">{p.variantes.length > 1 ? <span className="font-normal text-oregano text-[13px]">desde </span> : ""}{usd(desde)}</span>
                   {pendiente ? <Insignia tono="pomodoro">Sin receta</Insignia> : !p.disponible ? <Insignia tono="pomodoro">Agotado</Insignia> : quedan <= 5 ? <Insignia tono="brasa">Quedan {quedan}</Insignia> : null}
                 </span>
               </button>
             );
           })}
         </div>
-        <p className="text-[13px] text-oregano mt-4">Menú y precios de demostración: no son los del negocio.</p>
+        <p className="text-[13px] text-oregano mt-4">Menú, precios e ilustraciones de demostración: no son los del negocio ni fotos reales de los productos.</p>
       </div>
-      <aside className="hidden lg:block sticky top-6 self-start max-h-[calc(100dvh-3rem)] overflow-y-auto pr-1">{carrito}</aside>
-      <div className="lg:hidden fixed bottom-14 md:bottom-0 inset-x-0 md:left-56 z-10 p-3 bg-harina/95 border-t border-linea">
+      <aside aria-label="Pedido en curso" className="hidden lg:block sticky top-6 self-start max-h-[calc(100dvh-3rem)] overflow-y-auto pr-1">{carrito}</aside>
+      <div className="vidrio lg:hidden fixed bottom-14 md:bottom-0 inset-x-0 md:left-56 z-10 p-3 border-t border-linea">
         <Boton variante="primario" grande className="w-full" onClick={() => setCarritoMovil(true)}>Ver pedido · {unidades} {unidades === 1 ? "producto" : "productos"} · {usd(estimado)}</Boton>
       </div>
       <Dialogo abierto={carritoMovil} alCerrar={() => setCarritoMovil(false)} titulo="Pedido">{carrito}</Dialogo>
@@ -151,19 +167,19 @@ function Configurador({ producto: p, catalogo, alCerrar, alAgregar }: { producto
   const total = cantidad * (v.precio_centavos + extras.reduce((s, e) => s + precioExtra(e), 0));
   return (
     <Dialogo abierto alCerrar={alCerrar} titulo={p.nombre}>
-      {p.descripcion && <p className="text-oregano -mt-2 mb-4">{p.descripcion}</p>}
+      <div className="flex items-center gap-4 -mt-2 mb-4"><IlustracionProducto tipo={p.categoria_tipo} nombre={p.nombre} descripcion={p.descripcion} tam={84} />{p.descripcion && <p className="text-oregano">{p.descripcion}<span className="block text-[12px] mt-1">Ilustración de demostración</span></p>}</div>
       {p.usa_tamano && <fieldset className="mb-4"><legend className="font-semibold mb-2">Tamaño</legend>
         <div className="grid grid-cols-3 gap-2">{variantes.map((x) => (
           <button key={x.tamano_id} aria-pressed={v === x} disabled={x.disponibles < 1} onClick={() => { setV(x); setExtras([]); }}
-            className={`rounded-lg border p-2 text-left disabled:opacity-40 ${v === x ? "border-albahaca bg-albahaca-claro" : "border-linea"}`}>
+            className={`rounded-[12px] border p-2.5 text-left disabled:opacity-40 ${v === x ? "border-carbon bg-carbon text-papel" : "border-linea hover:border-carbon"}`}>
             <span className="block font-semibold">{x.tamano}</span><span className="num">{usd(x.precio_centavos)}</span>
-            <span className="block text-[12px] text-oregano">{x.formula_pendiente ? "Sin receta" : x.disponibles < 1 ? "Agotado" : `Alcanza para ${x.disponibles}`}</span>
+            <span className={`block text-[12px] ${v === x ? "text-masa" : "text-oregano"}`}>{x.formula_pendiente ? "Sin receta" : x.disponibles < 1 ? "Agotado" : `Alcanza para ${x.disponibles}`}</span>
           </button>))}</div></fieldset>}
       {p.usa_masa && masas.length > 1 && <fieldset className="mb-4"><legend className="font-semibold mb-2">Masa</legend>
-        <div className="flex gap-2">{masas.map((m) => <button key={m.id} aria-pressed={masa === m.id} onClick={() => setMasa(m.id)} className={`min-h-11 px-4 rounded-lg border ${masa === m.id ? "border-albahaca bg-albahaca-claro font-semibold" : "border-linea"}`}>{m.nombre}</button>)}</div></fieldset>}
+        <div className="flex gap-2">{masas.map((m) => <button key={m.id} aria-pressed={masa === m.id} onClick={() => setMasa(m.id)} className={`min-h-11 px-4 rounded-full border ${masa === m.id ? "border-carbon bg-carbon text-papel font-semibold" : "border-linea hover:border-carbon"}`}>{m.nombre}</button>)}</div></fieldset>}
       {p.admite_extras && extrasDisp.length > 0 && <fieldset className="mb-4"><legend className="font-semibold mb-2">Extras</legend>
         <div className="flex flex-wrap gap-2">{extrasDisp.map((e) => { const on = extras.includes(e.id); return (
-          <button key={e.id} aria-pressed={on} onClick={() => setExtras((x) => on ? x.filter((y) => y !== e.id) : [...x, e.id])} className={`min-h-11 px-3 rounded-lg border ${on ? "border-brasa bg-brasa-claro font-semibold" : "border-linea"}`}>{e.nombre} <span className="num">+{usd(precioExtra(e.id))}</span></button>); })}</div></fieldset>}
+          <button key={e.id} aria-pressed={on} onClick={() => setExtras((x) => on ? x.filter((y) => y !== e.id) : [...x, e.id])} className={`min-h-11 px-3 rounded-full border ${on ? "border-brasa bg-brasa-claro font-semibold text-[#7a2f12]" : "border-linea hover:border-carbon"}`}>{e.nombre} <span className="num">+{usd(precioExtra(e.id))}</span></button>); })}</div></fieldset>}
       <Campo etiqueta="Indicación para cocina" className="mb-4">{(id) => <input id={id} className="entrada" value={notas} onChange={(e) => setNotas(e.target.value)} maxLength={200} placeholder="Ej.: bien cocida, sin orégano" />}</Campo>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2"><button aria-label="Menos" className="size-11 rounded-lg border border-linea text-xl" onClick={() => setCantidad((c) => Math.max(1, c - 1))}>−</button>
