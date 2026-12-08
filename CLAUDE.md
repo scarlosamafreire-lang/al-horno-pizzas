@@ -12,6 +12,6 @@ Lee primero [Directiva AHP-001](docs/directiva-ahp-001.md). Este repositorio es 
 - Documentar pruebas que realmente se ejecutaron, riesgos y pendientes. No declarar producción lista sin pruebas reales y aceptación del negocio.
 - El diseño es provisional hasta recibir logo y marca del cliente. No presentar menú, precios o costos ficticios como reales.
 
-## Prioridad confirmada: facturación Contífico
+## Prioridad confirmada: facturación propia y cumplimiento fiscal
 
-Al Horno opera hoy dos sistemas: tickets internos no fiscales y facturación mediante Contífico. La nueva plataforma debe registrar una sola venta y vincular la comanda, el ticket, caja, inventario y comprobante fiscal. Revisar el puente Contífico de Dinamyca y validar su API y autorización para Al Horno. Seguir la sección «Facturación y caja unificadas» de AHP-001. Nunca simular que Contífico está conectado; no emitir ni cobrar en producción. No duplicar ventas, cobros o documentos en los reintentos.
+Al Horno desea sustituir tanto su programa de tickets internos como Contífico. Construir un único POS/backoffice con factura electrónica propia directa al SRI, validada en pruebas y con requisitos fiscales del negocio confirmados. Revisar la firma SRI de Beauty Shop y la lógica de facturación de Dinamyca. El interruptor de documento distingue precuenta/ticket interno y factura, nunca permite excluir ventas de comprobantes obligatorios. Todos los pedidos, caja, costos e ingresos permanecen visibles. La factura identificada o consumidor final se determina según normativa; no asumir excepciones RIMPE. Seguir AHP-001. Mantener ambos sistemas actuales hasta una migración autorizada; sin transmisión real al SRI, cobros, cambios de secuenciales ni secretos en Git.
