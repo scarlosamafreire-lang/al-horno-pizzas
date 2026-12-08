@@ -22,3 +22,6 @@ backups/
 playwright-report/
 test-results/
 *.log
+next-env.d.ts
+*.tsbuildinfo
+.env.local
