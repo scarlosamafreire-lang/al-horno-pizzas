@@ -3,7 +3,7 @@
 // plataformas y conciliación bancaria. Informativo: no reemplaza la contabilidad formal.
 import { useState } from "react";
 import { api, useDatos } from "@/lib/cliente";
-import { CANAL, fecha, cuenta, hoyEc, menos, usd } from "@/lib/etiquetas";
+import { CANAL, fecha, cuenta, hoyEc, menos, pct, usd } from "@/lib/etiquetas";
 import { Boton, Campo, Cargando, Dialogo, Encabezado, EntradaDolares, ErrorCarga, Insignia, Nota, Panel, Pestanas, Vacio } from "@/components/ui";
 import { usePuede } from "@/components/marco";
 
@@ -67,11 +67,11 @@ export function Finanzas() {
         </Panel>
       </div>}
       {vista === "productos" && <Panel sinRelleno><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla"><thead><tr><th>Producto</th><th className="der">Unidades</th><th className="der">Ventas</th><th className="der">Costo real</th><th className="der">Margen</th><th className="der">%</th></tr></thead>
-        <tbody>{datos.productos.map((p, i) => <tr key={i}><td>{p.producto}{p.tamano ? ` ${p.tamano.toLowerCase()}` : ""}</td><td className="der">{p.unidades}</td><td className="der">{usd(p.ventas_centavos)}</td><td className="der">{p.costo_centavos == null ? "Pendiente" : usd(p.costo_centavos)}</td><td className="der">{p.margen_centavos == null ? "—" : usd(p.margen_centavos)}</td><td className="der">{p.margen_pct == null ? "—" : `${p.margen_pct} %`}</td></tr>)}</tbody></table></div>
+        <tbody>{datos.productos.map((p, i) => <tr key={i}><td>{p.producto}{p.tamano ? ` ${p.tamano.toLowerCase()}` : ""}</td><td className="der">{p.unidades}</td><td className="der">{usd(p.ventas_centavos)}</td><td className="der">{p.costo_centavos == null ? "Pendiente" : usd(p.costo_centavos)}</td><td className="der">{p.margen_centavos == null ? "—" : usd(p.margen_centavos)}</td><td className="der">{pct(p.margen_pct)}</td></tr>)}</tbody></table></div>
         {!datos.productos.length && <Vacio titulo="Sin ventas en el período" />}<p className="text-[13px] text-oregano px-4 pb-3">Costo = insumos y empaque realmente descontados al emitir cada comanda.</p></Panel>}
       {vista === "canales" && <Panel sinRelleno><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla"><thead><tr><th>Canal</th><th className="der">Pedidos</th><th className="der">Ventas</th><th className="der">Costo</th><th className="der">Comisión</th><th className="der">Margen</th></tr></thead>
         <tbody>{datos.canales.map((c) => <tr key={c.canal}><td>{CANAL[c.canal]}</td><td className="der">{c.pedidos}</td><td className="der">{usd(c.ventas_centavos)}</td><td className="der">{usd(c.costo_centavos)}</td>
-          <td className="der">{c.comision_pendiente ? <Insignia tono="ambar">Sin contrato</Insignia> : c.comision_centavos == null ? "—" : `${usd(c.comision_centavos)}${c.comision_pct != null ? ` (${c.comision_pct} %)` : ""}`}</td><td className="der">{c.margen_centavos == null ? "Pendiente" : usd(c.margen_centavos)}</td></tr>)}</tbody></table></div>
+          <td className="der">{c.comision_pendiente ? <Insignia tono="ambar">Sin contrato</Insignia> : c.comision_centavos == null ? "—" : `${usd(c.comision_centavos)}${c.comision_pct != null ? ` (${pct(c.comision_pct)})` : ""}`}</td><td className="der">{c.margen_centavos == null ? "Pendiente" : usd(c.margen_centavos)}</td></tr>)}</tbody></table></div>
         <p className="text-[13px] text-oregano px-4 pb-3">Las comisiones de PedidosYa y Uber Eats se calculan solo cuando se carga el porcentaje del contrato; la cifra exacta sale de cada liquidación.</p></Panel>}
       {vista === "gastos" && <Panel sinRelleno><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla"><thead><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th>Método</th><th>Registró</th><th className="der">Monto</th></tr></thead>
         <tbody>{datos.gastos.map((g) => <tr key={g.id}><td className="num">{fecha(g.fecha.slice(0, 10) + "T12:00:00")}</td><td className="capitalize">{g.categoria}</td><td>{g.descripcion}{g.proveedor ? ` · ${g.proveedor}` : ""}</td><td className="capitalize">{g.metodo}</td><td>{g.usuario}</td><td className="der">{usd(g.monto_centavos)}</td></tr>)}</tbody></table></div>

@@ -1,6 +1,6 @@
 // Formato de importes y costos (AHP-003 §13): signo correcto, sin «−$0,00», coma decimal es-EC.
 import { describe, expect, it } from "vitest";
-import { menos, usd } from "@/lib/etiquetas";
+import { menos, minutos, pct, usd } from "@/lib/etiquetas";
 import { costoLegible } from "@/lib/unidades";
 
 describe("formato de importes", () => {
@@ -19,5 +19,12 @@ describe("formato de importes", () => {
     expect(costoLegible(0.5, "g")).toBe("$5,00/kg");
     expect(costoLegible(35, "und")).toBe("$0,35 c/u");
     expect(costoLegible(null, "g")).toBe("Sin costo");
+  });
+  it("porcentajes con coma decimal y minutos legibles", () => {
+    expect(pct(72.4)).toBe("72,4 %");
+    expect(pct(null)).toBe("—");
+    expect(minutos(0)).toBe("menos de 1 min");
+    expect(minutos(12.4)).toBe("12 min");
+    expect(minutos(null)).toBe("—");
   });
 });

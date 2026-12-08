@@ -4,7 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useDatos } from "@/lib/cliente";
-import { CANAL, ESTADO, MODALIDAD, cuenta, hoyEc, menos, usd } from "@/lib/etiquetas";
+import { CANAL, ESTADO, MODALIDAD, cuenta, hoyEc, menos, minutos, pct, usd } from "@/lib/etiquetas";
 import { Cargando, Encabezado, ErrorCarga, Icono, Nota, Panel, Pestanas } from "@/components/ui";
 
 type Monto = { cantidad: number; importe_centavos: number };
@@ -55,7 +55,7 @@ export function Tablero() {
         <Cifra titulo="Ventas realizadas" valor={usd(f.ventas_centavos)} detalle={`${cuenta(f.pedidos, "pedido finalizado", "pedidos finalizados")} · IVA incluido`} grande />
         <Cifra titulo="Pedidos recibidos" valor={String(f.pedidos_recibidos.cantidad)} detalle={`${f.en_proceso.cantidad} en proceso · ${f.cancelaciones.cantidad} cancelados`} />
         <Cifra titulo="Ticket medio" valor={f.pedidos ? usd(f.ticket_medio_centavos) : "—"} detalle={f.pedidos ? "Sobre ventas realizadas" : "Sin ventas realizadas"} />
-        <Cifra titulo="Tiempo de cocina" valor={datos.tiempos.promedio_min == null ? "—" : `${datos.tiempos.promedio_min} min`} detalle={datos.tiempos.medidos ? `${datos.tiempos.demorados} de ${datos.tiempos.medidos} fuera de tiempo` : "Sin pedidos medidos"} />
+        <Cifra titulo="Tiempo de cocina" valor={minutos(datos.tiempos.promedio_min)} detalle={datos.tiempos.medidos ? `${datos.tiempos.demorados} de ${datos.tiempos.medidos} fuera de tiempo` : "Sin pedidos medidos"} />
         <Cifra titulo="Resultado operativo" valor={f.resultado_operativo_centavos == null ? "Incompleto" : usd(f.resultado_operativo_centavos)} aviso={f.resultado.estado !== "completo"}
           detalle={f.resultado.estado === "incompleto" ? "Faltan datos: ver detalle" : f.resultado.estado === "estimado" ? "Incluye comisiones estimadas" : "Con datos completos"} />
       </section>
@@ -80,7 +80,7 @@ export function Tablero() {
           </Panel>
           <Panel titulo="Productos más vendidos" sinRelleno>
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla"><thead><tr><th>Producto</th><th className="der">Unidades</th><th className="der">Ventas</th><th className="der">Costo real</th><th className="der">Margen</th></tr></thead>
-              <tbody>{datos.top.map((t, i) => <tr key={i}><td>{t.producto}{t.tamano ? ` ${t.tamano.toLowerCase()}` : ""}</td><td className="der">{t.unidades}</td><td className="der">{usd(t.ventas_centavos)}</td><td className="der">{t.costo_centavos == null ? "Pendiente" : usd(t.costo_centavos)}</td><td className="der">{t.margen_pct == null ? "—" : `${t.margen_pct} %`}</td></tr>)}</tbody></table></div>
+              <tbody>{datos.top.map((t, i) => <tr key={i}><td>{t.producto}{t.tamano ? ` ${t.tamano.toLowerCase()}` : ""}</td><td className="der">{t.unidades}</td><td className="der">{usd(t.ventas_centavos)}</td><td className="der">{t.costo_centavos == null ? "Pendiente" : usd(t.costo_centavos)}</td><td className="der">{pct(t.margen_pct)}</td></tr>)}</tbody></table></div>
             {!datos.top.length && <p className="text-oregano px-4 pb-4">Sin ventas en el período.</p>}
           </Panel>
         </div>

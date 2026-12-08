@@ -38,3 +38,7 @@ export const hoyEc = () => new Date(Date.now() - 5 * 3600_000).toISOString().sli
 export const cuenta = (n: number, singular: string, plural: string) => `${n} ${n === 1 ? singular : plural}`;
 /** Importe que se resta (costos, gastos, comisiones): el signo «−» solo aparece si hay importe; nunca «−$0,00». */
 export const menos = (c: number | string | null | undefined) => (c != null && c !== "" && Number(c) > 0 ? usd(-Number(c)) : usd(c));
+/** Porcentaje con coma decimal (es-EC), como el resto de cifras: 72,4 %. */
+export const pct = (n: number | string | null | undefined) => (n == null || n === "" ? "—" : `${Number(n).toLocaleString("es-EC", { maximumFractionDigits: 1 })} %`);
+/** Minutos legibles: «menos de 1 min» en vez de «0 min». */
+export const minutos = (n: number | null | undefined) => (n == null ? "—" : n < 1 ? "menos de 1 min" : `${Math.round(n)} min`);
