@@ -2,7 +2,7 @@
 import { q, q1 } from "./db";
 import { falla } from "./errores";
 import { calcularTiempo } from "./tracker";
-import { resumenFinanciero, rentabilidadPorProducto, validarRango, type Rango } from "./finanzas";
+import { resumenFinanciero, rentabilidadPorProducto, rentabilidadPorCanal, validarRango, type Rango } from "./finanzas";
 
 export type FiltroPedidos = { estado?: string | null; canal?: string | null; modalidad?: string | null; vista?: "activos" | "hoy" | "todos" | "cocina" | "despacho" | null; buscar?: string | null };
 
@@ -58,7 +58,7 @@ export async function datosCocina() {
 
 export async function panel(r: Partial<Rango>) {
   const rango = validarRango(r);
-  const [fin, top, horas, tiempos, alertas, porCanal, porModalidad] = await Promise.all([
+  const [fin, top, horas, tiempos, alertas, porCanal, porModalidad, rentCanal] = await Promise.all([
     resumenFinanciero(rango),
     rentabilidadPorProducto(rango),
     q(`select extract(hour from p.creado_en at time zone 'America/Guayaquil')::int hora, count(*)::int pedidos, sum(total_centavos)::bigint total
@@ -69,10 +69,12 @@ export async function panel(r: Partial<Rango>) {
     alertasOperativas(),
     q(`select canal, count(*)::int pedidos, coalesce(sum(total_centavos),0)::bigint total from pedidos p where estado <> 'cancelado' and p.creado_en >= ($1::date)::timestamp at time zone 'America/Guayaquil' and p.creado_en < ($2::date + 1)::timestamp at time zone 'America/Guayaquil' group by canal`, [rango.desde, rango.hasta]),
     q(`select modalidad, count(*)::int pedidos from pedidos p where estado <> 'cancelado' and p.creado_en >= ($1::date)::timestamp at time zone 'America/Guayaquil' and p.creado_en < ($2::date + 1)::timestamp at time zone 'America/Guayaquil' group by modalidad`, [rango.desde, rango.hasta]),
+    rentabilidadPorCanal(rango),
   ]);
   const activos = await q<{ estado: string; n: number }>("select estado, count(*)::int n from pedidos where estado = any($1) group by estado", [ACTIVOS]);
   return {
-    rango, finanzas: fin, top: top.slice(0, 8), horas, por_canal: porCanal, por_modalidad: porModalidad, activos,
+    // «horas» y «por_canal» son PEDIDOS RECIBIDOS (actividad); «ventas_por_canal» son ventas realizadas (finalizadas)
+    rango, finanzas: fin, top: top.slice(0, 8), horas, por_canal: porCanal, ventas_por_canal: rentCanal, por_modalidad: porModalidad, activos,
     tiempos: { promedio_min: tiempos?.promedio == null ? null : Math.round(Number(tiempos.promedio) * 10) / 10, demorados: Number(tiempos?.demorados ?? 0), medidos: Number(tiempos?.medidos ?? 0) },
     alertas,
   };

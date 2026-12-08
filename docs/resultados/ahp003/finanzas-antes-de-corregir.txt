@@ -1,0 +1,29 @@
+     × una reserva de WhatsApp sin transferencia verificada NO es venta; un pedido en cocina tampoco 62ms
+     × la venta finalizada cuenta con su base neta de IVA y el margen se calcula sin IVA 36ms
+     × cancelación y reembolso se separan: el reembolso resta, la cancelación no es venta 64ms
+     × sin contrato de comisión cargado, el resultado es NO calculable (no se pone cero) 1ms
+     × con contrato la comisión es ESTIMADA; tras la liquidación se usa la REAL sin duplicarla 3ms
+     × un costo de receta faltante deja el producto y el resultado como incompletos 3ms
+     × el aporte de la plataforma a un descuento NO reduce el neto del local; el descuento del local sí 1ms
+     × un reporte con venta bruta distinta deja la diferencia registrada para revisar 0ms
+     × un movimiento bancario concilia UN solo pago o liquidación (sin doble registro) 1ms
+     × neutraliza fórmulas de hoja de cálculo y respeta el filtro de fechas 0ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/int/finanzas.test.ts > ventas realizadas frente a pedidos recibidos > una reserva de WhatsApp sin transferencia verificada NO es venta; un pedido en cocina tampoco
+AssertionError: expected 2100 to be +0 // Object.is equality
+ FAIL  tests/int/finanzas.test.ts > ventas realizadas frente a pedidos recibidos > la venta finalizada cuenta con su base neta de IVA y el margen se calcula sin IVA
+AssertionError: expected 4200 to be 2100 // Object.is equality
+ FAIL  tests/int/finanzas.test.ts > ventas realizadas frente a pedidos recibidos > cancelación y reembolso se separan: el reembolso resta, la cancelación no es venta
+TypeError: Cannot read properties of undefined (reading 'cantidad')
+ FAIL  tests/int/finanzas.test.ts > comisiones, costos faltantes y resultado incompleto > sin contrato de comisión cargado, el resultado es NO calculable (no se pone cero)
+ FAIL  tests/int/finanzas.test.ts > comisiones, costos faltantes y resultado incompleto > con contrato la comisión es ESTIMADA; tras la liquidación se usa la REAL sin duplicarla
+AssertionError: expected undefined to be 'estimada' // Object.is equality
+ FAIL  tests/int/finanzas.test.ts > comisiones, costos faltantes y resultado incompleto > un costo de receta faltante deja el producto y el resultado como incompletos
+TypeError: Cannot read properties of undefined (reading 'pedidos_sin_costo')
+ FAIL  tests/int/finanzas.test.ts > liquidación de plataformas > el aporte de la plataforma a un descuento NO reduce el neto del local; el descuento del local sí
+ FAIL  tests/int/finanzas.test.ts > liquidación de plataformas > un reporte con venta bruta distinta deja la diferencia registrada para revisar
+ FAIL  tests/int/finanzas.test.ts > conciliación bancaria > un movimiento bancario concilia UN solo pago o liquidación (sin doble registro)
+TypeError: Cannot read properties of null (reading 'neto_esperado_centavos')
+ FAIL  tests/int/finanzas.test.ts > exportación CSV > neutraliza fórmulas de hoja de cálculo y respeta el filtro de fechas
+TypeError: celdaCsv is not a function
+      Tests  10 failed (10)

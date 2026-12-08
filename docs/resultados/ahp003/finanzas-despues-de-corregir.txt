@@ -1,0 +1,11 @@
+ ✓ tests/int/finanzas.test.ts > ventas realizadas frente a pedidos recibidos > una reserva de WhatsApp sin transferencia verificada NO es venta; un pedido en cocina tampoco 80ms
+ ✓ tests/int/finanzas.test.ts > ventas realizadas frente a pedidos recibidos > la venta finalizada cuenta con su base neta de IVA y el margen se calcula sin IVA 50ms
+ ✓ tests/int/finanzas.test.ts > ventas realizadas frente a pedidos recibidos > cancelación y reembolso se separan: el reembolso resta, la cancelación no es venta 70ms
+ ✓ tests/int/finanzas.test.ts > comisiones, costos faltantes y resultado incompleto > sin contrato de comisión cargado, el resultado es NO calculable (no se pone cero) 40ms
+ ✓ tests/int/finanzas.test.ts > comisiones, costos faltantes y resultado incompleto > con contrato la comisión es ESTIMADA; tras la liquidación se usa la REAL sin duplicarla 15ms
+ ✓ tests/int/finanzas.test.ts > comisiones, costos faltantes y resultado incompleto > un costo de receta faltante deja el producto y el resultado como incompletos 4ms
+ ✓ tests/int/finanzas.test.ts > liquidación de plataformas > el aporte de la plataforma a un descuento NO reduce el neto del local; el descuento del local sí 71ms
+ ✓ tests/int/finanzas.test.ts > liquidación de plataformas > un reporte con venta bruta distinta deja la diferencia registrada para revisar 30ms
+ ✓ tests/int/finanzas.test.ts > conciliación bancaria > un movimiento bancario concilia UN solo pago o liquidación (sin doble registro) 7ms
+ ✓ tests/int/finanzas.test.ts > exportación CSV > neutraliza fórmulas de hoja de cálculo y respeta el filtro de fechas 3ms
+      Tests  10 passed (10)
