@@ -23,7 +23,7 @@ describe("formato de importes", () => {
   it("porcentajes con coma decimal y minutos legibles", () => {
     expect(pct(72.4)).toBe("72,4 %");
     expect(pct(null)).toBe("—");
-    expect(minutos(0)).toBe("menos de 1 min");
+    expect(minutos(0)).toBe("< 1 min");
     expect(minutos(12.4)).toBe("12 min");
     expect(minutos(null)).toBe("—");
   });

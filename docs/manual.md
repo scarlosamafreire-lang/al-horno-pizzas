@@ -10,16 +10,32 @@
 
 ## 2. Arranque
 
-1. Copiar `.env.example` a `.env.local` y completar **solo valores locales**: las dos URL de base (`al_horno` y `al_horno_test`), `AHP_SECRETO_SESION` (32+ bytes aleatorios) y `AHP_LLAVE_RESPALDO` (32+ caracteres). Dejar todas las integraciones en `no`.
-2. Instalar dependencias: `npm ci`
-3. Crear el esquema y la semilla ficticia: `npm run db:reset` (borra y recrea la base local).
-4. Iniciar: `npm run dev` y abrir `http://localhost:3000`.
+1. Copiar `.env.example` a `.env.local` y completar **solo valores locales**:
+   - `AHP_AMBIENTE=local`.
+   - Las URL de las bases desechables `al_horno_dev`, `al_horno_test` y `al_horno_e2e`, cada una con el rol de aplicación (`ahp_app`) y el de migración (`ahp_migrador`).
+   - `AHP_SECRETO_SESION` y `AHP_LLAVE_RESPALDO`: valores **distintos**, de 32 o más caracteres aleatorios.
+   - Todas las integraciones y la transmisión al SRI en `no`.
+   - Un ambiente ausente o desconocido se trata como **producción**: sin simuladores ni accesos de demostración.
+2. Instalar las dependencias: `npm ci`
+3. Crear el esquema y la semilla ficticia: `npm run db:reset -- --confirmar=al_horno_dev`. El reinicio **solo** funciona si el ambiente es desechable, el host es local, la base está marcada como desechable y el nombre confirmado coincide. En cualquier otro caso se bloquea sin borrar nada.
+4. Iniciar con `npm run dev` y abrir `http://localhost:3000`.
 
-Comandos de verificación: `npm run typecheck`, `npm test` (unidad + integración contra `al_horno_test`), `npm run test:e2e` (navegador), `npm run seguridad:escaneo`, `npm run respaldo:simulacro`, `npm run capturas`.
+Comandos de verificación:
+- `npm run typecheck`
+- `npm test` (unidad e integración contra `al_horno_test`)
+- `npm run test:e2e` (navegador, con su propio servidor en el puerto 3100 contra `al_horno_e2e`)
+- `npm run seguridad:escaneo`
+- `npm run respaldo:simulacro`
+- `npm run capturas`
+- `npx tsx scripts/carga.ts` (carga, solo contra una base desechable)
+- `npx tsx scripts/ensayo-configuracion.ts` (requiere `AHP_DIST_DIR=.next-prod npx next build`)
+- `npx tsx scripts/plantilla-menu.ts` (valida la plantilla de menú)
+
+**No hay script de lint.** La verificación estática es `tsc` estricto más Semgrep, dentro del escaneo.
 
 ## 3. Cuentas de demostración
 
-Contraseña común **solo local**: `PruebaLocal-2026` (fuera de producción la pantalla de ingreso ofrece botones de acceso rápido). Cada cuenta pide cambiar la contraseña solo si se restablece.
+Contraseña común **solo para el equipo local del desarrollador**: `PruebaLocal-2026`. Los botones de acceso rápido aparecen solo con `AHP_AMBIENTE=local` y `AHP_ACCESOS_DEMO=si`, y nunca muestran la contraseña. En cualquier previsualización compartida se crean contraseñas **nuevas** por cuenta, entregadas en persona.
 
 | Cuenta | Rol | Entra a | Puede |
 |---|---|---|---|
@@ -30,7 +46,9 @@ Contraseña común **solo local**: `PruebaLocal-2026` (fuera de producción la p
 | despacho@demo.alhorno.test | Despacho | Despacho | Entregar, servir, retirar, despachar y confirmar entrega |
 | consulta@demo.alhorno.test | Consulta | Panel | Solo lectura de panel, pedidos, inventario, recetas, finanzas, clientes y auditoría |
 
-## 4. Pantallas (ver capturas en `docs/capturas/`)
+## 4. Pantallas
+
+Capturas actuales (rediseño Fuego & Masa) en `docs/capturas-ahp003/despues/`. La comparación con AHP-002 está en `docs/capturas-ahp003/comparacion.md`. Los nombres de archivo de la tabla son los de AHP-002, en `docs/capturas/`.
 
 | Pantalla | Para qué | Captura |
 |---|---|---|
@@ -66,3 +84,11 @@ Contraseña común **solo local**: `PruebaLocal-2026` (fuera de producción la p
 - Crear: `npm run respaldo:crear` → `backups/ahp-AAAAMMDD-HHMMSS.ahpbak` (cifrado) y su manifiesto de conteos.
 - Restaurar en una base aparte: `npm run respaldo:restaurar -- backups/<archivo>.ahpbak postgres://…/al_horno_restauracion`. Nunca restaura sobre la base de origen.
 - Simulacro completo: `npm run respaldo:simulacro`. La llave `AHP_LLAVE_RESPALDO` se guarda **fuera** del servidor y de Git; sin ella el respaldo no se puede abrir.
+
+## 7. Novedades de AHP-003
+
+- **Conexión:** la barra muestra «Conectado en vivo» o «Sin conexión: reconectando». Al volver la red, la pantalla se pone al día sola. Un envío repetido durante un corte **no** duplica el pedido.
+- **Contingencia** ante un corte de internet o de luz: procedimiento manual en `operacion-ahp003.md` §7.
+- **Plantilla de menú:** `docs/plantillas/menu.csv`, `insumos.csv` y `recetas.csv`, separados por «;». `npx tsx scripts/plantilla-menu.ts` muestra los errores con archivo, fila y campo, más una vista previa con el costo de cada receta. Si falta el costo de un insumo, la receta queda «incompleta»: el costo nunca se inventa. **No escribe en la base.** Las recetas se aprueban en la pantalla Recetas.
+- **Sesiones:** se cierran por inactividad según el rol (`AHP_INACTIVIDAD_MIN`). El bloqueo rápido está en el menú de usuario. Las acciones sensibles piden de nuevo la contraseña.
+- **Finanzas:** «Ventas realizadas» incluye solo pedidos finalizados. Las reservas y los pedidos en curso se muestran aparte. Si faltan costos o comisiones, el resultado se rotula como incompleto o estimado.

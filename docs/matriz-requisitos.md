@@ -52,3 +52,45 @@ Archivos de prueba: `U` = `tests/unit/seguridad.test.ts`; `I1` = `tests/int/pedi
 | 11 | Verificar todos los botones y secciones | — | Todas las secciones cargan sin error; los flujos principales se recorren con clics reales (E1); los demás botones se cubren por API (E2) o se revisaron a mano | ◑ parcial |
 | 11 | Hardware físico (impresoras, tablet de cocina, teléfonos) | — | — | ✖ bloqueado (dispositivos del local) |
 | 12 | Manual, capturas, arquitectura, riesgos, presupuesto, migración | `docs/` | — | ✔ |
+
+## Actualización AHP-003
+
+Archivos de prueba nuevos:
+- `G` = `tests/int/guardia-bd.test.ts`
+- `S` = `tests/int/sesiones.test.ts`
+- `F` = `tests/int/finanzas.test.ts`
+- `FI` = `tests/int/fiscal.test.ts`
+- `UF` = `tests/unit/formato.test.ts`
+- `UP` = `tests/unit/plantilla.test.ts`
+- `E3` = `tests/e2e/whatsapp-ui.spec.ts`
+- `E4` = `tests/e2e/botones.spec.ts`
+- `E5` = `tests/e2e/calidad.spec.ts`
+- `E6` = `tests/e2e/conectividad.spec.ts`
+
+Los hallazgos (H-xx) están detallados en [revision-ahp-003.md](revision-ahp-003.md).
+
+| § AHP-003 | Requisito | Implementación | Prueba | Estado |
+|---|---|---|---|---|
+| 2 | Reset solo sobre una base desechable, verificada y confirmada | `guardia-bd.ts`, roles separados | G (H-01) | ✔ |
+| 2 | E2E aislado, sin accesos de demostración ni simuladores fuera de local | Servidor 3100 con `al_horno_e2e`; `ambiente()` | Ensayo de configuración (H-02, H-03) | ✔ |
+| 2 | Sesiones: inactividad, bloqueo, revocación con SSE abierto, reautenticación, IP reenviada | `sesiones.ts` | S (H-04, H-05) | ✔ |
+| 2 | Escaneo sin falsos ceros; Semgrep; historial por contenido | `escaneo-seguridad.ts` | Compuerta bloqueada sin evidencia; escaneo final 0/0/0 (H-06, H-08) | ✔ (gitleaks no disponible) |
+| 3 | Venta realizada, base neta, comisiones reales o estimadas, resultado incompleto, liquidación, conciliación única, CSV | `finanzas.ts` | F, 10 de 10 (H-09) | ✔ |
+| 4 | Emisor congelado, inmutabilidad, simulación distinta de autorización, bloqueo de transmisión, consumidor final hasta USD 50 | `fiscal/emision.ts`, migración 004 | FI (H-10a a H-10c) | ✔ (simulado; sin contacto con el SRI) |
+| 5 | Inventario de botones por rol con clic real | `botones.spec.ts` | E4: 6 roles × 19 secciones (`qa-ahp003/inventario-botones.md`) | ✔ (antes ◑) |
+| 5 | Recorrido WhatsApp por la interfaz, de la verificación al Tracker | — | E3 en escritorio, tablet y teléfono **emulados** | ✔ (emulado) |
+| 5 | 10 combinaciones válidas y 6 no válidas | `pedidos.ts` | E2 | ✔ |
+| 5 | Reserva expirada y pago tardío | `pedidos.ts` | I1 y E2 | ✔ |
+| 5 | Idempotencia concurrente | `db.ts` (`transaccion`) | I1 «dos envíos SIMULTÁNEOS» (H-11) | ✔ |
+| 5 | Corte de red y reanudación SSE | `lib/cliente.ts`, `/api/eventos` | E6 (H-12) | ✔ |
+| 5 | Carga sostenida con percentiles | `scripts/carga.ts` | `qa-ahp003/carga.json` | ✔ (local) |
+| 5 | Firefox y WebKit | — | — | ✖ no disponibles en el entorno |
+| 5 | Agente de impresión local | Arquitectura en `operacion-ahp003.md` §6; cola con estado «incierto» | Simulado | ◑ (falta hardware) |
+| 5 | Contingencia ante corte de luz o internet | `operacion-ahp003.md` §7 | E6 (aviso y reconexión) | ◑ (falta ensayo en el local) |
+| 5 | Plantilla de menú, insumos y recetas con vista previa | `lib/plantilla-menu.ts` | UP, 6 pruebas | ✔ (validación; la carga a la base es pendiente) |
+| 6 | Previsualización privada | Recorrido estático privado con capturas | — | ◑ (previsualización viva bloqueada: requiere una cuenta autorizada) |
+| 6 | Comparativa de alojamiento y presupuesto revisado | `previsualizacion-y-hosting.md`, `presupuesto.md` | — | ✔ |
+| 7 | Rediseño Fuego & Masa y DESIGN.md | `globals.css`, `components/ui.tsx` y pantallas | Capturas antes y después | ◐ **pendiente de aprobación visual** |
+| 7.4 | WCAG AA, teclado, sin desborde, LCP ≤ 2,5 s y CLS ≤ 0,1 | — | E5: 126 pantallas, 0 violaciones graves y 0 desbordes; `qa-ahp003/vitales-web.json` | ✔ (automático; falta lector de pantalla real) |
+| 8 | Ensayo de reinicio con configuración errónea | `scripts/ensayo-configuracion.ts` | 5 de 5 | ✔ |
+| 8 | Restauración cifrada comparando contenido | `scripts/respaldo.ts` | 48 de 48 tablas idénticas (H-07) | ✔ |
