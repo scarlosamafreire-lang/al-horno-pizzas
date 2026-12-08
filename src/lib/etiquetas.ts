@@ -6,11 +6,11 @@ export const ESTADO: Record<string, string> = {
   listo: "Listo", en_camino: "En camino", finalizado: "Finalizado", cancelado: "Cancelado",
 };
 export const PAGO: Record<string, string> = { pendiente: "Por cobrar", por_verificar: "Transferencia por verificar", pagado: "Pagado", pagado_plataforma: "Cobrado por la plataforma", reembolsado: "Reembolsado", rechazado: "Pago rechazado" };
-export const FISCAL: Record<string, string> = { pendiente: "Sin comprobante", emitido: "Comprobante enviado", autorizado: "Autorizado", rechazado: "Rechazado por SRI", incidencia: "Incidencia fiscal", no_aplica: "No aplica" };
+export const FISCAL: Record<string, string> = { pendiente: "Sin comprobante", emitido: "Comprobante enviado", autorizado: "Autorizado por el SRI", simulado: "Simulado · sin validez tributaria", rechazado: "Rechazado por SRI", incidencia: "Incidencia fiscal", no_requerido: "No requiere comprobante", no_aplica: "No aplica" };
 export const CIERRE: Record<string, string> = { entregado_mostrador: "Entregado en mostrador", servido: "Servido en mesa", retirado: "Retirado", entregado_domicilio: "Entregado a domicilio" };
 export const ROL: Record<string, string> = { propietaria: "Propietaria", administracion: "Administración", caja: "Caja", cocina: "Cocina", despacho: "Despacho", consulta: "Consulta" };
 export const COMPROBANTE: Record<string, string> = {
-  firmado: "Firmado, sin enviar", enviado: "Enviado", recibido: "Recibido por SRI", en_proceso: "En proceso", devuelto: "Devuelto", autorizado: "Autorizado",
+  firmado: "Firmado, sin enviar", enviado: "Enviado", recibido: "Recibido por SRI", en_proceso: "En proceso", devuelto: "Devuelto", autorizado: "Autorizado por el SRI", autorizado_simulado: "Simulación local · sin validez tributaria",
   no_autorizado: "No autorizado", error_envio: "Sin respuesta del SRI", anulado_nc: "Anulado con nota de crédito",
 };
 export const IMPRESION: Record<string, string> = { pendiente: "En cola", enviando: "Enviando", impreso: "Impreso", error: "Error", incierto: "Sin confirmar", cancelado: "Descartado" };

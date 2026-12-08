@@ -50,7 +50,7 @@ export function textoTicket(p: { numero: number; canal: string; modalidad: strin
   if (copia) out.push(centro(`*** COPIA ${copia} ***`, ancho));
   out.push(centro(nombreComercial.toUpperCase(), ancho));
   out.push(centro(tipo === "precuenta" ? "PRECUENTA" : "TICKET INTERNO", ancho));
-  out.push(centro("SIN VALIDEZ TRIBUTARIA", ancho), linea(ancho, "="));
+  out.push(centro("SIN VALIDEZ TRIBUTARIA", ancho), centro("NO REEMPLAZA A LA FACTURA", ancho), linea(ancho, "="));
   out.push(`Pedido #${p.numero}  ${fechaEc(p.creado_en)} ${horaEc(p.creado_en)}`);
   out.push(`${ETQ_MOD[p.modalidad]} · ${ETQ_CANAL[p.canal]}${p.mesa ? ` · Mesa ${p.mesa}` : ""}`, linea(ancho));
   const fila = (izq: string, der: string) => izq.slice(0, ancho - der.length - 1).padEnd(ancho - der.length) + der;

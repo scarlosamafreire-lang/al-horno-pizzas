@@ -233,13 +233,13 @@ describe("cobro, facturación simulada y cierre de caja", () => {
     const f = await tx((t) => crearFactura(t, caja, r.id, { tipo: "consumidor_final" }));
     expect(f.clave_acceso).toMatch(/^\d{49}$/);
     const out = await transmitir(caja, f.id);
-    expect(out.estado).toBe("autorizado");
+    expect(out.estado).toBe("autorizado_simulado");
     const comp = await q1<{ simulado: boolean; certificado_prueba: boolean; xml_firmado: string }>("select * from comprobantes where id=$1", [f.id]);
     expect(comp).toMatchObject({ simulado: true, certificado_prueba: true });
     expect(comp!.xml_firmado).toContain("<ds:Signature");
     expect(comp!.xml_firmado).toContain("<importeTotal>10.50</importeTotal>");
     await espera(tx((t) => crearFactura(t, caja, r.id, { tipo: "consumidor_final" })), "CONFLICTO");
-    expect((await q1<{ estado_fiscal: string }>("select estado_fiscal from pedidos where id=$1", [r.id]))!.estado_fiscal).toBe("autorizado");
+    expect((await q1<{ estado_fiscal: string }>("select estado_fiscal from pedidos where id=$1", [r.id]))!.estado_fiscal).toBe("simulado");
   });
 
   it("consumidor final no supera USD 50", async () => {

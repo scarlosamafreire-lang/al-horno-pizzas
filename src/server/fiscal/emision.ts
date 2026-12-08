@@ -47,6 +47,26 @@ async function siguienteSecuencial(tx: Tx, codDoc: string, cfg: ConfigFiscal) {
 function emisor(cfg: ConfigFiscal) {
   return { ruc: cfg.ruc, razonSocial: cfg.razon_social, nombreComercial: cfg.nombre_comercial, dirMatriz: cfg.dir_matriz, dirEstablecimiento: cfg.dir_establecimiento, obligadoContabilidad: cfg.obligado_contabilidad, contribuyenteEspecial: null, agenteRetencion: null, leyendaRimpe: null };
 }
+/** Fotografía inmutable del emisor y su régimen en el momento de firmar (se guarda con el comprobante). */
+function fotoEmisor(cfg: ConfigFiscal) {
+  return { ...emisor(cfg), regimen: cfg.regimen, rimpe: false, ambiente: cfg.ambiente, estab: cfg.estab, ptoEmi: cfg.pto_emi, demo: cfg.demo, congelado_en: new Date().toISOString() };
+}
+
+/** Emisor de comprobantes antiguos sin fotografía: se lee del XML FIRMADO (nunca de la configuración actual). */
+export function emisorDesdeXml(xml: string) {
+  const tag = (t: string) => { const m = new RegExp(`<${t}>([^<]*)</${t}>`).exec(xml); return m ? m[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'") : null; };
+  return { ruc: tag("ruc"), razonSocial: tag("razonSocial"), nombreComercial: tag("nombreComercial"), dirMatriz: tag("dirMatriz"), dirEstablecimiento: tag("dirEstablecimiento"),
+    obligadoContabilidad: tag("obligadoContabilidad"), contribuyenteEspecial: null, agenteRetencion: null, leyendaRimpe: null, origen: "xml_firmado" };
+}
+
+/** Comprobación previa a CUALQUIER intento de red: falla cerrada si la transmisión real no está autorizada. */
+export function exigirTransmisionReal(c: { simulado: boolean; certificado_prueba: boolean; ambiente: string }, env = process.env) {
+  if (c.simulado) return;
+  if (env.SRI_TRANSMISION_HABILITADA !== "si") throw falla("DESACTIVADO", "Transmisión al SRI desactivada: el comprobante queda firmado y pendiente; no se contactó al SRI.");
+  if (c.certificado_prueba) throw falla("DESACTIVADO", "Un comprobante firmado con certificado de prueba nunca se transmite como real.");
+  if (c.ambiente === "2" && env.SRI_PRODUCCION_HABILITADA !== "si") throw falla("DESACTIVADO", "Producción SRI bloqueada.");
+  if (!env.SRI_P12_B64 || !env.SRI_P12_PASSWORD) throw falla("DESACTIVADO", "No hay certificado de firma configurado (credenciales revocadas o ausentes).");
+}
 
 async function configLista(tx: Tx) {
   const cfg = await leerConfigFiscal(tx);
@@ -90,12 +110,13 @@ export async function crearFactura(tx: Tx, actor: Actor, pedidoId: string, compr
     infoAdicional: [{ name: "Pedido", value: `#${p.numero}` }, { name: "Canal", value: p.canal }, ...(comp.email ? [{ name: "Email", value: comp.email }] : [])],
   };
   const f = await firmador();
-  const firmado = XML_DECLARATION + (await f.sign(buildXml(doc)));
   const simulado = process.env.SRI_TRANSMISION_HABILITADA !== "si";
+  if (!simulado && f.prueba) throw falla("DESACTIVADO", "No hay certificado real: no se emite un comprobante real firmado con certificado de prueba.");
+  const firmado = XML_DECLARATION + (await f.sign(buildXml(doc)));
   const c = await q1<{ id: string }>(
-    `insert into comprobantes(pedido_id, cod_doc, estab, pto_emi, secuencial, ambiente, clave_acceso, fecha_emision, comprador, totales, importe_total_centavos, estado, xml_firmado, simulado, certificado_prueba, creado_por)
-     values ($1,'01',$2,$3,$4,$5,$6,$7,$8,$9,$10,'firmado',$11,$12,$13,$14) returning id`,
-    [pedidoId, cfg.estab, cfg.pto_emi, secuencial, cfg.ambiente, clave, isoDeEc(fecha), JSON.stringify(comp), JSON.stringify({ ...totales, pagos: pagosDoc, infoAdicional: doc.infoAdicional }), totales.cents.importe, firmado, simulado, f.prueba, actor.usuarioId], tx);
+    `insert into comprobantes(pedido_id, cod_doc, estab, pto_emi, secuencial, ambiente, clave_acceso, fecha_emision, comprador, totales, importe_total_centavos, estado, xml_firmado, simulado, certificado_prueba, creado_por, emisor)
+     values ($1,'01',$2,$3,$4,$5,$6,$7,$8,$9,$10,'firmado',$11,$12,$13,$14,$15) returning id`,
+    [pedidoId, cfg.estab, cfg.pto_emi, secuencial, cfg.ambiente, clave, isoDeEc(fecha), JSON.stringify(comp), JSON.stringify({ ...totales, pagos: pagosDoc, infoAdicional: doc.infoAdicional }), totales.cents.importe, firmado, simulado || f.prueba, f.prueba, actor.usuarioId, JSON.stringify(fotoEmisor(cfg))], tx);
   await q("update pedidos set estado_fiscal='emitido', version=version+1 where id=$1", [pedidoId], tx);
   if (totales.cents.importe !== Number(p.total_centavos)) await evento(tx, pedidoId, "alerta_fiscal", actor, null, null, `Diferencia de redondeo IVA: ${totales.roundingDiff}`);
   await evento(tx, pedidoId, "factura_firmada", actor, null, null, `Factura ${cfg.estab}-${cfg.pto_emi}-${String(secuencial).padStart(9, "0")}${simulado ? " (simulada)" : ""}`);
@@ -133,6 +154,8 @@ export async function transmitir(actor: Actor, comprobanteId: string) {
     const c = await q1<{ id: string; pedido_id: string | null; estado: string; clave_acceso: string; xml_firmado: string; intentos: number; simulado: boolean; ambiente: string; cod_doc: string }>("select * from comprobantes where id=$1 for update", [comprobanteId], tx);
     if (!c) throw falla("NO_ENCONTRADO", "Comprobante no encontrado.");
     if (!["firmado", "enviado", "recibido", "en_proceso", "error_envio"].includes(c.estado)) return { estado: c.estado };
+    // se revisa en CADA intento: si la integración se desactivó o se revocaron credenciales, no hay red
+    exigirTransmisionReal(c as typeof c & { certificado_prueba: boolean });
     const t: Transporte = c.simulado ? await transporteSimulado(tx) : createSriClient({ ambiente: c.ambiente as "1" | "2", allowProduction: produccionPermitida() });
     let r: { kind: string; mensajes: unknown[]; numeroAutorizacion?: string; fechaAutorizacion?: string; detalle?: string };
     const yaIntentado = c.intentos > 0 || c.estado !== "firmado";
@@ -144,11 +167,12 @@ export async function transmitir(actor: Actor, comprobanteId: string) {
       else r = await t.autorizacion(c.clave_acceso);
     }
     const mapa: Record<string, string> = { autorizado: "autorizado", no_autorizado: "no_autorizado", devuelta: "devuelto", secuencial_registrado: "devuelto", en_proceso: "en_proceso", sin_registro: "recibido", recibida: "recibido", error_comunicacion: "error_envio", respuesta_desconocida: "error_envio", respuesta_incompleta: "error_envio" };
-    const nuevo = mapa[r.kind] ?? "error_envio";
+    let nuevo = mapa[r.kind] ?? "error_envio";
+    if (nuevo === "autorizado" && c.simulado) nuevo = "autorizado_simulado"; // la simulación nunca equivale a autorización del SRI
     await q(`update comprobantes set estado=$2, intentos=intentos+1, mensajes=$3, numero_autorizacion=coalesce($4, numero_autorizacion), fecha_autorizacion=coalesce($5::timestamptz, fecha_autorizacion) where id=$1`,
       [c.id, nuevo, JSON.stringify(r.mensajes ?? []), r.numeroAutorizacion ?? null, r.fechaAutorizacion ?? null], tx);
     if (c.pedido_id && c.cod_doc === "01") {
-      const ef = nuevo === "autorizado" ? "autorizado" : ["devuelto", "no_autorizado"].includes(nuevo) ? "rechazado" : "emitido";
+      const ef = nuevo === "autorizado" ? "autorizado" : nuevo === "autorizado_simulado" ? "simulado" : ["devuelto", "no_autorizado"].includes(nuevo) ? "rechazado" : "emitido";
       await q("update pedidos set estado_fiscal=$2, version=version+1 where id=$1", [c.pedido_id, ef], tx);
       await evento(tx, c.pedido_id, "fiscal", actor, null, ef, `SRI${c.simulado ? " (simulado)" : ""}: ${nuevo}`);
     }
@@ -165,7 +189,7 @@ export async function crearNotaCredito(tx: Tx, actor: Actor, facturaId: string, 
   const f = await q1<{ id: string; pedido_id: string; estado: string; comprador: { consumidorFinal: boolean }; totales: { detalles: { codigoPrincipal: string; descripcion: string; cantidad: number; precioTotalSinImpuesto: string; descuento: string; impuestos: { codigoPorcentaje: string; tarifa: string }[] }[] }; estab: string; pto_emi: string; secuencial: string; fecha_emision: Date; simulado: boolean }>(
     "select * from comprobantes where id=$1 and cod_doc='01' for update", [facturaId], tx);
   if (!f) throw falla("NO_ENCONTRADO", "Factura no encontrada.");
-  if (f.estado !== "autorizado") throw falla("ESTADO", "Solo se emite nota de crédito sobre una factura autorizada.");
+  if (f.estado !== "autorizado" && !(f.estado === "autorizado_simulado" && f.simulado)) throw falla("ESTADO", "Solo se emite nota de crédito sobre una factura autorizada.");
   if (f.comprador.consumidorFinal) throw falla("VALIDACION", "Una factura a consumidor final no admite nota de crédito (Res. NAC-DGERCGC25-00000014, art. 3, según la auditoría de Beauty Shop). Confirmar con asesoría tributaria.");
   const ya = await q1<{ id: string }>("select id from comprobantes where documento_modificado_id=$1 and estado not in ('devuelto','no_autorizado')", [facturaId], tx);
   if (ya) throw falla("CONFLICTO", "La factura ya tiene una nota de crédito.");
@@ -179,25 +203,27 @@ export async function crearNotaCredito(tx: Tx, actor: Actor, facturaId: string, 
   const doc = { codDoc: "04", ambiente: cfg.ambiente, claveAcceso: clave, estab: cfg.estab, ptoEmi: cfg.pto_emi, secuencial: String(secuencial).padStart(9, "0"), fechaEmision: fecha, emisor: emisor(cfg), comprador: comp, totales,
     sustento: { codDoc: "01", numero: `${f.estab}-${f.pto_emi}-${String(f.secuencial).padStart(9, "0")}`, fechaEmision: `${String(fe.getUTCDate()).padStart(2, "0")}/${String(fe.getUTCMonth() + 1).padStart(2, "0")}/${fe.getUTCFullYear()}` }, motivo: motivo.trim() };
   const fm = await firmador();
+  if (!f.simulado && fm.prueba) throw falla("DESACTIVADO", "No hay certificado real para la nota de crédito.");
   const firmado = XML_DECLARATION + (await fm.sign(buildXml(doc)));
   const c = await q1<{ id: string }>(
-    `insert into comprobantes(pedido_id, cod_doc, estab, pto_emi, secuencial, ambiente, clave_acceso, fecha_emision, comprador, totales, importe_total_centavos, estado, xml_firmado, simulado, certificado_prueba, documento_modificado_id, motivo, creado_por)
-     values ($1,'04',$2,$3,$4,$5,$6,$7,$8,$9,$10,'firmado',$11,$12,$13,$14,$15,$16) returning id`,
-    [f.pedido_id, cfg.estab, cfg.pto_emi, secuencial, cfg.ambiente, clave, isoDeEc(fecha), JSON.stringify(comp), JSON.stringify({ ...totales, sustento: doc.sustento }), totales.cents.importe, firmado, f.simulado, fm.prueba, facturaId, motivo.trim(), actor.usuarioId], tx);
+    `insert into comprobantes(pedido_id, cod_doc, estab, pto_emi, secuencial, ambiente, clave_acceso, fecha_emision, comprador, totales, importe_total_centavos, estado, xml_firmado, simulado, certificado_prueba, documento_modificado_id, motivo, creado_por, emisor)
+     values ($1,'04',$2,$3,$4,$5,$6,$7,$8,$9,$10,'firmado',$11,$12,$13,$14,$15,$16,$17) returning id`,
+    [f.pedido_id, cfg.estab, cfg.pto_emi, secuencial, cfg.ambiente, clave, isoDeEc(fecha), JSON.stringify(comp), JSON.stringify({ ...totales, sustento: doc.sustento }), totales.cents.importe, firmado, f.simulado || fm.prueba, fm.prueba, facturaId, motivo.trim(), actor.usuarioId, JSON.stringify(fotoEmisor(cfg))], tx);
   await auditar(tx, actor, "fiscal.nota_credito", "comprobante", c!.id, { factura: facturaId, motivo });
   return { id: c!.id };
 }
 
 /** Modelo para el RIDE (PDF) a partir de lo almacenado. */
 export async function modeloRide(id: string) {
-  const c = await q1<{ cod_doc: string; ambiente: string; clave_acceso: string; estab: string; pto_emi: string; secuencial: string; fecha_emision: Date; comprador: unknown; totales: { pagos?: unknown[]; infoAdicional?: unknown[]; sustento?: unknown }; estado: string; numero_autorizacion: string | null; fecha_autorizacion: Date | null; simulado: boolean; certificado_prueba: boolean; motivo: string | null }>("select * from comprobantes where id=$1", [id]);
+  const c = await q1<{ cod_doc: string; ambiente: string; clave_acceso: string; estab: string; pto_emi: string; secuencial: string; fecha_emision: Date; comprador: unknown; totales: { pagos?: unknown[]; infoAdicional?: unknown[]; sustento?: unknown }; estado: string; numero_autorizacion: string | null; fecha_autorizacion: Date | null; simulado: boolean; certificado_prueba: boolean; motivo: string | null; emisor: Record<string, unknown> | null; xml_firmado: string }>("select * from comprobantes where id=$1", [id]);
   if (!c) return null;
-  const cfg = await leerConfigFiscal();
+  // el emisor sale de la fotografía guardada al firmar o del XML firmado; NUNCA de la configuración vigente
+  const emisorDoc = c.emisor ?? emisorDesdeXml(c.xml_firmado);
   const fe = new Date(c.fecha_emision);
   return {
     doc: { codDoc: c.cod_doc, ambiente: c.ambiente, claveAcceso: c.clave_acceso, estab: c.estab, ptoEmi: c.pto_emi, secuencial: String(c.secuencial).padStart(9, "0"),
-      fechaEmision: `${String(fe.getUTCDate()).padStart(2, "0")}/${String(fe.getUTCMonth() + 1).padStart(2, "0")}/${fe.getUTCFullYear()}`, emisor: cfg ? emisor(cfg) : {}, comprador: c.comprador, totales: c.totales,
+      fechaEmision: `${String(fe.getUTCDate()).padStart(2, "0")}/${String(fe.getUTCMonth() + 1).padStart(2, "0")}/${fe.getUTCFullYear()}`, emisor: emisorDoc, comprador: c.comprador, totales: c.totales,
       pagos: c.totales.pagos ?? [], infoAdicional: c.totales.infoAdicional ?? [], sustento: c.totales.sustento, motivo: c.motivo },
-    auth: { estado: c.estado, numeroAutorizacion: c.numero_autorizacion ?? undefined, fechaAutorizacion: c.fecha_autorizacion?.toISOString(), simulado: c.simulado || c.certificado_prueba },
+    auth: { estado: c.estado === "autorizado_simulado" ? "autorizado" : c.estado, numeroAutorizacion: c.numero_autorizacion ?? undefined, fechaAutorizacion: c.fecha_autorizacion?.toISOString(), simulado: c.simulado || c.certificado_prueba },
   };
 }

@@ -44,7 +44,7 @@ export function Facturacion() {
               <a className="inline-flex items-center min-h-11 px-3 rounded-lg hover:bg-harina-2 underline" href={`/api/facturacion/${c.id}/ride`} target="_blank" rel="noopener">RIDE</a>
               <a className="inline-flex items-center min-h-11 px-3 rounded-lg hover:bg-harina-2 underline" href={`/api/facturacion/${c.id}/xml`}>XML</a>
               {["firmado", "enviado", "recibido", "en_proceso", "error_envio"].includes(c.estado) && puede("facturacion.emitir") && <Boton onClick={async () => { const r = await api<{ estado: string }>("/api/facturacion", { accion: "transmitir", id: c.id }); avisar(`Estado: ${COMPROBANTE[r.estado] ?? r.estado}.`); await recargar(); }}>Consultar o reenviar</Boton>}
-              {c.cod_doc === "01" && c.estado === "autorizado" && c.identificacion !== "9999999999999" && puede("facturacion.emitir") && <Boton variante="peligro" onClick={() => setNc(c)}>Nota de crédito</Boton>}
+              {c.cod_doc === "01" && ["autorizado", "autorizado_simulado"].includes(c.estado) && c.identificacion !== "9999999999999" && puede("facturacion.emitir") && <Boton variante="peligro" onClick={() => setNc(c)}>Nota de crédito</Boton>}
             </div></td>
           </tr>))}</tbody></table></div>}</Panel>}
       {vista === "pendientes" && <Panel sinRelleno>{!datos.pendientes.length ? <Vacio titulo="Todas las ventas cobradas tienen comprobante" /> : <div className="overflow-x-auto"><table className="tabla">
