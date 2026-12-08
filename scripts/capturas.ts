@@ -3,6 +3,7 @@
 //   npm run db:reset && npm run dev   (en otra terminal)   →   npm run capturas
 import { chromium, request, type APIRequestContext, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 
 const BASE = process.env.AHP_URL ?? "http://localhost:3000";
 const CLAVE = "PruebaLocal-2026";
@@ -152,7 +153,7 @@ async function escenas(b: import("@playwright/test").Browser, caja: APIRequestCo
   const nuevo = async (d: Record<string, unknown>) => (await llamar<{ id: string }>(caja, "/api/pedidos", d)).id;
   const total = async (id: string) => Number((await llamar<{ pedido: { total_centavos: string } }>(caja, `/api/pedidos/${id}`)).pedido.total_centavos);
   const acc = (c: APIRequestContext, id: string, d: Record<string, unknown>) => llamar(c, `/api/pedidos/${id}/accion`, d);
-  const verificar = async (id: string) => acc(caja, id, { accion: "verificar_transferencia", banco: "Banco Ficticio Uno", referencia: `DEMO${Math.floor(Math.random() * 1e6)}`, fecha_abono: hoy(), monto_centavos: await total(id) });
+  const verificar = async (id: string) => acc(caja, id, { accion: "verificar_transferencia", banco: "Banco Ficticio Uno", referencia: `DEMO${randomUUID().slice(0, 8)}`, fecha_abono: hoy(), monto_centavos: await total(id) });
 
   // Tracker: una escena por modalidad, cada una en un estado REAL distinto
   const llevar = await nuevo({ canal: "mostrador", modalidad: "para_llevar", items: [prod("PZ-PEPP", 1)] });

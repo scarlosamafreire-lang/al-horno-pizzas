@@ -1,0 +1,73 @@
+{
+  "fecha": "2026-12-08T18:25:06.880Z",
+  "compuerta": "superada",
+  "sin_evidencia": [],
+  "criticos": 0,
+  "altos": 0,
+  "medios": 0,
+  "comprobaciones": {
+    "dependencias": {
+      "estado": "ok",
+      "hallazgos": [],
+      "resumen": {
+        "vulnerabilidades": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencias": 235
+      }
+    },
+    "secretos_actuales": {
+      "estado": "ok",
+      "hallazgos": [],
+      "resumen": {
+        "archivos": 323
+      }
+    },
+    "historial": {
+      "estado": "ok",
+      "hallazgos": [],
+      "resumen": {
+        "commits": 24,
+        "lineas_añadidas_revisadas": 16634
+      }
+    },
+    "rutas_api": {
+      "estado": "ok",
+      "hallazgos": [],
+      "resumen": {
+        "rutas": 27,
+        "publicas": [
+          "src/app/api/sesion/route.ts",
+          "src/app/api/t/[token]/route.ts",
+          "src/app/api/webhooks/whatsapp/route.ts",
+          "src/app/api/webhooks/ubereats/route.ts",
+          "src/app/api/webhooks/pedidosya/route.ts",
+          "src/app/api/eventos/route.ts"
+        ]
+      }
+    },
+    "semgrep": {
+      "estado": "ok",
+      "hallazgos": [],
+      "resumen": {
+        "version": "1.188.0",
+        "archivos": 138,
+        "resultados": 7,
+        "justificados": 7
+      }
+    },
+    "configuracion": {
+      "estado": "ok",
+      "hallazgos": [],
+      "resumen": {
+        "ambiente": "local"
+      }
+    }
+  }
+}
+salida=0

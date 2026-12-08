@@ -1,0 +1,4 @@
+{"archivo":"backups/ahp-20261208-182442.ahpbak","bytes_sql":1720791,"bytes_cifrado":1720843,"sha256_cifrado":"8042850329ddd50bdaed5760c2d5874c1a145f276912c56ddaf3a89d1e29286c","tablas":48}
+{"restaurado_en":"al_horno_restauracion","tablas":48,"filas":4521,"tablas_con_contenido_identico":48,"faltan":[],"distintas":[],"simulacro":true}
+{"simulacro":"correcto","alteracion_detectada":true,"llave_incorrecta_rechazada":true,"destino_indebido_bloqueado":true,"sin_confirmacion_bloqueado":true,"texto_plano_en_archivo":false}
+salida=0

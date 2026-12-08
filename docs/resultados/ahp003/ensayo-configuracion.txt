@@ -1,0 +1,6 @@
+{"caso":"AHP_AMBIENTE ausente ⇒ se comporta como producción: sin simuladores ni accesos de demostración","resultado":"correcto","detalles":[]}
+{"caso":"AHP_AMBIENTE con valor desconocido («prod-test») ⇒ también producción","resultado":"correcto","detalles":[]}
+{"caso":"Base de datos inaccesible (contraseña errónea) ⇒ error controlado, sin detalles internos","resultado":"correcto","detalles":[]}
+{"caso":"Webhooks reales sin activar ⇒ 423 y sin pedidos","resultado":"correcto","detalles":[]}
+{"caso":"Configuración corregida ⇒ el sistema vuelve a operar","resultado":"correcto","detalles":[]}
+salida=0
