@@ -2,7 +2,6 @@
 // (SRI_P12_B64 / SRI_P12_PASSWORD). Sin él se usa un CERTIFICADO DE PRUEBA FICTICIO generado en memoria al arrancar,
 // nunca guardado en disco ni en Git: los documentos firmados así se marcan "certificado de prueba" y no tienen validez.
 import forge from "node-forge";
-// @ts-expect-error módulo JS reutilizado
 import { createSigner } from "@/lib/sri/sri-signer.js";
 
 type Firmador = { sign(xml: string): Promise<string>; info: { subject: string; validTo: string }; prueba: boolean };

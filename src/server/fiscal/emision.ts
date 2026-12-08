@@ -11,17 +11,11 @@ import { evento } from "../pedidos";
 import type { Actor } from "../seguridad/permisos";
 import { leerConfigFiscal, validarConfigFiscal, produccionPermitida, type ConfigFiscal } from "./configuracion";
 import { firmador } from "./firma";
-// @ts-expect-error módulos JS reutilizados de Beauty Shop
 import { computeDocument, share } from "@/lib/sri/calc.js";
-// @ts-expect-error módulo JS reutilizado
 import { claveAcceso, codigoNumerico } from "@/lib/sri/clave.js";
-// @ts-expect-error módulo JS reutilizado
 import { buildXml, XML_DECLARATION } from "@/lib/sri/xml.js";
-// @ts-expect-error módulo JS reutilizado
 import { BUYER_ID_TYPES, CONSUMIDOR_FINAL } from "@/lib/sri/codes.js";
-// @ts-expect-error módulo JS reutilizado
 import { isCedula, isRuc, CONSUMER_FINAL_LIMIT } from "@/lib/sri/tax-id.js";
-// @ts-expect-error módulo JS reutilizado
 import { createSriClient } from "@/lib/sri/sri-ws.js";
 
 export type CompradorEntrada = { tipo: "consumidor_final" | "cedula" | "ruc" | "pasaporte"; identificacion?: string; razon_social?: string; direccion?: string; email?: string };
@@ -83,7 +77,7 @@ export async function crearFactura(tx: Tx, actor: Actor, pedidoId: string, compr
     quantity: i.cantidad, gross: Number(i.total_centavos) / 100, discount: descuentos[k] / 100, ivaCode: i.iva_codigo,
   }));
   if (Number(p.envio_centavos) > 0) lineas.push({ code: "SRV-ENVIO", description: "Servicio de entrega a domicilio", quantity: 1, gross: Number(p.envio_centavos) / 100, discount: 0, ivaCode: cfg.iva_envio });
-  const totales = computeDocument(lineas, { priceIncludesIva: cfg.precios_incluyen_iva });
+  const totales = computeDocument(lineas.map((l) => ({ ...l, unit: 0 })), { priceIncludesIva: cfg.precios_incluyen_iva });
   const pagos = await q<{ metodo: keyof ConfigFiscal["formas_pago"]; total: string }>("select metodo, sum(monto_centavos) total from pagos where pedido_id=$1 and estado='confirmado' group by metodo", [pedidoId], tx);
   const pagosDoc = p.estado_pago === "pagado_plataforma" ? [{ formaPago: cfg.formas_pago.plataforma, total: totales.importeTotal }]
     : pagos.map((x) => ({ formaPago: cfg.formas_pago[x.metodo], total: (Number(x.total) / 100).toFixed(2) }));
@@ -139,7 +133,7 @@ export async function transmitir(actor: Actor, comprobanteId: string) {
     const c = await q1<{ id: string; pedido_id: string | null; estado: string; clave_acceso: string; xml_firmado: string; intentos: number; simulado: boolean; ambiente: string; cod_doc: string }>("select * from comprobantes where id=$1 for update", [comprobanteId], tx);
     if (!c) throw falla("NO_ENCONTRADO", "Comprobante no encontrado.");
     if (!["firmado", "enviado", "recibido", "en_proceso", "error_envio"].includes(c.estado)) return { estado: c.estado };
-    const t: Transporte = c.simulado ? await transporteSimulado(tx) : createSriClient({ ambiente: c.ambiente, allowProduction: produccionPermitida() });
+    const t: Transporte = c.simulado ? await transporteSimulado(tx) : createSriClient({ ambiente: c.ambiente as "1" | "2", allowProduction: produccionPermitida() });
     let r: { kind: string; mensajes: unknown[]; numeroAutorizacion?: string; fechaAutorizacion?: string; detalle?: string };
     const yaIntentado = c.intentos > 0 || c.estado !== "firmado";
     r = yaIntentado ? await t.autorizacion(c.clave_acceso) : { kind: "sin_registro", mensajes: [] };

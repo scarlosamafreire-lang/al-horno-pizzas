@@ -27,9 +27,13 @@ export function construirPasos(p: Fila, usaHorno: boolean): Paso[] {
   const fin: Record<string, string> = { para_llevar: "Entregado en mostrador", servir: "Servido en mesa", retirar: "Retirado", domicilio: "Entregado" };
   pasos.push({ clave: "final", titulo: fin[p.modalidad], detalle: p.modalidad === "domicilio" ? "Confirmado con evidencia de entrega" : "", en: iso(p.finalizado_en), alcanzado: p.estado === "finalizado" });
   // el horno es opcional: si se pasó directo a listo, no se marca como hecho
+  // Paso "actual": el último alcanzado si es un proceso en curso (preparando, horno, en camino); si no, el siguiente.
   const ultimo = pasos.map((x) => x.alcanzado).lastIndexOf(true);
-  return pasos.map((x, i) => ({ clave: x.clave, titulo: x.titulo, detalle: x.detalle, en: x.en, estado: x.alcanzado ? (i === ultimo && p.estado !== "finalizado" ? "actual" : "hecho") : i === ultimo + 1 && p.estado !== "cancelado" ? "actual" : "pendiente" }))
-    .map((x, i, arr) => (x.estado === "actual" && arr.findIndex((y) => y.estado === "actual") !== i ? { ...x, estado: "pendiente" as const } : x));
+  const enCurso = ["preparando", "horno", "en_camino"].includes(pasos[ultimo]?.clave);
+  const cerrado = p.estado === "finalizado" || p.estado === "cancelado";
+  const actual = cerrado ? -1 : enCurso ? ultimo : ultimo + 1;
+  return pasos.map((x, i) => ({ clave: x.clave, titulo: x.titulo, detalle: x.detalle, en: x.en,
+    estado: (i === actual ? "actual" : x.alcanzado && i <= ultimo ? "hecho" : "pendiente") as Paso["estado"] }));
 }
 
 export function calcularTiempo(p: Pick<Fila, "comanda_emitida_en" | "eta_min" | "eta_max" | "estado">, ahora = new Date()) {

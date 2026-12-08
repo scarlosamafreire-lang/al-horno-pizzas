@@ -3,7 +3,6 @@
 // usa un EMISOR FICTICIO (RUC 0000000000001) que no puede confundirse con uno real.
 import { q, q1, type Tx } from "../db";
 import { falla } from "../errores";
-// @ts-expect-error módulo JS reutilizado
 import { IVA_RATES } from "@/lib/sri/codes.js";
 
 export type ConfigFiscal = {
@@ -42,7 +41,7 @@ export function validarConfigFiscal(c: ConfigFiscal): string[] {
   if (c.regimen !== "general") e.push("El régimen confirmado por Presidencia es el general (no RIMPE).");
   if (c.obligado_contabilidad !== "NO") e.push("Persona natural no obligada a llevar contabilidad: NO.");
   if (c.ambiente === "2" && !produccionPermitida()) e.push("El ambiente de producción está bloqueado en este entorno.");
-  for (const k of ["iva_por_defecto", "iva_envio"] as const) if (!IVA_RATES[c[k]]?.vigente) e.push(`Tarifa de IVA no vigente en ${k}.`);
+  for (const k of ["iva_por_defecto", "iva_envio"] as const) if (!(IVA_RATES as Record<string, { vigente: boolean }>)[c[k]]?.vigente) e.push(`Tarifa de IVA no vigente en ${k}.`);
   if (c.excepcion_menores_4usd_habilitada) e.push("La excepción de comprobantes ≤ USD 4 no se habilita sin verificación tributaria.");
   return e;
 }
