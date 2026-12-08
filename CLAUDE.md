@@ -11,3 +11,7 @@ Lee primero [Directiva AHP-001](docs/directiva-ahp-001.md). Este repositorio es 
 - No contratar servicios, emitir facturas reales, cobrar, enviar mensajes, crear cuentas externas, activar integraciones ni publicar producción sin autorización. No registrar tarjetas ni añadir secretos a Git.
 - Documentar pruebas que realmente se ejecutaron, riesgos y pendientes. No declarar producción lista sin pruebas reales y aceptación del negocio.
 - El diseño es provisional hasta recibir logo y marca del cliente. No presentar menú, precios o costos ficticios como reales.
+
+## Prioridad confirmada: facturación Contífico
+
+Al Horno opera hoy dos sistemas: tickets internos no fiscales y facturación mediante Contífico. La nueva plataforma debe registrar una sola venta y vincular la comanda, el ticket, caja, inventario y comprobante fiscal. Revisar el puente Contífico de Dinamyca y validar su API y autorización para Al Horno. Seguir la sección «Facturación y caja unificadas» de AHP-001. Nunca simular que Contífico está conectado; no emitir ni cobrar en producción. No duplicar ventas, cobros o documentos en los reintentos.
