@@ -1,6 +1,6 @@
 **Directiva Ejecutiva AHP-001 — Inicio del proyecto**
 
-Estado: diseño de alcance y preparación. Al Horno Pizzas será una plataforma de gestión y venta para una pizzería, con pedidos por WhatsApp, POS, cocina, seguimiento web e inventario por recetas. Todos los datos de prueba serán ficticios; no hay publicación ni contratación autorizada.
+Estado: diseño de alcance y preparación. Al Horno Pizzas será una plataforma de gestión y venta para una pizzería, con pedidos por WhatsApp, POS, PedidosYa y Uber Eats, cocina, seguimiento web e inventario por recetas. Todos los datos de prueba serán ficticios; no hay publicación ni contratación autorizada.
 
 # Bases reutilizables
 
@@ -12,14 +12,14 @@ Estado: diseño de alcance y preparación. Al Horno Pizzas será una plataforma 
 
 # Alcance funcional
 
-## Pedidos por WhatsApp y seguimiento
+## Pedidos multicanal y seguimiento
 - Menú por categorías: pizzas, complementos, bebidas y combos; tamaños, masas, extras y opciones según disponibilidad. Pizzas mitad y mitad y reglas de precio solo si el negocio las aprueba.
-- WhatsApp será el único canal de bot y de recepción remota de pedidos; no desarrollar bots para otras redes ni checkout web independiente en esta fase. Permitir retiro y domicilio según configuración, con horarios, zonas, costos, disponibilidad y tiempos estimados. El bot permite elegir y personalizar productos sin exigir registro.
+- WhatsApp será el único bot propio y canal remoto directo; POS para mostrador y PedidosYa/Uber Eats como canales externos diferenciados. No desarrollar bots para otras redes ni checkout web independiente en esta fase. Permitir las cuatro modalidades indicadas abajo, con horarios, zonas, costos, disponibilidad y tiempos estimados. El bot permite elegir y personalizar productos sin exigir registro.
 - Seguimiento web privado del pedido mediante enlace enviado por WhatsApp, sincronizado con caja y cocina; menú web informativo opcional. Avisos externos desactivados hasta aprobación.
 
 ## Operación del restaurante
-- POS táctil con pedidos de mostrador y, si hay salón, mesas y cuenta abierta. Registro de efectivo, transferencia y otros métodos; caja por turno, arqueo, descuentos autorizados, devoluciones y cancelaciones auditadas.
-- Pantalla de cocina (KDS) con comandas FIFO, impresora dedicada, prioridades autorizadas, cronómetro desde la emisión de la comanda y alertas. Estados: recibido, pendiente de transferencia, confirmado, preparación, horno (si se usa), listo para despacho, despachado, entregado o cancelado. Pago, preparación/entrega, impresión y facturación tienen estados diferenciados.
+- POS táctil con pedidos de mostrador obligatoriamente diferenciados entre para llevar y para servirse en el local, con mesa o identificador de servicio cuando aplique. Registro de efectivo, transferencia y otros métodos; caja por turno, arqueo, descuentos autorizados, devoluciones y cancelaciones auditadas.
+- Pantalla de cocina (KDS) con comandas FIFO, impresora dedicada, prioridades autorizadas, cronómetro desde la emisión de la comanda y alertas. Estados: recibido, pendiente de transferencia, confirmado, preparación, horno (si se usa), listo, servido/entregado en mostrador, retirado o despachado y entregado según la modalidad, o cancelado. Pago, preparación/entrega, impresión y facturación tienen estados diferenciados.
 - Control de horarios y capacidad de cocina, retiro y reparto. Reimpresión de comanda sin duplicar pedidos.
 
 ## Producción e inventario
@@ -32,15 +32,15 @@ Estado: diseño de alcance y preparación. Al Horno Pizzas será una plataforma 
 - Dashboard de ventas, ticket medio, costo por receta, margen, productos/combos más vendidos, tiempos de preparación, mermas y rotación. Costos desconocidos se muestran como pendientes.
 - Roles propietarios/administración, cajero, cocina, despacho y consulta; permisos validados en servidor, bitácora y autenticación segura. Integraciones de facturación SRI, pagos y mensajería mediante adaptadores desactivados hasta credenciales y validación.
 
-# Flujo operativo confirmado: WhatsApp → cocina → despacho
+# Flujo operativo confirmado: recepción → cocina → entrega según modalidad
 
-## Motor de pedidos y transferencias
+## Motor de pedidos y transferencias (flujo directo por WhatsApp)
 
 1. El bot de WhatsApp recibe el pedido, ofrece menú y variantes disponibles, calcula el total en el servidor y confirma el resumen, modalidad y dirección cuando corresponda. Genera un identificador único y reserva los insumos durante un plazo configurable.
 2. El pedido queda pendiente de transferencia. Caja verifica el abono real en el banco (monto, referencia, fecha y conciliación); una foto de un comprobante no constituye confirmación bancaria. El bot no valida transferencias por su cuenta. Evitar referencias bancarias reutilizadas y confirmaciones duplicadas. Un conector bancario futuro requerirá autorización y validación.
 3. Al confirmar el pago, registrar el pedido y emitir una sola comanda lógica para cocina mediante una transacción y una cola duradera. La emisión inicia preparación y cronómetro de 10–20 minutos estimados, configurables por capacidad y tipo de pedido; no equivale a entrega garantizada. El consumo de la fórmula congelada del pedido y la transición se registran atómicamente. No iniciar preparación antes de confirmar el pago en este flujo.
 4. La impresora de cocina recibe la comanda con número, hora, pizzas, tamaños, extras, observaciones y modalidad; no incluye información financiera ni datos personales innecesarios. La pantalla de cocina muestra el mismo pedido. El personal marca horno (si se usa), listo y despacho/entrega según lo que efectivamente ocurra.
-5. Caja ve todos los estados, pedidos pendientes, confirmaciones, impresión pendiente o fallida, tiempo transcurrido, alertas de demora y pedidos listos para retirar o despachar. El responsable de despacho registra la salida y la entrega cuando se pueda confirmar.
+5. Caja ve todos los estados, canal y modalidad, pedidos pendientes, confirmaciones, impresión pendiente o fallida, tiempo transcurrido, alertas de demora y pedidos listos para servir, entregar en mostrador, retirar o despachar. El responsable registra cada entrega real según su modalidad.
 
 ## Impresión y continuidad
 
@@ -51,8 +51,30 @@ Estado: diseño de alcance y preparación. Al Horno Pizzas será una plataforma 
 ## Al Horno Tracker
 
 - Diseñar una experiencia propia, visualmente diferenciada y adaptable a móvil, inspirada en la funcionalidad de seguimiento de pedidos de pizza, no en una copia de interfaces ajenas.
-- Enviar por el canal WhatsApp autorizado un enlace privado e impredecible por pedido, sin datos personales en la URL. El cliente ve recibido, pago pendiente/confirmado, preparando, en horno cuando aplique, listo, despachado y entregado. Mostrar tiempos estimados y aviso de demora, actualización en tiempo real o sondeo con reconexión. No avanzar estados por reloj, no afirmar ubicación GPS ni entrega no confirmada.
+- Para los pedidos propios, ofrecer enlace privado e impredecible por pedido (WhatsApp autorizado o QR opcional en ticket de caja), sin datos personales en la URL. El cliente ve recibido, pago según modalidad, preparando, en horno cuando aplique, listo y los estados finales específicos de su modalidad. Para marketplaces, el seguimiento del cliente continúa en su plataforma; el tracker interno de Al Horno registra el estado según integración y evidencia. Mostrar tiempos estimados y aviso de demora, actualización en tiempo real o sondeo con reconexión. No avanzar estados por reloj, no afirmar ubicación GPS ni entrega no confirmada.
 - Caja, cocina y tracker consultan la misma fuente de verdad. Permisos por rol y solo los datos imprescindibles; probar aislamiento entre pedidos y accesos no autorizados.
+
+## Modalidades independientes del canal de venta (requisito confirmado)
+
+El origen (caja/mostrador, WhatsApp, PedidosYa o Uber Eats) y la modalidad de servicio son campos independientes y obligatorios. No confundir para llevar con retiro, ni canal de delivery con un método de pago.
+
+| Modalidad | Flujo tras preparación | Identificación y destino |
+|---|---|---|
+| Para llevar (pedido en el local) | Listo para entregar en mostrador → entregado | Número de pedido; empaque para llevar |
+| Para servirse (consumo en el local) | Listo para servir → servido | Mesa o referencia de servicio; sin exigir empaque de delivery |
+| Para retirar (pedido anticipado) | Listo para retirar → retirado | Referencia de retiro y hora pactada cuando exista |
+| A domicilio | Listo para despacho → en camino/entregado al repartidor → entregado, solo si existe confirmación | Dirección y responsable de reparto según canal; empaque de entrega |
+
+La comanda de cocina, pantalla KDS, tablero de caja, cola de despacho y tracker interno deben mostrar canal y modalidad de forma destacada (etiqueta textual además del color). Los filtros y cronómetros son compartidos; la última acción permitida depende de la modalidad. Las fórmulas incluyen embalajes según tamaño y modalidad cuando proceda. Para los pedidos en local, aplicar método de pago y condiciones de servicio aprobados (p. ej. cuenta abierta en mesa); no imponer la verificación de transferencia de WhatsApp a una venta presencial. Ningún pedido se completa por agotarse el temporizador. Registrar estados, tiempos y permisos en la misma bitácora.
+
+## PedidosYa y Uber Eats (requisito confirmado)
+
+- Implementar un adaptador por proveedor mediante sus canales oficiales: [PedidosYa para restaurantes](https://integrar.pedidosya.com/es/documentation/) y [Uber Eats Marketplace](https://developer.uber.com/docs/eats/guides/order-integration). La conexión real depende de elegibilidad, autorización, credenciales, condiciones comerciales y pruebas de cada plataforma. No presentar conectores simulados como activos ni realizar integraciones no autorizadas.
+- Centralizar los pedidos en la cola del POS y cocina, conservando identificador externo, origen, sucursal, modalidad, artículos, cantidades, variantes, extras, observaciones, totales, descuentos y estado de aceptación/pago según fuente oficial. Mapear códigos de productos y modificadores al catálogo y receta local; alertar si falta un mapeo o no hay disponibilidad. Autorizar aceptación o rechazo conforme a las reglas de la plataforma; emitir una sola comanda al aceptar y liberar a producción en condiciones verificadas. No exigir comprobante de transferencia propia a un pedido cobrado por un marketplace.
+- Deduplicar por proveedor, local e identificador externo; verificar autenticidad de notificaciones, distinguir modificaciones/cancelaciones, respetar plazos de aceptación, reintentos, estado de entrega y gestión de disponibilidad admitidos. No inventar un pedido pagado ni confirmar entrega sin evidencia. No duplicar venta, consumo ni comanda si el pedido se reenvía.
+- Conciliar por canal venta bruta, descuentos (diferenciar quién los financia), comisiones, retenciones, importe neto y liquidaciones efectivamente recibidas. Los saldos pendientes de plataforma no son efectivo de caja; registrar devoluciones, ajustes y discrepancias. No fijar tarifas/comisiones sin contrato y no duplicar facturación fiscal.
+- Contingencia: registrar manualmente un pedido de plataforma con el identificador externo y procedencia, sin duplicarlo al recuperar la integración; mantener los dispositivos actuales hasta aceptación. No copiar datos personales del marketplace que el proveedor no autorice; el cliente externo usa el seguimiento propio de su plataforma y el equipo consulta Al Horno Tracker.
+- Pruebas: cuatro recorridos de modalidad con cierre correcto, pedido duplicado por cada canal, mapa incompleto, cancelación, desconexión, pago externo y liquidación neta, inventario compartido, una comanda y una venta por pedido. Simulación previa y prueba real autorizada cuando existan cuentas y credenciales.
 
 ## Fórmulas de producción y stock
 
@@ -60,7 +82,7 @@ Estado: diseño de alcance y preparación. Al Horno Pizzas será una plataforma 
 - Congelar fórmula y condiciones económicas del pedido para preservar historial. Evitar doble descuento por reintentos, sobreventa simultánea y modificaciones retroactivas. Lotes FEFO, compras, recepción, kardex, mermas, alertas y ajustes auditados. Si se vence una reserva y llega un pago tardío, caja debe conciliar y resolver disponibilidad antes de emitir comanda; nunca consumir stock inexistente.
 - Ejemplo ficticio para pruebas: pizza con 250 g de masa, 80 g de salsa, 150 g de queso y una caja; dos pizzas consumen exactamente el doble, más los extras elegidos. Las cantidades reales las configura la dueña.
 
-## WhatsApp y validación del MVP
+## WhatsApp y validación del MVP multicanal
 
 - Un único bot por WhatsApp usando integración oficial de WhatsApp Business Platform. Catálogo y precios del backoffice, entrada de pedidos, instrucciones de transferencia aprobadas, enlace del tracker, consultas de estado y derivación a caja ante excepciones; deduplicación de webhooks, autenticidad, permisos, consentimiento y datos mínimos. Sin credenciales, utilizar simulador y mostrar integración pendiente; ningún mensaje real, cuota paga, cuenta nueva ni servicio activado sin autorización.
 - Aceptación obligatoria: pedido personalizado por WhatsApp simulado → transferencia confirmada por caja → comanda única → cronómetro → consumo exacto por fórmula → listo → despacho → tracker/caja sincronizados. Probar pago falso, referencia duplicada, stock insuficiente, reserva vencida, reimpresión y falla de impresora, cancelación antes/después de preparación, permisos, privacidad y demora superior a 20 minutos. Separar finalización fiscal de estado de cocina.
@@ -75,7 +97,7 @@ Evaluar Next.js + TypeScript + PostgreSQL como punto de partida de Dinamyca, reu
 
 1. Inventario de módulos reutilizables y modelo del dominio; diseño de pantallas y recorridos. Entregar mapa de dependencias, decisiones pendientes y estimación de costos.
 2. MVP operativo: menú, POS, ingreso de pedidos, confirmación de transferencias, comandas y cola de impresión, cocina, recetas e inventario, caja y roles. Datos ficticios y pruebas automatizadas.
-3. Bot de WhatsApp (adaptador oficial desactivado), recorrido de pedido simulado, retiro/delivery y tracker web; integración con el mismo motor de pedidos.
+3. Bot de WhatsApp y adaptadores oficiales de PedidosYa y Uber Eats, desactivados hasta autorización; simulación de los cuatro canales, cuatro modalidades y tracker web; integración con el mismo motor de pedidos.
 4. Compras, costos, reportes, CRM y administración. Seguridad, concurrencia, respaldo cifrado y restauración independiente.
 5. Integraciones reales y aceptación: se requiere aprobación del propietario, datos fiscales, proveedor de pagos/entregas y pruebas en dispositivos físicos. Despliegue privado primero; publicación solamente aprobada.
 
@@ -91,7 +113,7 @@ Evaluar Next.js + TypeScript + PostgreSQL como punto de partida de Dinamyca, reu
 
 Situación actual: Al Horno usa un sistema de tickets no fiscales y Contífico para facturar. Presidencia confirma que la titular es persona natural del régimen general, no obligada a llevar contabilidad, y busca sustituir ambos sistemas para centralizar pedidos, ventas, caja, registro de ingresos y gastos y facturación en un solo backoffice. No pertenece al RIMPE; el régimen fiscal queda confirmado por Presidencia. Verificar los datos del RUC antes de activar facturación real.
 
-- Una venta debe registrarse una sola vez, desde el POS o desde el pedido recibido por WhatsApp. El mismo identificador relaciona pedido, comanda, pago, inventario, ticket interno y documento tributario. Todas las ventas se reflejan en reportes, caja e inventario; no existe modo de venta oculto.
+- Una venta debe registrarse una sola vez, desde el POS o desde el pedido recibido por WhatsApp, PedidosYa o Uber Eats. El mismo identificador relaciona pedido, comanda, pago, inventario, ticket interno y documento tributario. Todas las ventas se reflejan en reportes, caja e inventario; no existe modo de venta oculto.
 
 - El interruptor solicitado por la propietaria será **de tipo de documento, no de exclusión tributaria**. «Ticket interno / precuenta» imprime la comanda, cotización o resumen no fiscal, con leyenda «Sin validez tributaria», sin sustituir un comprobante obligatorio. Al concretarse la venta se emite el comprobante correspondiente conforme al régimen aplicable. «Factura electrónica» permite elegir consumidor final o datos fiscales identificados, cuando la normativa lo permita. Reimprimir no duplica cobros, ventas ni documentos.
 
