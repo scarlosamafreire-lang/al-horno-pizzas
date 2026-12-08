@@ -1,0 +1,2014 @@
+[
+ {
+  "rol": "propietaria",
+  "ruta": "/panel",
+  "permitido": true,
+  "pestanas": [
+   "Hoy",
+   "7 días",
+   "30 días"
+  ],
+  "botones": [],
+  "enlaces": 1,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/pos",
+  "permitido": true,
+  "pestanas": [
+   "Pizzas",
+   "Complementos",
+   "Bebidas"
+  ],
+  "botones": [
+   "Margarita desde $6,50",
+   "Pepperoni desde $7,50",
+   "Hawaiana desde $7,50",
+   "Vegetariana desde $7,00",
+   "Crear pedido y enviar a cocina",
+   "Pan de ajo $3,50",
+   "Gaseosa 500 ml $1,50",
+   "Agua 500 ml $1,00"
+  ],
+  "enlaces": 0,
+  "campos": 4,
+  "dialogos": []
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/caja",
+  "permitido": true,
+  "pestanas": [
+   "Pedidos en vivo",
+   "Turno y arqueo"
+  ],
+  "botones": [
+   "Abrir turno"
+  ],
+  "enlaces": 0,
+  "campos": 3,
+  "dialogos": [
+   {
+    "boton": "Abrir turno",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Abrir turno"
+    ],
+    "campos": 1
+   }
+  ]
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/pedidos",
+  "permitido": true,
+  "pestanas": [
+   "En curso",
+   "Hoy",
+   "Historial"
+  ],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 3,
+  "dialogos": []
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/cocina",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Alta visibilidad",
+   "Pantalla completa"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/despacho",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/tracker",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 2,
+  "dialogos": []
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/canales",
+  "permitido": true,
+  "pestanas": [
+   "WhatsApp",
+   "PedidosYa y Uber Eats",
+   "Mapeo de productos",
+   "Eventos recibidos0"
+  ],
+  "botones": [
+   "Enviar",
+   "Cliente envía captura",
+   "PY-GAS Gaseosa 500 ml",
+   "PY-MARG-M Margarita Mediana",
+   "PY-PEPP-F Pepperoni Familiar",
+   "Código sin mapear",
+   "Simular pedido entrante",
+   "Registrar manualmente (contingencia)",
+   "Guardar equivalencia"
+  ],
+  "enlaces": 0,
+  "campos": 2,
+  "dialogos": []
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/menu",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Nuevo producto",
+   "Editar"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": [
+   {
+    "boton": "Nuevo producto",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar producto"
+    ],
+    "campos": 11
+   },
+   {
+    "boton": "Editar",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar producto"
+    ],
+    "campos": 11
+   }
+  ]
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/recetas",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Calcular consumo y costo",
+   "Nueva receta",
+   "Agua 500 ml v1",
+   "Gaseosa 500 ml v1",
+   "Hawaiana · Familiar v1",
+   "Hawaiana · Mediana v1",
+   "Hawaiana · Personal v1",
+   "Margarita · Familiar v1",
+   "Margarita · Mediana v1",
+   "Margarita · Personal v1",
+   "Pepperoni · Familiar v1",
+   "Pepperoni · Mediana v1",
+   "Pepperoni · Personal v1",
+   "Pan de ajo v1",
+   "Vegetariana · Familiar v1",
+   "Vegetariana · Mediana v1",
+   "Vegetariana · Personal v1",
+   "Delgada · Familiar v1",
+   "Delgada · Mediana v1",
+   "Delgada · Personal v1",
+   "Tradicional · Familiar v1",
+   "Tradicional · Mediana v1",
+   "Tradicional · Personal v1",
+   "Champiñones extra · Familiar v1",
+   "Champiñones extra · Mediana v1",
+   "Champiñones extra · Personal v1",
+   "Pepperoni extra · Familiar v1",
+   "Pepperoni extra · Mediana v1",
+   "Pepperoni extra · Personal v1",
+   "Queso extra · Familiar v1",
+   "Queso extra · Mediana v1",
+   "Queso extra · Personal v1",
+   "Familiar · A domicilio v1",
+   "Familiar · Para llevar v1",
+   "Familiar · Para retirar v1",
+   "Mediana · A domicilio v1",
+   "Mediana · Para llevar v1",
+   "Mediana · Para retirar v1",
+   "Personal · A domicilio v1",
+   "Personal · Para llevar v1",
+   "Personal · Para retirar v1",
+   "Masa base (subreceta demo) v1",
+   "Salsa de tomate base (subreceta demo) v1",
+   "Crear nueva versión",
+   "v1 · vigente"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": [
+   {
+    "boton": "Nueva receta",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Crear y definir fórmula"
+    ],
+    "campos": 4
+   }
+  ]
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/inventario",
+  "permitido": true,
+  "pestanas": [
+   "Existencias",
+   "Lotes y caducidad23",
+   "Kardex",
+   "Mermas"
+  ],
+  "botones": [
+   "Registrar merma",
+   "Ajuste por conteo",
+   "Nuevo insumo",
+   "Kardex",
+   "Editar"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": [
+   {
+    "boton": "Registrar merma",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Registrar merma"
+    ],
+    "campos": 4
+   },
+   {
+    "boton": "Nuevo insumo",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar insumo"
+    ],
+    "campos": 5
+   },
+   {
+    "boton": "Editar",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar insumo"
+    ],
+    "campos": 6
+   }
+  ]
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/compras",
+  "permitido": true,
+  "pestanas": [
+   "Órdenes",
+   "Proveedores3"
+  ],
+  "botones": [
+   "Nuevo proveedor",
+   "Nueva orden de compra"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": [
+   {
+    "boton": "Nuevo proveedor",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar proveedor"
+    ],
+    "campos": 5
+   },
+   {
+    "boton": "Nueva orden de compra",
+    "botones": [
+     "Cerrar",
+     "Agregar línea",
+     "Volver",
+     "Registrar orden"
+    ],
+    "campos": 4
+   }
+  ]
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/finanzas",
+  "permitido": true,
+  "pestanas": [
+   "Resultado",
+   "Por pizza",
+   "Por canal",
+   "Gastos",
+   "Liquidaciones",
+   "Conciliación",
+   "Cierres de caja"
+  ],
+  "botones": [
+   "Registrar gasto",
+   "Registrar liquidación de plataforma",
+   "Importar extracto bancario"
+  ],
+  "enlaces": 0,
+  "campos": 2,
+  "dialogos": [
+   {
+    "boton": "Registrar gasto",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Registrar gasto"
+    ],
+    "campos": 6
+   },
+   {
+    "boton": "Registrar liquidación de plataforma",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Registrar liquidación"
+    ],
+    "campos": 6
+   },
+   {
+    "boton": "Importar extracto bancario",
+    "botones": [
+     "Cerrar",
+     "",
+     "Volver",
+     "Importar"
+    ],
+    "campos": 3
+   }
+  ]
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/facturacion",
+  "permitido": true,
+  "pestanas": [
+   "Comprobantes0",
+   "Ventas sin comprobante0",
+   "Emisor y SRI"
+  ],
+  "botones": [
+   "Guardar",
+   "El SRI autoriza",
+   "El SRI no autoriza",
+   "El SRI devuelve el comprobante",
+   "Sin conexión con el SRI"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/clientes",
+  "permitido": true,
+  "pestanas": [
+   "Clientes3",
+   "Cupones1",
+   "Campañas0"
+  ],
+  "botones": [
+   "Nuevo cliente",
+   "Nuevo cupón",
+   "Preparar campaña",
+   "Editar"
+  ],
+  "enlaces": 0,
+  "campos": 1,
+  "dialogos": [
+   {
+    "boton": "Nuevo cliente",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar cliente"
+    ],
+    "campos": 5
+   },
+   {
+    "boton": "Nuevo cupón",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Crear cupón"
+    ],
+    "campos": 8
+   },
+   {
+    "boton": "Editar",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar cliente"
+    ],
+    "campos": 5
+   }
+  ]
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/impresion",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Lista",
+   "Sin papel",
+   "Desconectada",
+   "Imprime sin confirmar",
+   "Todos",
+   "Cocina",
+   "Caja",
+   "Con problema",
+   "Procesar cola ahora"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/usuarios",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Crear usuario",
+   "Clave temporal",
+   "Desactivar"
+  ],
+  "enlaces": 0,
+  "campos": 7,
+  "dialogos": []
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/auditoria",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Todo",
+   "Sesiones",
+   "Caja",
+   "Pedidos",
+   "Facturación",
+   "Recetas",
+   "Inventario",
+   "Impresión",
+   "Usuarios",
+   "Integraciones",
+   "Configuración"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/configuracion",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Guardar cambios"
+  ],
+  "enlaces": 0,
+  "campos": 15,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/panel",
+  "permitido": true,
+  "pestanas": [
+   "Hoy",
+   "7 días",
+   "30 días"
+  ],
+  "botones": [],
+  "enlaces": 1,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/pos",
+  "permitido": true,
+  "pestanas": [
+   "Pizzas",
+   "Complementos",
+   "Bebidas"
+  ],
+  "botones": [
+   "Margarita desde $6,50",
+   "Pepperoni desde $7,50",
+   "Hawaiana desde $7,50",
+   "Vegetariana desde $7,00",
+   "Crear pedido y enviar a cocina",
+   "Pan de ajo $3,50",
+   "Gaseosa 500 ml $1,50",
+   "Agua 500 ml $1,00"
+  ],
+  "enlaces": 0,
+  "campos": 4,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/caja",
+  "permitido": true,
+  "pestanas": [
+   "Pedidos en vivo",
+   "Turno y arqueo"
+  ],
+  "botones": [
+   "Abrir turno"
+  ],
+  "enlaces": 0,
+  "campos": 3,
+  "dialogos": [
+   {
+    "boton": "Abrir turno",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Abrir turno"
+    ],
+    "campos": 1
+   }
+  ]
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/pedidos",
+  "permitido": true,
+  "pestanas": [
+   "En curso",
+   "Hoy",
+   "Historial"
+  ],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 3,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/cocina",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Alta visibilidad",
+   "Pantalla completa"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/despacho",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/tracker",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 2,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/canales",
+  "permitido": true,
+  "pestanas": [
+   "WhatsApp",
+   "PedidosYa y Uber Eats",
+   "Mapeo de productos",
+   "Eventos recibidos0"
+  ],
+  "botones": [
+   "Enviar",
+   "Cliente envía captura",
+   "PY-GAS Gaseosa 500 ml",
+   "PY-MARG-M Margarita Mediana",
+   "PY-PEPP-F Pepperoni Familiar",
+   "Código sin mapear",
+   "Simular pedido entrante",
+   "Registrar manualmente (contingencia)",
+   "Guardar equivalencia"
+  ],
+  "enlaces": 0,
+  "campos": 2,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/menu",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Nuevo producto",
+   "Editar"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": [
+   {
+    "boton": "Nuevo producto",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar producto"
+    ],
+    "campos": 11
+   },
+   {
+    "boton": "Editar",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar producto"
+    ],
+    "campos": 11
+   }
+  ]
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/recetas",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Calcular consumo y costo",
+   "Agua 500 ml v1",
+   "Gaseosa 500 ml v1",
+   "Hawaiana · Familiar v1",
+   "Hawaiana · Mediana v1",
+   "Hawaiana · Personal v1",
+   "Margarita · Familiar v1",
+   "Margarita · Mediana v1",
+   "Margarita · Personal v1",
+   "Pepperoni · Familiar v1",
+   "Pepperoni · Mediana v1",
+   "Pepperoni · Personal v1",
+   "Pan de ajo v1",
+   "Vegetariana · Familiar v1",
+   "Vegetariana · Mediana v1",
+   "Vegetariana · Personal v1",
+   "Delgada · Familiar v1",
+   "Delgada · Mediana v1",
+   "Delgada · Personal v1",
+   "Tradicional · Familiar v1",
+   "Tradicional · Mediana v1",
+   "Tradicional · Personal v1",
+   "Champiñones extra · Familiar v1",
+   "Champiñones extra · Mediana v1",
+   "Champiñones extra · Personal v1",
+   "Pepperoni extra · Familiar v1",
+   "Pepperoni extra · Mediana v1",
+   "Pepperoni extra · Personal v1",
+   "Queso extra · Familiar v1",
+   "Queso extra · Mediana v1",
+   "Queso extra · Personal v1",
+   "Familiar · A domicilio v1",
+   "Familiar · Para llevar v1",
+   "Familiar · Para retirar v1",
+   "Mediana · A domicilio v1",
+   "Mediana · Para llevar v1",
+   "Mediana · Para retirar v1",
+   "Personal · A domicilio v1",
+   "Personal · Para llevar v1",
+   "Personal · Para retirar v1",
+   "Masa base (subreceta demo) v1",
+   "Salsa de tomate base (subreceta demo) v1",
+   "v1 · vigente"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/inventario",
+  "permitido": true,
+  "pestanas": [
+   "Existencias",
+   "Lotes y caducidad23",
+   "Kardex",
+   "Mermas"
+  ],
+  "botones": [
+   "Registrar merma",
+   "Ajuste por conteo",
+   "Nuevo insumo",
+   "Kardex",
+   "Editar"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": [
+   {
+    "boton": "Registrar merma",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Registrar merma"
+    ],
+    "campos": 4
+   },
+   {
+    "boton": "Nuevo insumo",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar insumo"
+    ],
+    "campos": 5
+   },
+   {
+    "boton": "Editar",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar insumo"
+    ],
+    "campos": 6
+   }
+  ]
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/compras",
+  "permitido": true,
+  "pestanas": [
+   "Órdenes",
+   "Proveedores3"
+  ],
+  "botones": [
+   "Nuevo proveedor",
+   "Nueva orden de compra"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": [
+   {
+    "boton": "Nuevo proveedor",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar proveedor"
+    ],
+    "campos": 5
+   },
+   {
+    "boton": "Nueva orden de compra",
+    "botones": [
+     "Cerrar",
+     "Agregar línea",
+     "Volver",
+     "Registrar orden"
+    ],
+    "campos": 4
+   }
+  ]
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/finanzas",
+  "permitido": true,
+  "pestanas": [
+   "Resultado",
+   "Por pizza",
+   "Por canal",
+   "Gastos",
+   "Liquidaciones",
+   "Conciliación",
+   "Cierres de caja"
+  ],
+  "botones": [
+   "Registrar gasto",
+   "Registrar liquidación de plataforma",
+   "Importar extracto bancario"
+  ],
+  "enlaces": 0,
+  "campos": 2,
+  "dialogos": [
+   {
+    "boton": "Registrar gasto",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Registrar gasto"
+    ],
+    "campos": 6
+   },
+   {
+    "boton": "Registrar liquidación de plataforma",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Registrar liquidación"
+    ],
+    "campos": 6
+   },
+   {
+    "boton": "Importar extracto bancario",
+    "botones": [
+     "Cerrar",
+     "",
+     "Volver",
+     "Importar"
+    ],
+    "campos": 3
+   }
+  ]
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/facturacion",
+  "permitido": true,
+  "pestanas": [
+   "Comprobantes0",
+   "Ventas sin comprobante0",
+   "Emisor y SRI"
+  ],
+  "botones": [
+   "El SRI autoriza",
+   "El SRI no autoriza",
+   "El SRI devuelve el comprobante",
+   "Sin conexión con el SRI"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/clientes",
+  "permitido": true,
+  "pestanas": [
+   "Clientes3",
+   "Cupones1",
+   "Campañas0"
+  ],
+  "botones": [
+   "Nuevo cliente",
+   "Nuevo cupón",
+   "Preparar campaña",
+   "Editar"
+  ],
+  "enlaces": 0,
+  "campos": 1,
+  "dialogos": [
+   {
+    "boton": "Nuevo cliente",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar cliente"
+    ],
+    "campos": 5
+   },
+   {
+    "boton": "Nuevo cupón",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Crear cupón"
+    ],
+    "campos": 8
+   },
+   {
+    "boton": "Editar",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar cliente"
+    ],
+    "campos": 5
+   }
+  ]
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/impresion",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Lista",
+   "Sin papel",
+   "Desconectada",
+   "Imprime sin confirmar",
+   "Todos",
+   "Cocina",
+   "Caja",
+   "Con problema",
+   "Procesar cola ahora"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/usuarios",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/auditoria",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Todo",
+   "Sesiones",
+   "Caja",
+   "Pedidos",
+   "Facturación",
+   "Recetas",
+   "Inventario",
+   "Impresión",
+   "Usuarios",
+   "Integraciones",
+   "Configuración"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/configuracion",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/panel",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/pos",
+  "permitido": true,
+  "pestanas": [
+   "Pizzas",
+   "Complementos",
+   "Bebidas"
+  ],
+  "botones": [
+   "Margarita desde $6,50",
+   "Pepperoni desde $7,50",
+   "Hawaiana desde $7,50",
+   "Vegetariana desde $7,00",
+   "Crear pedido y enviar a cocina",
+   "Pan de ajo $3,50",
+   "Gaseosa 500 ml $1,50",
+   "Agua 500 ml $1,00"
+  ],
+  "enlaces": 0,
+  "campos": 4,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/caja",
+  "permitido": true,
+  "pestanas": [
+   "Pedidos en vivo",
+   "Turno y arqueo"
+  ],
+  "botones": [
+   "Abrir turno"
+  ],
+  "enlaces": 0,
+  "campos": 3,
+  "dialogos": [
+   {
+    "boton": "Abrir turno",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Abrir turno"
+    ],
+    "campos": 1
+   }
+  ]
+ },
+ {
+  "rol": "caja",
+  "ruta": "/pedidos",
+  "permitido": true,
+  "pestanas": [
+   "En curso",
+   "Hoy",
+   "Historial"
+  ],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 3,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/cocina",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/despacho",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/tracker",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 2,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/canales",
+  "permitido": true,
+  "pestanas": [
+   "WhatsApp",
+   "PedidosYa y Uber Eats",
+   "Mapeo de productos",
+   "Eventos recibidos0"
+  ],
+  "botones": [
+   "Enviar",
+   "Cliente envía captura",
+   "PY-GAS Gaseosa 500 ml",
+   "PY-MARG-M Margarita Mediana",
+   "PY-PEPP-F Pepperoni Familiar",
+   "Código sin mapear",
+   "Simular pedido entrante",
+   "Registrar manualmente (contingencia)"
+  ],
+  "enlaces": 0,
+  "campos": 2,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/menu",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/recetas",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/inventario",
+  "permitido": true,
+  "pestanas": [
+   "Existencias",
+   "Lotes y caducidad23",
+   "Kardex",
+   "Mermas"
+  ],
+  "botones": [
+   "Kardex"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/compras",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/finanzas",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/facturacion",
+  "permitido": true,
+  "pestanas": [
+   "Comprobantes0",
+   "Ventas sin comprobante0",
+   "Emisor y SRI"
+  ],
+  "botones": [
+   "El SRI autoriza",
+   "El SRI no autoriza",
+   "El SRI devuelve el comprobante",
+   "Sin conexión con el SRI"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/clientes",
+  "permitido": true,
+  "pestanas": [
+   "Clientes3",
+   "Cupones1",
+   "Campañas0"
+  ],
+  "botones": [
+   "Nuevo cliente",
+   "Editar"
+  ],
+  "enlaces": 0,
+  "campos": 1,
+  "dialogos": [
+   {
+    "boton": "Nuevo cliente",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar cliente"
+    ],
+    "campos": 5
+   },
+   {
+    "boton": "Editar",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Guardar cliente"
+    ],
+    "campos": 5
+   }
+  ]
+ },
+ {
+  "rol": "caja",
+  "ruta": "/impresion",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Todos",
+   "Cocina",
+   "Caja",
+   "Con problema",
+   "Procesar cola ahora"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/usuarios",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/auditoria",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/configuracion",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/panel",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/pos",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/caja",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/pedidos",
+  "permitido": true,
+  "pestanas": [
+   "En curso",
+   "Hoy",
+   "Historial"
+  ],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 3,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/cocina",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Alta visibilidad",
+   "Pantalla completa"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/despacho",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/tracker",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 2,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/canales",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/menu",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/recetas",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Calcular consumo y costo",
+   "Agua 500 ml v1",
+   "Gaseosa 500 ml v1",
+   "Hawaiana · Familiar v1",
+   "Hawaiana · Mediana v1",
+   "Hawaiana · Personal v1",
+   "Margarita · Familiar v1",
+   "Margarita · Mediana v1",
+   "Margarita · Personal v1",
+   "Pepperoni · Familiar v1",
+   "Pepperoni · Mediana v1",
+   "Pepperoni · Personal v1",
+   "Pan de ajo v1",
+   "Vegetariana · Familiar v1",
+   "Vegetariana · Mediana v1",
+   "Vegetariana · Personal v1",
+   "Delgada · Familiar v1",
+   "Delgada · Mediana v1",
+   "Delgada · Personal v1",
+   "Tradicional · Familiar v1",
+   "Tradicional · Mediana v1",
+   "Tradicional · Personal v1",
+   "Champiñones extra · Familiar v1",
+   "Champiñones extra · Mediana v1",
+   "Champiñones extra · Personal v1",
+   "Pepperoni extra · Familiar v1",
+   "Pepperoni extra · Mediana v1",
+   "Pepperoni extra · Personal v1",
+   "Queso extra · Familiar v1",
+   "Queso extra · Mediana v1",
+   "Queso extra · Personal v1",
+   "Familiar · A domicilio v1",
+   "Familiar · Para llevar v1",
+   "Familiar · Para retirar v1",
+   "Mediana · A domicilio v1",
+   "Mediana · Para llevar v1",
+   "Mediana · Para retirar v1",
+   "Personal · A domicilio v1",
+   "Personal · Para llevar v1",
+   "Personal · Para retirar v1",
+   "Masa base (subreceta demo) v1",
+   "Salsa de tomate base (subreceta demo) v1",
+   "v1 · vigente"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/inventario",
+  "permitido": true,
+  "pestanas": [
+   "Existencias",
+   "Lotes y caducidad23",
+   "Kardex",
+   "Mermas"
+  ],
+  "botones": [
+   "Registrar merma",
+   "Kardex"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": [
+   {
+    "boton": "Registrar merma",
+    "botones": [
+     "Cerrar",
+     "Volver",
+     "Registrar merma"
+    ],
+    "campos": 4
+   }
+  ]
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/compras",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/finanzas",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/facturacion",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/clientes",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/impresion",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Todos",
+   "Cocina",
+   "Caja",
+   "Con problema",
+   "Procesar cola ahora"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/usuarios",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/auditoria",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/configuracion",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/panel",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/pos",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/caja",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/pedidos",
+  "permitido": true,
+  "pestanas": [
+   "En curso",
+   "Hoy",
+   "Historial"
+  ],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 3,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/cocina",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/despacho",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/tracker",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 2,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/canales",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/menu",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/recetas",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/inventario",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/compras",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/finanzas",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/facturacion",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/clientes",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/impresion",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/usuarios",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/auditoria",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/configuracion",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/panel",
+  "permitido": true,
+  "pestanas": [
+   "Hoy",
+   "7 días",
+   "30 días"
+  ],
+  "botones": [],
+  "enlaces": 1,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/pos",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/caja",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/pedidos",
+  "permitido": true,
+  "pestanas": [
+   "En curso",
+   "Hoy",
+   "Historial"
+  ],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 3,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/cocina",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/despacho",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/tracker",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 2,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/canales",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/menu",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/recetas",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Calcular consumo y costo",
+   "Agua 500 ml v1",
+   "Gaseosa 500 ml v1",
+   "Hawaiana · Familiar v1",
+   "Hawaiana · Mediana v1",
+   "Hawaiana · Personal v1",
+   "Margarita · Familiar v1",
+   "Margarita · Mediana v1",
+   "Margarita · Personal v1",
+   "Pepperoni · Familiar v1",
+   "Pepperoni · Mediana v1",
+   "Pepperoni · Personal v1",
+   "Pan de ajo v1",
+   "Vegetariana · Familiar v1",
+   "Vegetariana · Mediana v1",
+   "Vegetariana · Personal v1",
+   "Delgada · Familiar v1",
+   "Delgada · Mediana v1",
+   "Delgada · Personal v1",
+   "Tradicional · Familiar v1",
+   "Tradicional · Mediana v1",
+   "Tradicional · Personal v1",
+   "Champiñones extra · Familiar v1",
+   "Champiñones extra · Mediana v1",
+   "Champiñones extra · Personal v1",
+   "Pepperoni extra · Familiar v1",
+   "Pepperoni extra · Mediana v1",
+   "Pepperoni extra · Personal v1",
+   "Queso extra · Familiar v1",
+   "Queso extra · Mediana v1",
+   "Queso extra · Personal v1",
+   "Familiar · A domicilio v1",
+   "Familiar · Para llevar v1",
+   "Familiar · Para retirar v1",
+   "Mediana · A domicilio v1",
+   "Mediana · Para llevar v1",
+   "Mediana · Para retirar v1",
+   "Personal · A domicilio v1",
+   "Personal · Para llevar v1",
+   "Personal · Para retirar v1",
+   "Masa base (subreceta demo) v1",
+   "Salsa de tomate base (subreceta demo) v1",
+   "v1 · vigente"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/inventario",
+  "permitido": true,
+  "pestanas": [
+   "Existencias",
+   "Lotes y caducidad23",
+   "Kardex",
+   "Mermas"
+  ],
+  "botones": [
+   "Kardex"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/compras",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/finanzas",
+  "permitido": true,
+  "pestanas": [
+   "Resultado",
+   "Por pizza",
+   "Por canal",
+   "Gastos",
+   "Liquidaciones",
+   "Conciliación",
+   "Cierres de caja"
+  ],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 2,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/facturacion",
+  "permitido": true,
+  "pestanas": [
+   "Comprobantes0",
+   "Ventas sin comprobante0",
+   "Emisor y SRI"
+  ],
+  "botones": [
+   "El SRI autoriza",
+   "El SRI no autoriza",
+   "El SRI devuelve el comprobante",
+   "Sin conexión con el SRI"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/clientes",
+  "permitido": true,
+  "pestanas": [
+   "Clientes3",
+   "Cupones1",
+   "Campañas0"
+  ],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 1,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/impresion",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/usuarios",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/auditoria",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Todo",
+   "Sesiones",
+   "Caja",
+   "Pedidos",
+   "Facturación",
+   "Recetas",
+   "Inventario",
+   "Impresión",
+   "Usuarios",
+   "Integraciones",
+   "Configuración"
+  ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/configuracion",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ }
+]
