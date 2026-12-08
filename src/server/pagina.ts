@@ -6,7 +6,7 @@ import { puede } from "./seguridad/permisos";
 import { SECCIONES } from "@/lib/navegacion";
 
 export async function exigirPagina(ruta: string) {
-  const u = await sesionActual();
+  const u = await sesionActual({ actividad: true });
   if (!u) redirect("/ingresar");
   if (u.debeCambiarClave) redirect("/cambiar-clave");
   const s = SECCIONES.find((x) => x.ruta === ruta);

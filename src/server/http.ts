@@ -6,17 +6,18 @@ import { NextResponse } from "next/server";
 import { ErrorDominio, estadoHttp, falla } from "./errores";
 import { validarSesion, limitar, type UsuarioSesion } from "./seguridad/sesiones";
 import { puede, type Permiso } from "./seguridad/permisos";
+import { ipDesdeCabeceras } from "./seguridad/ip";
 
 export const COOKIE_SESION = process.env.NODE_ENV === "production" ? "__Host-ahp_sesion" : "ahp_sesion";
 
 export async function ipCliente() {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
+  return ipDesdeCabeceras((await headers()).get("x-forwarded-for"));
 }
 
-export async function sesionActual(): Promise<UsuarioSesion | null> {
+/** `actividad`: la solicitud la originó una acción del usuario (no un refresco automático). */
+export async function sesionActual({ actividad = false } = {}): Promise<UsuarioSesion | null> {
   const c = await cookies();
-  return validarSesion(c.get(COOKIE_SESION)?.value, await ipCliente());
+  return validarSesion(c.get(COOKIE_SESION)?.value, await ipCliente(), { actividad });
 }
 
 async function verificarOrigen(req: Request) {
@@ -40,7 +41,7 @@ export function ruta<T = Record<string, unknown>>(permiso: Permiso | Permiso[] |
   return async (req: Request) => {
     try {
       await verificarOrigen(req);
-      const usuario = await sesionActual();
+      const usuario = await sesionActual({ actividad: !["GET", "HEAD"].includes(req.method) });
       if (!usuario) throw falla("NO_AUTENTICADO", "Tu sesión terminó. Vuelve a ingresar.");
       if (usuario.debeCambiarClave && !new URL(req.url).pathname.startsWith("/api/sesion")) throw falla("PROHIBIDO", "Debes cambiar tu contraseña temporal.");
       const lista = permiso == null ? [] : Array.isArray(permiso) ? permiso : [permiso];

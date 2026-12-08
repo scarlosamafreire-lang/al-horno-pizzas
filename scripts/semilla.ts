@@ -8,6 +8,20 @@ import { entradaLote } from "../src/server/inventario";
 import { CONFIG_POR_DEFECTO, guardarConfig } from "../src/server/config";
 import { CONFIG_FISCAL_DEMO, guardarConfigFiscal } from "../src/server/fiscal/configuracion";
 
+import { ambiente } from "../src/lib/ambiente";
+
+/** Contraseña de las cuentas ficticias. En local/test/e2e es la documentada en el manual; en la previsualización
+ * privada (AHP_AMBIENTE=demo) es OBLIGATORIO definir AHP_CLAVE_DEMO con un valor propio no documentado. */
+export function claveDemo(env = process.env) {
+  const amb = ambiente(env);
+  if (amb === "produccion") throw new Error("Semilla ficticia BLOQUEADA: AHP_AMBIENTE no indica un ambiente de desarrollo, pruebas o demostración.");
+  if (amb === "demo") {
+    const c = env.AHP_CLAVE_DEMO ?? "";
+    if (c.length < 16 || c === "PruebaLocal-2026") throw new Error("En la previsualización (demo) define AHP_CLAVE_DEMO con 16+ caracteres propios; la contraseña documentada no se admite.");
+    return c;
+  }
+  return env.AHP_CLAVE_DEMO || "PruebaLocal-2026";
+}
 export const CLAVE_DEMO = "PruebaLocal-2026";
 export const USUARIOS_DEMO = [
   { email: "propietaria@demo.alhorno.test", nombre: "Eloísa Demo (propietaria)", rol: "propietaria" },
@@ -21,7 +35,7 @@ export const USUARIOS_DEMO = [
 async function ins(tx: PoolClient, sql: string, p: unknown[]) { return (await tx.query(sql, p)).rows[0]; }
 
 export async function sembrar(opciones: { conPedidos?: boolean } = {}) {
-  const hash = await hashearClave(CLAVE_DEMO);
+  const hash = await hashearClave(claveDemo());
   return transaccion(async (tx) => {
     const ya = await tx.query("select 1 from usuarios limit 1");
     if (ya.rowCount) throw new Error("La base ya tiene datos: usa npm run db:reset para empezar de cero.");

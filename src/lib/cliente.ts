@@ -4,16 +4,48 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export class ErrorApi extends Error { constructor(m: string, public codigo: string, public estado: number) { super(m); } }
 
-export async function api<T = unknown>(url: string, cuerpo?: unknown, metodo?: string): Promise<T> {
+/** Lo registra el diálogo global de confirmación de contraseña (acciones sensibles). */
+let pedirClave: ((motivo: string) => Promise<boolean>) | null = null;
+export function registrarReautenticacion(f: typeof pedirClave) { pedirClave = f; return () => { if (pedirClave === f) pedirClave = null; }; }
+
+export async function api<T = unknown>(url: string, cuerpo?: unknown, metodo?: string, reintento = false): Promise<T> {
   const r = await fetch(url, {
     method: metodo ?? (cuerpo === undefined ? "GET" : "POST"), credentials: "same-origin", cache: "no-store",
     headers: { "x-ahp": "1", ...(cuerpo === undefined ? {} : { "Content-Type": "application/json" }) },
     body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
   });
-  if (r.status === 401 && typeof window !== "undefined" && !url.startsWith("/api/sesion")) { window.location.href = "/ingresar?vencida=1"; }
   const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && d.codigo === "REAUTENTICAR" && !reintento && pedirClave && !url.startsWith("/api/sesion")) {
+    if (await pedirClave(d.error ?? "Confirma tu contraseña.")) return api<T>(url, cuerpo, metodo, true);
+    throw new ErrorApi("Acción cancelada: no se confirmó la contraseña.", "REAUTENTICAR", 401);
+  }
+  if (r.status === 401 && d.codigo !== "REAUTENTICAR" && typeof window !== "undefined" && !url.startsWith("/api/sesion")) { window.location.href = "/ingresar?vencida=1"; }
   if (!r.ok) throw new ErrorApi(d.error ?? `Error ${r.status}`, d.codigo ?? "HTTP", r.status);
   return d as T;
+}
+
+/** Bloqueo rápido del dispositivo: revoca la sesión en el servidor y vuelve al ingreso. */
+export async function bloquearPantalla() {
+  await fetch("/api/sesion", { method: "POST", headers: { "x-ahp": "1", "Content-Type": "application/json" }, body: JSON.stringify({ accion: "bloquear" }) }).catch(() => null);
+  window.location.href = "/ingresar?bloqueada=1";
+}
+
+/** Avisa al servidor de que hay una persona usando la pantalla (teclado, toque o clic), como mucho una vez por minuto.
+ * Los refrescos automáticos NO cuentan como actividad: así vence la sesión de un equipo compartido olvidado. */
+export function useLatidoActividad() {
+  useEffect(() => {
+    let ultimo = 0;
+    const marcar = () => {
+      const ahora = Date.now();
+      if (ahora - ultimo < 60_000) return;
+      ultimo = ahora;
+      void fetch("/api/sesion", { method: "POST", headers: { "x-ahp": "1", "Content-Type": "application/json" }, body: JSON.stringify({ accion: "actividad" }) })
+        .then((r) => { if (r.status === 401) window.location.href = "/ingresar?vencida=1"; }).catch(() => null);
+    };
+    const ev = ["pointerdown", "keydown"] as const;
+    ev.forEach((e) => window.addEventListener(e, marcar, { passive: true }));
+    return () => ev.forEach((e) => window.removeEventListener(e, marcar));
+  }, []);
 }
 
 /** Un solo EventSource por pestaña, compartido por todos los componentes. */
@@ -26,6 +58,7 @@ function asegurarFuente() {
   if (fuente || typeof window === "undefined") return;
   fuente = new EventSource("/api/eventos");
   fuente.addEventListener("pedido", () => oyentes.forEach((o) => o()));
+  fuente.addEventListener("sesion", () => { fuente?.close(); fuente = null; window.location.href = "/ingresar?vencida=1"; });
   fuente.onopen = () => { estadoVivo = "conectado"; oyentesEstado.forEach((o) => o(estadoVivo)); };
   fuente.onerror = () => { estadoVivo = "reconectando"; oyentesEstado.forEach((o) => o(estadoVivo)); };
 }

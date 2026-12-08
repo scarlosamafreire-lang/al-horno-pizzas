@@ -5,10 +5,10 @@ import { cerrarPool, q1, transaccion } from "@/server/db";
 import type { Actor, Rol } from "@/server/seguridad/permisos";
 
 export async function prepararBase() {
-  const url = process.env.DATABASE_URL!;
-  if (!/_test$/.test(new URL(url).pathname)) throw new Error("Las pruebas solo corren contra una base *_test");
+  const url = process.env.DATABASE_URL_MIGRACION!;
+  if (!/\/al_horno_test$/.test(new URL(url).pathname) || new URL(url).pathname !== new URL(process.env.DATABASE_URL!).pathname) throw new Error("Las pruebas solo corren contra al_horno_test");
   await cerrarPool();
-  await migrar(url, { reset: true, silencioso: true });
+  await migrar(url, { reset: true, silencioso: true, confirmar: "al_horno_test" });
   return sembrar();
 }
 

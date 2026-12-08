@@ -1,3 +1,4 @@
+import { exigirReautenticacion } from "@/server/seguridad/sesiones";
 import { ruta, entero, uuid } from "@/server/http";
 import { transaccion, q, pool } from "@/server/db";
 import { falla } from "@/server/errores";
@@ -20,7 +21,7 @@ export const POST = ruta(null, async ({ usuario, cuerpo: b }) => {
     case "abrir": return transaccion((tx) => abrirTurno(tx, usuario, entero(b.fondo_centavos)));
     case "cerrar": return transaccion((tx) => cerrarTurno(tx, usuario, { efectivo_contado_centavos: entero(b.efectivo_contado_centavos), observaciones: String(b.observaciones ?? "") }));
     case "retiro": case "ingreso": await transaccion((tx) => movimientoManual(tx, usuario, { tipo: b.accion as never, monto_centavos: entero(b.monto_centavos), concepto: String(b.concepto ?? "") })); return { ok: true };
-    case "reembolso": await transaccion((tx) => reembolsar(tx, usuario, uuid(b.pago_id), String(b.motivo ?? ""))); return { ok: true };
+    case "reembolso": exigirReautenticacion(usuario, "registrar un reembolso"); await transaccion((tx) => reembolsar(tx, usuario, uuid(b.pago_id), String(b.motivo ?? ""))); return { ok: true };
     default: throw falla("VALIDACION", "Acción desconocida.");
   }
 });

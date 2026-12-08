@@ -149,6 +149,50 @@ test.describe("seguridad y permisos de punta a punta", () => {
     await ok(prop, "post", `/api/pedidos/${r.id}/accion`, { accion: "cancelar", motivo: "Prueba de privacidad" });
     await prop.dispose();
   });
+  test("sesiones: cerrar, bloquear o revocar corta también un flujo en vivo (SSE) ya conectado", async () => {
+    const leerHasta = async (cookie: string, accion: () => Promise<void>) => {
+      const ctl = new AbortController();
+      const r = await fetch(`${BASE}/api/eventos`, { headers: { cookie }, signal: ctl.signal });
+      expect(r.status).toBe(200);
+      const lector = r.body!.getReader();
+      await lector.read(); // «retry:» inicial: el flujo está abierto
+      const t0 = Date.now();
+      await accion();
+      let texto = "", fin = false;
+      const limite = setTimeout(() => ctl.abort(), 15_000);
+      try { while (!fin) { const { value, done } = await lector.read(); if (done) fin = true; else texto += new TextDecoder().decode(value); } }
+      catch { /* abortado por tiempo */ } finally { clearTimeout(limite); }
+      return { texto, fin, ms: Date.now() - t0 };
+    };
+    const cookieDe = async (c: APIRequestContext) => (await c.storageState()).cookies.map((k) => `${k.name}=${k.value}`).join("; ");
+    // 1) salir (DELETE /api/sesion)
+    const a = await api("caja");
+    const r1 = await leerHasta(await cookieDe(a), async () => { expect((await a.delete("/api/sesion", { headers: H })).status()).toBe(200); });
+    expect(r1.fin, "el flujo debe cerrarse").toBe(true);
+    expect(r1.texto).toContain("event: sesion");
+    // 2) bloqueo rápido
+    const b = await api("caja");
+    const r2 = await leerHasta(await cookieDe(b), async () => { await ok(b, "post", "/api/sesion", { accion: "bloquear" }); });
+    expect(r2.fin).toBe(true);
+    // 3) revocación por cambio de permisos hecho por la propietaria (requiere reautenticación)
+    const d = await api("despacho");
+    const yo = await ok<{ usuario: { id: string } }>(d, "get", "/api/sesion");
+    const prop = await api("propietaria");
+    const r3 = await leerHasta(await cookieDe(d), async () => {
+      await falla(prop, "/api/usuarios", { accion: "actualizar", id: yo.usuario.id, rol: "consulta" }, 401); // sin contraseña reciente: bloqueado
+      await ok(prop, "post", "/api/sesion", { accion: "reautenticar", clave: "PruebaLocal-2026" });
+      await ok(prop, "post", "/api/usuarios", { accion: "actualizar", id: yo.usuario.id, rol: "consulta" });
+    });
+    expect(r3.fin).toBe(true);
+    expect((await d.get("/api/pedidos", { headers: H })).status()).toBe(401);
+    await ok(prop, "post", "/api/usuarios", { accion: "actualizar", id: yo.usuario.id, rol: "despacho" });
+    for (const c of [a, b, d, prop]) await c.dispose();
+  });
+  test("accesos de demostración y simuladores: ocultos en el ingreso cuando no se piden", async ({ page }) => {
+    await page.goto("/ingresar");
+    await expect(page.getByText("PruebaLocal-2026")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Caja", exact: true })).toHaveCount(0);
+  });
   test("cabeceras de seguridad en las páginas", async ({ request }) => {
     const r = await request.get(`${BASE}/ingresar`);
     const csp = r.headers()["content-security-policy"] ?? "";

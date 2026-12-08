@@ -1,3 +1,4 @@
+import { exigirReautenticacion } from "@/server/seguridad/sesiones";
 import { ruta, uuid, entero, texto } from "@/server/http";
 import { transaccion, q1 } from "@/server/db";
 import { falla } from "@/server/errores";
@@ -21,7 +22,10 @@ export const POST = ruta<B>(null, async ({ usuario, req, cuerpo: b }) => {
     case "en_horno": case "listo": await transaccion((tx) => avanzarCocina(tx, usuario, id, b.accion as "en_horno" | "listo", v)); break;
     case "entregar_mostrador": case "servir": case "retirar": case "despachar": case "confirmar_entrega":
       await transaccion((tx) => cerrarPedido(tx, usuario, id, b.accion as never, { repartidor: texto(b.repartidor, 80), evidencia: texto(b.evidencia, 200), version: v })); break;
-    case "cancelar": resultado = await transaccion((tx) => cancelarPedido(tx, usuario, id, String(b.motivo ?? ""), v)); break;
+    case "cancelar":
+      // anular un pedido con dinero recibido es sensible: exige contraseña reciente
+      if (((await q1<{ p: string }>("select estado_pago p from pedidos where id=$1", [id]))?.p ?? "").match(/^pagado/)) exigirReautenticacion(usuario, "cancelar un pedido con pago registrado");
+      resultado = await transaccion((tx) => cancelarPedido(tx, usuario, id, String(b.motivo ?? ""), v)); break;
     case "aceptar": resultado = await transaccion((tx) => aceptarExterno(tx, usuario, id)); await canalSaliente(id, "aceptar"); break;
     case "rechazar": await transaccion((tx) => rechazarExterno(tx, usuario, id, String(b.motivo ?? "Sin disponibilidad"))); await canalSaliente(id, "rechazar"); break;
     case "cobrar": resultado = await transaccion((tx) => cobrar(tx, usuario, id, { metodo: b.metodo as never, monto_centavos: entero(b.monto_centavos), recibido_centavos: b.recibido_centavos == null ? undefined : entero(b.recibido_centavos), banco: texto(b.banco, 60), referencia: texto(b.referencia, 40), fecha_abono: texto(b.fecha_abono, 10), clave_idempotencia: texto(b.clave_idempotencia, 80) })); break;

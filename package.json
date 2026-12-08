@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -11,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "tsx scripts/migrar.ts",
     "db:seed": "tsx scripts/semilla.ts",
-    "db:reset": "tsx scripts/migrar.ts --reset && tsx scripts/semilla.ts",
+    "db:reset": "tsx scripts/reset.ts",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:int": "vitest run tests/int",
@@ -20,7 +22,8 @@
     "respaldo:restaurar": "tsx scripts/respaldo.ts restaurar",
     "respaldo:simulacro": "tsx scripts/respaldo.ts simulacro",
     "seguridad:escaneo": "tsx scripts/escaneo-seguridad.ts",
-    "capturas": "tsx scripts/capturas.ts"
+    "capturas": "tsx scripts/capturas.ts",
+    "db:local": "tsx scripts/bd-local.ts"
   },
   "dependencies": {
     "next": "16.5.1",

@@ -1,3 +1,4 @@
+import { exigirReautenticacion } from "@/server/seguridad/sesiones";
 import { ruta, uuid } from "@/server/http";
 import { transaccion, q } from "@/server/db";
 import { falla } from "@/server/errores";
@@ -8,6 +9,7 @@ export const GET = ruta("usuarios.gestionar", async () => ({
 }));
 
 export const POST = ruta("usuarios.gestionar", async ({ usuario, cuerpo: b }) => {
+  exigirReautenticacion(usuario, "cambiar usuarios y permisos");
   switch (b.accion) {
     case "crear": return { id: await transaccion((tx) => crearUsuario(tx, usuario, { email: String(b.email ?? ""), nombre: String(b.nombre ?? ""), rol: b.rol as never, clave_temporal: String(b.clave_temporal ?? "") })) };
     case "actualizar": await transaccion((tx) => actualizarUsuario(tx, usuario, uuid(b.id), { rol: b.rol as never, activo: typeof b.activo === "boolean" ? b.activo : undefined, delegado_recetas: typeof b.delegado_recetas === "boolean" ? b.delegado_recetas : undefined })); return { ok: true };

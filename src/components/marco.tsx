@@ -4,7 +4,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
-import { api, useEstadoVivo } from "@/lib/cliente";
+import { api, useEstadoVivo, bloquearPantalla, useLatidoActividad } from "@/lib/cliente";
+import { DialogoReautenticacion } from "./reautenticacion";
 import { ROL } from "@/lib/etiquetas";
 import { ProveedorAvisos } from "./ui";
 
@@ -27,6 +28,7 @@ export function Marco({ usuario, secciones, children }: { usuario: Usuario; secc
   const ruta = usePathname();
   const router = useRouter();
   const vivo = useEstadoVivo();
+  useLatidoActividad();
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [ruta]);
   const grupos = [...new Set(secciones.map((s) => s.grupo))];
@@ -56,6 +58,7 @@ export function Marco({ usuario, secciones, children }: { usuario: Usuario; secc
       </p>
       <div className="flex flex-wrap gap-x-3 mt-2">
         <Link href="/cambiar-clave" className="underline text-albahaca-claro py-1">Cambiar contraseña</Link>
+        <button onClick={() => void bloquearPantalla()} className="underline text-albahaca-claro py-1">Bloquear</button>
         <button onClick={salir} className="underline text-albahaca-claro py-1">Salir</button>
       </div>
     </div>
@@ -64,6 +67,7 @@ export function Marco({ usuario, secciones, children }: { usuario: Usuario; secc
   return (
     <CtxUsuario.Provider value={usuario}>
       <ProveedorAvisos>
+        <DialogoReautenticacion />
         <div className="min-h-dvh md:flex">
           <aside className="hidden md:flex md:flex-col md:w-56 lg:w-60 shrink-0 bg-albahaca text-papel p-3 sticky top-0 h-dvh overflow-y-auto">
             <div className="px-2 py-2 mb-4"><Logo /></div>

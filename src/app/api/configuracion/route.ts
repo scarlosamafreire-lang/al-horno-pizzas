@@ -1,3 +1,4 @@
+import { exigirReautenticacion } from "@/server/seguridad/sesiones";
 import { ruta } from "@/server/http";
 import { transaccion } from "@/server/db";
 import { falla } from "@/server/errores";
@@ -7,6 +8,7 @@ import { auditar } from "@/server/auditoria";
 export const GET = ruta(["configuracion.gestionar", "caja.turno", "canales.simular"], async () => ({ config: await leerConfig() }));
 
 export const POST = ruta<{ config: ConfigNegocio }>("configuracion.gestionar", async ({ usuario, cuerpo }) => {
+  exigirReautenticacion(usuario, "cambiar la configuración del negocio");
   const c = cuerpo.config;
   const ent = (n: unknown, min: number, max: number) => Number.isInteger(n) && (n as number) >= min && (n as number) <= max;
   if (!c || !ent(c.tiempo_preparacion_min, 1, 120) || !ent(c.tiempo_preparacion_max, 1, 180) || c.tiempo_preparacion_max < c.tiempo_preparacion_min) throw falla("VALIDACION", "Tiempos de preparación no válidos.");

@@ -1,5 +1,6 @@
 // Matriz de permisos por rol. Se valida SIEMPRE en el servidor (rutas API y páginas);
 // la interfaz solo oculta lo que el rol no puede usar.
+import { simulacionPermitida } from "../../lib/ambiente";
 export const ROLES = ["propietaria", "administracion", "caja", "cocina", "despacho", "consulta"] as const;
 export type Rol = (typeof ROLES)[number];
 
@@ -35,6 +36,8 @@ export type Actor = {
 };
 
 export function puede(actor: Actor, permiso: Permiso): boolean {
+  // los simuladores no existen en producción, para nadie (fail-closed: sin AHP_AMBIENTE se considera producción)
+  if (permiso === "canales.simular" && !simulacionPermitida()) return false;
   if (actor.tipo === "sistema") return true;
   if (!actor.rol) return false;
   if (permiso === "recetas.gestionar" && actor.delegadoRecetas && actor.rol === "administracion") return true;

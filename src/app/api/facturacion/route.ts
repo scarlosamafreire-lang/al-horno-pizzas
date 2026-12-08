@@ -1,3 +1,5 @@
+import { simulacionPermitida } from "@/lib/ambiente";
+import { exigirReautenticacion } from "@/server/seguridad/sesiones";
 import { ruta, uuid, param } from "@/server/http";
 import { transaccion, q } from "@/server/db";
 import { falla } from "@/server/errores";
@@ -22,9 +24,10 @@ export const GET = ruta(["facturacion.emitir", "finanzas.ver"], async ({ req }) 
 export const POST = ruta(null, async ({ usuario, cuerpo: b }) => {
   switch (b.accion) {
     case "transmitir": return transmitir(usuario, uuid(b.id));
-    case "nota_credito": { exigir(usuario, "facturacion.emitir"); const nc = await transaccion((tx) => crearNotaCredito(tx, usuario, uuid(b.id), String(b.motivo ?? ""))); return { ...nc, envio: await transmitir(usuario, nc.id) }; }
+    case "nota_credito": { exigir(usuario, "facturacion.emitir"); exigirReautenticacion(usuario, "emitir una nota de crédito"); const nc = await transaccion((tx) => crearNotaCredito(tx, usuario, uuid(b.id), String(b.motivo ?? ""))); return { ...nc, envio: await transmitir(usuario, nc.id) }; }
     case "simulacion": {
       exigir(usuario, "facturacion.configurar");
+      if (!simulacionPermitida()) throw falla("DESACTIVADO", "El simulador del SRI no existe en producción.");
       if (!["autoriza", "rechaza", "devuelve", "sin_conexion"].includes(String(b.modo))) throw falla("VALIDACION", "Modo no válido.");
       await transaccion(async (tx) => {
         await q("insert into configuracion(clave, valor, actualizado_por) values ('sri_simulacion', to_jsonb($1::text), $2) on conflict (clave) do update set valor=excluded.valor, actualizado_en=now(), actualizado_por=excluded.actualizado_por", [b.modo, usuario.usuarioId], tx);
@@ -33,6 +36,7 @@ export const POST = ruta(null, async ({ usuario, cuerpo: b }) => {
       return { ok: true };
     }
     case "config": {
+      exigirReautenticacion(usuario, "cambiar los datos del emisor");
       exigir(usuario, "facturacion.configurar");
       const c = b.config as ConfigFiscal;
       const errores = validarConfigFiscal(c);
