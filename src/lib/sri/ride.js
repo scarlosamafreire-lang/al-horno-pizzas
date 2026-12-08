@@ -54,7 +54,7 @@ function writePdf(pages, meta) {
   });
   objs[catalog - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
   objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>`;
-  const info = add(`<< /Title ${pdfStr(meta.title)} /Producer (Linda's Beauty Shop) >>`);
+  const info = add(`<< /Title ${pdfStr(meta.title)} /Producer (Al Horno Pizzas - entorno de pruebas) >>`);
   let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
   const offsets = [];
   const bytesLen = (s) => winAnsi(s).length;

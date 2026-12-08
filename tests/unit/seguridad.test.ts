@@ -4,7 +4,7 @@ import { createHmac } from "node:crypto";
 import { validarFirmaMeta } from "@/server/canales/whatsapp";
 import { firmaUber, validarFirmaUber, validarTokenPedidosYa } from "@/server/canales/marketplaces";
 import { MATRIZ, PERMISOS, puede, BOT_WHATSAPP, integracion, type Actor } from "@/server/seguridad/permisos";
-import { construirPasos } from "@/server/tracker";
+import { construirPasos, calcularTiempo } from "@/server/tracker";
 
 describe("firmas de webhooks", () => {
   const cuerpo = JSON.stringify({ entry: [{ id: "1" }] });
@@ -69,5 +69,31 @@ describe("Tracker: final distinto por modalidad", () => {
     const p = construirPasos({ ...base, canal: "whatsapp", modalidad: "retirar", estado: "pendiente_pago", estado_pago: "por_verificar", comanda_emitida_en: null }, true);
     expect(p.find((x) => x.estado === "actual")!.clave).toBe("pago");
     expect(p.find((x) => x.clave === "pago")!.detalle).toMatch(/Verificando/);
+  });
+});
+
+describe("cronómetro 10–20 min y demoras", () => {
+  const t0 = new Date("2026-12-08T18:00:00Z");
+  const en = (min: number) => new Date(t0.getTime() + min * 60_000);
+  it("informa transcurrido, hora estimada y retraso sin cambiar el estado", () => {
+    const p = { comanda_emitida_en: t0, eta_min: 10, eta_max: 20, estado: "en_preparacion" };
+    expect(calcularTiempo(p, en(12))).toMatchObject({ transcurrido_min: 12, retrasado: false, estimado_listo: en(20).toISOString() });
+    expect(calcularTiempo(p, en(21))).toMatchObject({ transcurrido_min: 21, retrasado: true });
+    expect(p.estado).toBe("en_preparacion"); // el reloj nunca avanza el pedido
+    expect(calcularTiempo({ ...p, estado: "listo" }, en(40))!.retrasado).toBe(false); // ya no cuenta como demora en cocina
+    expect(calcularTiempo({ ...p, comanda_emitida_en: null }, en(5))).toBeNull(); // sin comanda no hay reloj (WhatsApp sin pago)
+  });
+});
+
+describe("ticket interno y precuenta", () => {
+  it("llevan la leyenda SIN VALIDEZ TRIBUTARIA, remiten a la factura y la copia se marca", async () => {
+    const { textoTicket } = await import("@/server/impresion");
+    const p = { numero: 41, canal: "mostrador", modalidad: "servir", creado_en: new Date(), mesa: "3", items: [{ cantidad: 1, descripcion: "Margarita mediana", total_centavos: 1050, extras: [] }],
+      subtotal_centavos: 1050, descuento_centavos: 0, envio_centavos: 0, total_centavos: 1050, pagos: [] };
+    const t = textoTicket(p, "precuenta", "Al Horno Pizzas (DEMO)");
+    expect(t).toContain("SIN VALIDEZ TRIBUTARIA");
+    expect(t).toContain("PRECUENTA");
+    expect(t).toContain("no reemplaza la factura");
+    expect(textoTicket(p, "ticket", "Al Horno Pizzas (DEMO)", 42, 2)).toContain("*** COPIA 2 ***");
   });
 });

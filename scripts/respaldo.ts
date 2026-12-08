@@ -16,7 +16,7 @@ const BIN = process.env.PG_BIN ?? "/usr/lib/postgresql/16/bin";
 
 function llave(sal: Buffer) {
   const secreto = process.env.AHP_LLAVE_RESPALDO;
-  if (!secreto || secreto.length < 24) throw new Error("Falta AHP_LLAVE_RESPALDO (mínimo 24 caracteres) en el entorno.");
+  if (!secreto || secreto.length < 32) throw new Error("Falta AHP_LLAVE_RESPALDO (mínimo 32 caracteres) en el entorno.");
   return scryptSync(secreto, sal, 32, { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
 }
 

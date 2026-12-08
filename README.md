@@ -1,10 +1,21 @@
 # Al Horno Pizzas
 
-Plataforma independiente de gestión y comercio digital para una pizzería.
+Plataforma propia de gestión para la pizzería Al Horno. Incluye:
+- POS y caja, pedidos, cocina (KDS), despacho y Al Horno Tracker
+- Menú y recetas versionadas, inventario por lotes y compras
+- Finanzas, facturación electrónica SRI propia, clientes, usuarios y auditoría
 
-**Estado:** preparación de la fase 1. Sin aplicación operativa, despliegue ni servicios contratados.
+**Estado:** versión local funcional v0.1 (AHP-002) con datos **ficticios**.
+- No está desplegada ni lista para producción.
+- Las integraciones (WhatsApp, PedidosYa, Uber Eats, SRI, banco) están desactivadas.
+- El diseño es provisional hasta recibir la marca del negocio.
 
-- [Directiva AHP-001 y alcance](docs/directiva-ahp-001.md)
-- [Directrices para Claude Code](CLAUDE.md)
+- Empezar por: [docs/entrega.md](docs/entrega.md)
+- Arranque local: [docs/manual.md](docs/manual.md)
+- Directivas: [AHP-001](docs/directiva-ahp-001.md), [AHP-002](docs/directiva-ahp-002.md) y [CLAUDE.md](CLAUDE.md)
 
-Integra los principios de Dinamyca ERP (caja, operación, inventario y trazabilidad) y Beauty Shop (e-commerce, pedidos, CRM y controles de seguridad). Las bases y credenciales serán independientes. Toda integración externa permanece desactivada hasta autorización.
+Stack: Next.js 16, React 19, TypeScript, PostgreSQL 16 y Tailwind 4. Pruebas con Vitest y Playwright.
+
+```bash
+npm ci && npm run db:reset && npm run dev
+```
