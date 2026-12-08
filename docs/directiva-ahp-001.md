@@ -54,6 +54,18 @@ Evaluar Next.js + TypeScript + PostgreSQL como punto de partida de Dinamyca, reu
 - La restauración de datos funciona en una base distinta. Se comprueban recuperación, integridad, aislamiento y ausencia de secretos.
 - Los conectores no se presentan como operativos si faltan credenciales. No activar pagos, mensajes, factura real ni publicar sin aprobación.
 
+# Facturación y caja unificadas (requisito confirmado)
+
+Situación actual informada por Presidencia: Al Horno usa un sistema para emitir tickets sin validez tributaria y otro, Contífico, para generar facturación. El objetivo operativo es eliminar la doble digitación, sin alterar el cumplimiento fiscal ni duplicar las ventas.
+
+- Una venta debe crearse una sola vez en el POS (o entrar desde la tienda). El mismo identificador relaciona pedido, comanda, pago, movimientos de inventario, ticket operativo y documento electrónico.
+- La comanda de cocina y el ticket interno se pueden imprimir o reimprimir con la identificación «Documento interno — sin validez tributaria». Una reimpresión nunca genera otra venta ni otro cobro. No sustituye al comprobante fiscal que corresponda.
+- **Contífico será el proveedor de facturación de referencia para la fase 1**, sujeto a validar contrato, acceso API, parámetros y compatibilidad. Dinamyca ya documenta un puente de facturación hacia Contífico; revisar su código, reutilizar solo la lógica genérica y adaptar el modelo de pedidos de restaurante. No asumir que las credenciales, el certificado, el RUC o la autorización de otro negocio sirven para Al Horno.
+- El POS deberá preparar el documento fiscal desde los datos de la venta, validar cliente/identificación y totales, enviar al proveedor por adaptador y guardar el identificador externo, estado, autorizaciones y evidencia devuelta. No marcar «facturada» una venta hasta recibir confirmación verificable. Mantener estados de pedido, pago y facturación independientes.
+- Implementar clave de idempotencia, conciliación de montos y documentos, cola/reintentos controlados, manejo de indisponibilidad del proveedor y revisión de errores. Ante resultado incierto, consultar el estado antes de volver a emitir. Los documentos autorizados no se modifican; cualquier corrección fiscal deberá seguir el mecanismo aplicable y quedar auditada.
+- Exigir prueba de venta completa, pago dividido, factura rechazada, reintento y reimpresión sin duplicación. Hacer conciliación de cierre de caja contra ventas y documentos de Contífico; el registro fiscal no cuenta como segunda venta.
+- Fase 1: levantar nombre del sistema de tickets, qué datos se reingresan hoy, formato/impresora de comandas, reglas de caja y facturación, parámetros de Contífico y disponibilidad de un entorno de pruebas. Nada de cobros reales, consumos de cupo ni transmisión fiscal hasta aprobación. Cualquier cambio de proveedor es decisión posterior de Presidencia y del propietario del negocio.
+
 # Datos que se solicitarán al negocio
 
 Menú real, precios, ingredientes y gramajes, tamaños y extras; locales y modalidades de servicio; horario y capacidad, proceso actual de caja y cocina, límites de reparto, métodos de pago, información fiscal, logo y guía de marca. No inventar datos ni fijar precios comerciales.
