@@ -1,3 +1,35 @@
+# Entrega AHP-003: revisión v0.2 (08-12-2026)
+
+**Qué es:** las correcciones de seguridad, finanzas y facturación, el rediseño Fuego & Masa y la auditoría de aceptación pedidos por AHP-003. Sigue siendo un entorno local con datos **ficticios**.
+
+**Qué no es:**
+- **No** tiene aprobación visual: la revisan Eloísa y Presidencia, y la propietaria valida marca y operación.
+- **No** está lista para producción.
+- **No** hay integraciones reales ni emisiones al SRI.
+- Gasto: USD 0.
+
+| Punto de restauración | Rama fija en GitHub | Contenido |
+|---|---|---|
+| Estado inicial | `claude/restauracion-ahp-000-estado-inicial` | Sin cambios |
+| v0.1 (AHP-002) | `claude/restauracion-ahp-002-v0.1` | Sin cambios |
+| **v0.2 (AHP-003)** | `claude/restauracion-ahp-003-v0.2` | Punta de `claude/ahp-002-plataforma` al cierre de AHP-003, con este documento incluido |
+
+Documentos de esta entrega:
+- [revision-ahp-003.md](revision-ahp-003.md): los hallazgos, cada uno con reproducción, corrección, commit y regresión.
+- [resultados-pruebas.md](resultados-pruebas.md): la ejecución final.
+- [operacion-ahp003.md](operacion-ahp003.md): inventario de botones, combinaciones, WhatsApp, carga, impresión y contingencia.
+- [previsualizacion-y-hosting.md](previsualizacion-y-hosting.md).
+- [presupuesto.md](presupuesto.md).
+- [riesgos-y-pendientes.md](riesgos-y-pendientes.md): pendientes físicos y externos P1 a P14.
+- [matriz-requisitos.md](matriz-requisitos.md).
+- [manual.md](manual.md).
+- [../DESIGN.md](../DESIGN.md).
+- [capturas-ahp003/comparacion.md](capturas-ahp003/comparacion.md).
+
+**Previsualización:** no hay una aplicación viva accesible desde otros equipos (causa y pasos en `previsualizacion-y-hosting.md`). Hay un recorrido privado con capturas en una página de Claude, visible solo para su dueño, que puede compartirlo.
+
+---
+
 # Entrega AHP-002 a Eloísa — versión local funcional (v0.1)
 
 **Qué es:** la primera versión funcional de Al Horno Pizzas, en un entorno local privado, con datos **ficticios**. Incluye backoffice completo, cuatro canales y cuatro modalidades, cocina sincronizada, Tracker propio, recetas versionadas, inventario por lotes, compras, finanzas y facturación electrónica **simulada**.
