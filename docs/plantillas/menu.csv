@@ -1,0 +1,9 @@
+# Plantilla de MENÚ (demostración: precios ficticios). Una fila por producto y tamaño. Precio con IVA incluido.
+# tamano: P, M o F; vacío = tamaño único (bebidas, complementos). origen: demo | propietaria (nunca mezclar).
+origen;codigo;nombre;categoria;tipo_categoria;descripcion;tamano;precio_usd;usa_masa;admite_extras
+demo;PZ-MARG;Margarita;Pizzas;pizza;Salsa de tomate, mozzarella y albahaca;P;6,50;si;si
+demo;PZ-MARG;Margarita;Pizzas;pizza;Salsa de tomate, mozzarella y albahaca;M;10,50;si;si
+demo;PZ-MARG;Margarita;Pizzas;pizza;Salsa de tomate, mozzarella y albahaca;F;14,50;si;si
+demo;PZ-PEPP;Pepperoni;Pizzas;pizza;Salsa de tomate, mozzarella y pepperoni;P;7,50;si;si
+demo;PZ-PEPP;Pepperoni;Pizzas;pizza;Salsa de tomate, mozzarella y pepperoni;M;12,00;si;si
+demo;BE-AGUA;Agua sin gas 500 ml;Bebidas;bebida;Botella;;1,25;no;no

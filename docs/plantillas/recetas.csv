@@ -1,0 +1,10 @@
+# Plantilla de RECETAS (demostración). Cantidad NETA en la unidad base del insumo; merma estimada en %.
+# Al cargarse quedan en BORRADOR: la propietaria las revisa y aprueba en Recetas (versión por pizza y tamaño).
+origen;producto_codigo;tamano;insumo_codigo;cantidad;merma_pct
+demo;PZ-MARG;P;MOZZ;90;2
+demo;PZ-MARG;P;SALSA;70;0
+demo;PZ-MARG;P;ALBA;3;10
+demo;PZ-PEPP;P;MOZZ;90;2
+demo;PZ-PEPP;P;SALSA;70;0
+demo;PZ-PEPP;P;PEPP;45;0
+demo;BE-AGUA;;AGUA500;1;0

@@ -1,0 +1,8 @@
+# Plantilla de INSUMOS (demostración: costos ficticios). costo_usd por kg (g), por litro (ml) o por unidad (und).
+# Si aún no se conoce el costo, dejarlo VACÍO: el sistema muestra el costo de receta como «incompleto», no lo inventa.
+origen;codigo;nombre;unidad;tipo;stock_minimo;costo_usd
+demo;MOZZ;Queso mozzarella;g;ingrediente;2000;8,40
+demo;SALSA;Salsa de tomate;g;ingrediente;1500;3,10
+demo;PEPP;Pepperoni;g;ingrediente;800;14,00
+demo;ALBA;Albahaca fresca;g;ingrediente;100;
+demo;AGUA500;Agua 500 ml;und;bebida;24;0,45
