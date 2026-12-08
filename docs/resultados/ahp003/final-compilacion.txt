@@ -1,0 +1,46 @@
+# 2026-12-08T18:46:47+00:00 commit 09ff500
+├ ƒ /api/facturacion
+├ ƒ /api/facturacion/[id]/ride
+├ ƒ /api/facturacion/[id]/xml
+├ ƒ /api/finanzas
+├ ƒ /api/impresion
+├ ƒ /api/inventario
+├ ƒ /api/panel
+├ ƒ /api/pedidos
+├ ƒ /api/pedidos/[id]
+├ ƒ /api/pedidos/[id]/accion
+├ ƒ /api/recetas
+├ ƒ /api/sesion
+├ ƒ /api/sesion/clave
+├ ƒ /api/t/[token]
+├ ƒ /api/usuarios
+├ ƒ /api/webhooks/pedidosya
+├ ƒ /api/webhooks/ubereats
+├ ƒ /api/webhooks/whatsapp
+├ ƒ /auditoria
+├ ƒ /caja
+├ ƒ /cambiar-clave
+├ ƒ /canales
+├ ƒ /clientes
+├ ƒ /cocina
+├ ƒ /compras
+├ ƒ /configuracion
+├ ƒ /despacho
+├ ƒ /facturacion
+├ ƒ /finanzas
+├ ○ /icon.svg
+├ ƒ /impresion
+├ ƒ /ingresar
+├ ƒ /inventario
+├ ƒ /menu
+├ ƒ /panel
+├ ƒ /pedidos
+├ ƒ /pos
+├ ƒ /recetas
+├ ○ /sin-acceso
+├ ƒ /t/[token]
+├ ƒ /tracker
+└ ƒ /usuarios
+ƒ Proxy (Middleware)
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

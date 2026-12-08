@@ -1,0 +1,2 @@
+# 2026-12-08T18:46:32+00:00 commit 09ff500
+tsc --noEmit: sin errores

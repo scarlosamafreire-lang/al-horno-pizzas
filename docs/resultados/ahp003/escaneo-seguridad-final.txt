@@ -1,5 +1,6 @@
+# 2026-12-08T18:56:13+00:00 commit 09ff500
 {
-  "fecha": "2026-12-08T18:25:06.880Z",
+  "fecha": "2026-12-08T18:56:26.764Z",
   "compuerta": "superada",
   "sin_evidencia": [],
   "criticos": 0,
@@ -25,15 +26,15 @@
       "estado": "ok",
       "hallazgos": [],
       "resumen": {
-        "archivos": 323
+        "archivos": 445
       }
     },
     "historial": {
       "estado": "ok",
       "hallazgos": [],
       "resumen": {
-        "commits": 24,
-        "lineas_añadidas_revisadas": 16634
+        "commits": 29,
+        "lineas_añadidas_revisadas": 17660
       }
     },
     "rutas_api": {
@@ -56,7 +57,7 @@
       "hallazgos": [],
       "resumen": {
         "version": "1.188.0",
-        "archivos": 138,
+        "archivos": 142,
         "resultados": 7,
         "justificados": 7
       }

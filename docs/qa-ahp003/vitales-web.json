@@ -2,73 +2,73 @@
  {
   "perfil": "escritorio 1440",
   "ruta": "/ingresar",
-  "lcp_ms": 124,
+  "lcp_ms": 180,
   "cls": 0
  },
  {
   "perfil": "escritorio 1440",
   "ruta": "/pos",
-  "lcp_ms": 88,
+  "lcp_ms": 108,
   "cls": 0
  },
  {
   "perfil": "escritorio 1440",
   "ruta": "/cocina",
-  "lcp_ms": 96,
+  "lcp_ms": 116,
   "cls": 0
  },
  {
   "perfil": "escritorio 1440",
   "ruta": "/panel",
-  "lcp_ms": 96,
+  "lcp_ms": 104,
   "cls": 0
  },
  {
   "perfil": "escritorio 1440",
   "ruta": "/caja",
-  "lcp_ms": 100,
+  "lcp_ms": 156,
   "cls": 0
  },
  {
   "perfil": "escritorio 1440",
   "ruta": "/t/[token]",
-  "lcp_ms": 108,
+  "lcp_ms": 156,
   "cls": 0
  },
  {
   "perfil": "telefono Pixel7 CPUx4 4G",
   "ruta": "/ingresar",
-  "lcp_ms": 300,
+  "lcp_ms": 332,
   "cls": 0
  },
  {
   "perfil": "telefono Pixel7 CPUx4 4G",
   "ruta": "/pos",
-  "lcp_ms": 432,
+  "lcp_ms": 464,
   "cls": 0
  },
  {
   "perfil": "telefono Pixel7 CPUx4 4G",
   "ruta": "/cocina",
-  "lcp_ms": 444,
+  "lcp_ms": 460,
   "cls": 0
  },
  {
   "perfil": "telefono Pixel7 CPUx4 4G",
   "ruta": "/panel",
-  "lcp_ms": 436,
+  "lcp_ms": 448,
   "cls": 0
  },
  {
   "perfil": "telefono Pixel7 CPUx4 4G",
   "ruta": "/caja",
-  "lcp_ms": 444,
+  "lcp_ms": 476,
   "cls": 0
  },
  {
   "perfil": "telefono Pixel7 CPUx4 4G",
   "ruta": "/t/[token]",
-  "lcp_ms": 320,
+  "lcp_ms": 344,
   "cls": 0
  }
 ]

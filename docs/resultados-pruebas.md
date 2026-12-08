@@ -1,4 +1,34 @@
-# Resultados de pruebas (ejecutadas el 2026-12-08, entorno local)
+# Resultados de pruebas
+
+## AHP-003: ejecución final (08-12-2026, commit 09ff500, entorno local aislado)
+
+Todas las cifras salen de una ejecución real sobre el mismo commit. Las salidas están en `docs/resultados/ahp003/` y `docs/qa-ahp003/`.
+
+| Verificación | Comando | Resultado | Evidencia |
+|---|---|---|---|
+| Tipos TypeScript (estricto) | `npx tsc --noEmit` | Sin errores | `final-tipos.txt` |
+| Lint | — | **No existe un script de lint ni configuración de ESLint.** La afirmación previa de «lint limpio» era incorrecta (ver `revision-ahp-003.md` §F). | — |
+| Unidad e integración (PostgreSQL desechable `al_horno_test`) | `npx vitest run` | **91/91** en 9 archivos: 19 de unidad y 72 de integración | `final-vitest.txt` |
+| Navegador (Chromium) | `npx playwright test --trace off` | **42/42**: matriz 25, inventario de botones 6, calidad (axe, desborde, teclado) 4, circuito de interfaz 3, WhatsApp por la interfaz 3, conectividad 1. Tablet y teléfono son **emulados**. | `final-navegador.txt` |
+| Accesibilidad y desborde | Incluida en la suite de navegador | 126 pantallas (21 rutas × 6 tamaños): 0 violaciones graves o críticas de WCAG 2.1 A/AA y 0 desbordes horizontales | `qa-ahp003/axe-desborde.json` |
+| LCP y CLS de laboratorio | `node scripts/vitales-web.cjs`, sobre la compilación de producción local | 12 mediciones: LCP de 104 a 476 ms y CLS 0, en escritorio y en teléfono emulado con CPU ×4 y 4G | `qa-ahp003/vitales-web.json` |
+| Compilación de producción (solo local, **no publicada**) | `AHP_DIST_DIR=.next-prod npx next build` | Compila | `final-compilacion.txt` |
+| Ensayo de configuración errónea | `npx tsx scripts/ensayo-configuracion.ts` | 5 de 5 casos correctos, con cierre seguro y recuperación | `ensayo-configuracion.txt` |
+| Seguridad | `npm run seguridad:escaneo` | Compuerta superada: 0 críticos, 0 altos y 0 medios (npm audit, Semgrep, secretos e historial por contenido, rutas). gitleaks no está disponible. | `escaneo-seguridad-final.txt` |
+| Respaldo cifrado y restauración | `npm run respaldo:simulacro` | 48 de 48 tablas con contenido idéntico (978 filas). Alteración detectada, llave incorrecta rechazada, destino indebido y falta de confirmación bloqueados. | `respaldo-simulacro-final.txt` |
+| Carga y concurrencia | `npx tsx scripts/carga.ts` (corrida del commit 045c61c) | 120 s, 40 SSE y 8 cajas con doble envío: 0 duplicados, 0 stock negativo y 0 errores 5xx | `qa-ahp003/carga.json` |
+| No transmisión | Pruebas `fiscal` y ensayo de configuración | Sin tráfico al SRI. Los webhooks responden 423 y las integraciones siguen desactivadas. | `final-vitest.txt` |
+
+**No probado en AHP-003:**
+- Firefox y WebKit, porque no están disponibles en el entorno.
+- Dispositivos físicos, impresoras reales y lector de pantalla real.
+- Red real del local.
+- Previsualización viva, que requiere una cuenta autorizada.
+
+---
+
+## AHP-002 (histórico)
+
 
 Cada cifra sale de una ejecución real. Las salidas completas están en `docs/resultados/`.
 
