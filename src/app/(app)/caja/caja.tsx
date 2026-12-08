@@ -53,12 +53,12 @@ export function Caja() {
             </Panel>
           ) : <Panel titulo="Turno"><p className="text-oregano">Abre un turno con el fondo de caja para empezar a cobrar.</p></Panel>}
           <Panel titulo="Movimientos del turno" sinRelleno>
-            {datos.movimientos.length ? <div className="overflow-x-auto"><table className="tabla"><thead><tr><th>Hora</th><th>Concepto</th><th>Método</th><th className="der">Monto</th></tr></thead>
+            {datos.movimientos.length ? <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla"><thead><tr><th>Hora</th><th>Concepto</th><th>Método</th><th className="der">Monto</th></tr></thead>
               <tbody>{datos.movimientos.map((m) => <tr key={m.id}><td className="num">{hora(m.en)}</td><td>{m.concepto}<span className="block text-[13px] text-oregano">{m.tipo} · {m.usuario}</span></td><td className="capitalize">{m.metodo}</td><td className={`der ${["retiro", "gasto", "reembolso"].includes(m.tipo) ? "text-pomodoro" : ""}`}>{["retiro", "gasto", "reembolso"].includes(m.tipo) ? "−" : ""}{usd(m.monto_centavos)}</td></tr>)}</tbody></table></div>
               : <p className="text-oregano px-4 pb-4">Sin movimientos todavía.</p>}
           </Panel>
           <Panel titulo="Turnos anteriores" sinRelleno className="lg:col-span-2">
-            <div className="overflow-x-auto"><table className="tabla"><thead><tr><th>Turno</th><th>Apertura</th><th>Cierre</th><th className="der">Esperado</th><th className="der">Contado</th><th className="der">Diferencia</th></tr></thead>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla"><thead><tr><th>Turno</th><th>Apertura</th><th>Cierre</th><th className="der">Esperado</th><th className="der">Contado</th><th className="der">Diferencia</th></tr></thead>
               <tbody>{datos.turnos.map((t) => <tr key={t.id}><td className="num">{t.numero}</td><td>{hora(t.abierto_en)}</td><td>{t.cerrado_en ? hora(t.cerrado_en) : "Abierto"}</td><td className="der">{usd(t.efectivo_esperado_centavos)}</td><td className="der">{usd(t.efectivo_contado_centavos)}</td>
                 <td className={`der ${Number(t.diferencia_centavos) ? "text-pomodoro font-semibold" : ""}`}>{usd(t.diferencia_centavos)}</td></tr>)}</tbody></table></div>
           </Panel>

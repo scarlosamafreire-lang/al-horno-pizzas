@@ -30,7 +30,7 @@ export function Compras() {
             <ul className="text-[14px]">{(c.items ?? []).map((i) => <li key={i.id} className="flex justify-between gap-3"><span>{i.insumo} · {cantidad(i.cantidad_recibida, i.unidad)} de {cantidad(i.cantidad, i.unidad)}</span><span className="num">{usd(i.costo_total_centavos)}</span></li>)}</ul>
             <p className="text-[13px] text-oregano mt-1">{fecha(c.creado_en)}{c.documento_proveedor ? ` · factura proveedor ${c.documento_proveedor}` : ""} · total {usd(c.total_centavos)}</p>
           </Panel>))}</div>) : (
-        <Panel sinRelleno><div className="overflow-x-auto"><table className="tabla"><thead><tr><th>Proveedor</th><th>RUC</th><th>Contacto</th><th>Teléfono</th><th>Correo</th></tr></thead>
+        <Panel sinRelleno><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla"><thead><tr><th>Proveedor</th><th>RUC</th><th>Contacto</th><th>Teléfono</th><th>Correo</th></tr></thead>
           <tbody>{datos.proveedores.map((p) => <tr key={p.id}><td className="font-semibold">{p.nombre}</td><td className="num">{p.ruc ?? "—"}</td><td>{p.contacto ?? "—"}</td><td className="num">{p.telefono ?? "—"}</td><td>{p.email ?? "—"}</td></tr>)}</tbody></table></div>
           <p className="text-[13px] text-oregano px-4 pb-3">Proveedores ficticios de demostración.</p></Panel>)}
       {forma === "proveedor" && <FormaProveedor alCerrar={() => setForma(null)} alListo={async () => { setForma(null); await recargar(); }} />}

@@ -164,14 +164,31 @@ export function EntradaDolares({ id, centavos, alCambiar, ...r }: { id?: string;
 // ── Diálogo modal nativo (foco atrapado y Escape por el navegador) ──
 export function Dialogo({ abierto, alCerrar, titulo, children, ancho = "max-w-lg" }: { abierto: boolean; alCerrar: () => void; titulo: string; children: React.ReactNode; ancho?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { const d = ref.current; if (!d) return; if (abierto && !d.open) d.showModal(); if (!abierto && d.open) d.close(); }, [abierto]);
+  // El cierre lo decide el estado de React. Escape llega por «cancel» (síncrono): el evento «close» nativo es asíncrono
+  // y, si se usaba para avisar, llegaba tarde y deshacía una reapertura inmediata (AHP-003, prueba de teclado del POS).
+  const cerrandoNosotros = useRef(false);
+  // Foco de vuelta al control que abrió el diálogo, en el acto (antes de que React desmonte el diálogo): así un Enter
+  // inmediato sobre ese control vuelve a funcionar.
+  const previo = useRef<HTMLElement | null>(null);
+  const cerrarNativo = () => {
+    const d = ref.current;
+    if (d?.open) { cerrandoNosotros.current = true; d.close(); }
+    const p = previo.current; previo.current = null;
+    if (p?.isConnected && (document.activeElement === document.body || !document.activeElement || d?.contains(document.activeElement))) p.focus();
+  };
+  const cerrar = () => { cerrarNativo(); alCerrar(); };
+  useEffect(() => {
+    const d = ref.current; if (!d) return;
+    if (abierto && !d.open) { previo.current = document.activeElement as HTMLElement | null; d.showModal(); }
+    if (!abierto && d.open) cerrarNativo();
+  }, [abierto]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <dialog ref={ref} onClose={alCerrar} aria-label={titulo} className={`w-[calc(100%-2rem)] ${ancho} rounded-[18px] p-0 bg-papel text-carbon m-auto shadow-[0_40px_80px_-30px_rgb(33_29_25/.6)]`}>
+    <dialog ref={ref} onCancel={(e) => { e.preventDefault(); cerrar(); }} onClose={() => { if (cerrandoNosotros.current) cerrandoNosotros.current = false; else cerrar(); }} aria-label={titulo} className={`w-[calc(100%-2rem)] ${ancho} rounded-[18px] p-0 bg-papel text-carbon m-auto shadow-[0_40px_80px_-30px_rgb(33_29_25/.6)]`}>
       {abierto && (
         <div className="p-5">
           <div className="flex items-start justify-between gap-4 mb-4">
             <h2 className="condensada text-[1.9rem] uppercase">{titulo}</h2>
-            <button onClick={alCerrar} className="min-h-11 min-w-11 rounded-lg hover:bg-harina-2 text-xl" aria-label="Cerrar">×</button>
+            <button onClick={cerrar} className="min-h-11 min-w-11 rounded-lg hover:bg-harina-2 text-xl" aria-label="Cerrar">×</button>
           </div>
           {children}
         </div>
@@ -183,7 +200,7 @@ export function Dialogo({ abierto, alCerrar, titulo, children, ancho = "max-w-lg
 // ── Pestañas ──
 export function Pestanas<T extends string>({ opciones, valor, alCambiar, etiqueta }: { opciones: { valor: T; texto: string; cuenta?: number }[]; valor: T; alCambiar: (v: T) => void; etiqueta: string }) {
   return (
-    <div role="tablist" aria-label={etiqueta} className="flex gap-1 overflow-x-auto rounded-full bg-harina-2 p-1 mb-4 w-full md:w-fit">
+    <div role="tablist" aria-label={etiqueta} className="flex gap-1 overflow-x-auto rounded-full bg-harina-2 p-1 mb-4 w-full md:w-fit max-w-full">
       {opciones.map((o) => (
         <button key={o.valor} role="tab" aria-selected={valor === o.valor} onClick={() => alCambiar(o.valor)}
           className={`min-h-10 px-4 rounded-full text-[14px] font-semibold whitespace-nowrap ${valor === o.valor ? "bg-carbon text-papel" : "text-carbon-2 hover:text-carbon hover:bg-papel/60"}`}>

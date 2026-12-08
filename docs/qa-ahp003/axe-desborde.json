@@ -1,0 +1,758 @@
+[
+  {
+    "ruta": "/ingresar",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/t/[token]",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/ingresar",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/t/[token]",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/ingresar",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/t/[token]",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/ingresar",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/t/[token]",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/ingresar",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/t/[token]",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/ingresar",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/t/[token]",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/panel",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/pos",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/caja",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/pedidos",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/cocina",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/despacho",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/tracker",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/canales",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/impresion",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/menu",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/recetas",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/inventario",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/compras",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/finanzas",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/facturacion",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/clientes",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/usuarios",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/auditoria",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/configuracion",
+    "tamano": "1600x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/panel",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/pos",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/caja",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/pedidos",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/cocina",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/despacho",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/tracker",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/canales",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/impresion",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/menu",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/recetas",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/inventario",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/compras",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/finanzas",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/facturacion",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/clientes",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/usuarios",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/auditoria",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/configuracion",
+    "tamano": "1440x900",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/panel",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/pos",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/caja",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/pedidos",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/cocina",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/despacho",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/tracker",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/canales",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/impresion",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/menu",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/recetas",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/inventario",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/compras",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/finanzas",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/facturacion",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/clientes",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/usuarios",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/auditoria",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/configuracion",
+    "tamano": "1024x768",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/panel",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/pos",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/caja",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/pedidos",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/cocina",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/despacho",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/tracker",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/canales",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/impresion",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/menu",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/recetas",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/inventario",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/compras",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/finanzas",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/facturacion",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/clientes",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/usuarios",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/auditoria",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/configuracion",
+    "tamano": "768x1024",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/panel",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/pos",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/caja",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/pedidos",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/cocina",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/despacho",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/tracker",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/canales",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/impresion",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/menu",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/recetas",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/inventario",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/compras",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/finanzas",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/facturacion",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/clientes",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/usuarios",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/auditoria",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/configuracion",
+    "tamano": "390x844",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/panel",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/pos",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/caja",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/pedidos",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/cocina",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/despacho",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/tracker",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/canales",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/impresion",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/menu",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/recetas",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/inventario",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/compras",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/finanzas",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/facturacion",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/clientes",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/usuarios",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/auditoria",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  },
+  {
+    "ruta": "/configuracion",
+    "tamano": "360x800",
+    "desborde": 0,
+    "axe": []
+  }
+]

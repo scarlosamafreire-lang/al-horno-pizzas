@@ -31,7 +31,7 @@ export function Inventario() {
         {puede("inventario.ajustar") && <><Boton onClick={() => setForma({ tipo: "ajuste" })}>Ajuste por conteo</Boton><Boton variante="primario" onClick={() => setForma({ tipo: "insumo" })}>Nuevo insumo</Boton></>}</>} />
       {(bajos > 0 || vencidos > 0) && <div className="mb-4"><Nota tono="brasa">{bajos > 0 && `${bajos} insumos bajo el mínimo. `}{vencidos > 0 && `${vencidos} lotes vencidos con existencia: no se usan en producción; regístralos como merma.`}</Nota></div>}
       <Pestanas etiqueta="Vista" valor={vista} alCambiar={setVista} opciones={[{ valor: "existencias", texto: "Existencias" }, { valor: "lotes", texto: "Lotes y caducidad", cuenta: datos.lotes.length }, { valor: "kardex", texto: "Kardex" }, { valor: "mermas", texto: "Mermas" }]} />
-      {vista === "existencias" && <Panel sinRelleno><div className="overflow-x-auto"><table className="tabla">
+      {vista === "existencias" && <Panel sinRelleno><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla">
         <thead><tr><th>Insumo</th><th className="der">Existencia</th><th className="der">Reservado</th><th className="der">Libre</th><th className="der">Mínimo</th><th className="der">Costo promedio</th><th>Caduca</th><th></th></tr></thead>
         <tbody>{datos.insumos.map((i) => { const bajo = Number(i.libre) < Number(i.stock_minimo); return (
           <tr key={i.id} className={!i.activo ? "opacity-50" : ""}><td><span className="font-semibold">{i.nombre}</span><span className="block text-[12px] text-oregano">{i.codigo} · {i.tipo}</span></td>
@@ -40,7 +40,7 @@ export function Inventario() {
             <td className="der">{costoLegible(i.costo_promedio, i.unidad)}</td>
             <td className="num whitespace-nowrap">{i.proxima_caducidad ? <span className={i.proxima_caducidad.slice(0, 10) < hoy() ? "text-pomodoro font-semibold" : ""}>{fecha(i.proxima_caducidad.slice(0, 10) + "T12:00:00")}</span> : "—"}</td>
             <td><div className="flex gap-1 justify-end"><Boton variante="fantasma" onClick={() => { setInsumoK(i.id); setVista("kardex"); }}>Kardex</Boton>{puede("inventario.ajustar") && <Boton variante="fantasma" onClick={() => setForma({ tipo: "insumo", insumo: i })}>Editar</Boton>}</div></td></tr>); })}</tbody></table></div></Panel>}
-      {vista === "lotes" && <Panel sinRelleno><div className="overflow-x-auto"><table className="tabla">
+      {vista === "lotes" && <Panel sinRelleno><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla">
         <thead><tr><th>Insumo</th><th>Lote</th><th className="der">Disponible</th><th className="der">Costo</th><th>Recibido</th><th>Caduca</th></tr></thead>
         <tbody>{datos.lotes.map((l) => { const venc = l.caduca_en && l.caduca_en.slice(0, 10) < hoy(); return (
           <tr key={l.id}><td>{l.insumo}</td><td className="num text-[13px]">{l.codigo}</td><td className="der">{cantidad(l.disponible, l.unidad)} <span className="text-oregano">de {Number(l.cantidad_inicial).toLocaleString("es-EC")}</span></td>
@@ -49,12 +49,12 @@ export function Inventario() {
         <p className="text-[13px] text-oregano px-4 pb-3">Producción consume primero el lote que vence antes (FEFO). Los lotes vencidos no se usan.</p></Panel>}
       {vista === "kardex" && <div>
         <div className="mb-3 max-w-sm"><Campo etiqueta="Insumo">{(id) => <select id={id} className="entrada" value={insumoK} onChange={(e) => setInsumoK(e.target.value)}><option value="">Todos (últimos 200 movimientos)</option>{datos.insumos.map((i) => <option key={i.id} value={i.id}>{i.nombre}</option>)}</select>}</Campo></div>
-        <Panel sinRelleno><div className="overflow-x-auto"><table className="tabla"><thead><tr><th>Fecha</th><th>Insumo</th><th>Movimiento</th><th className="der">Cantidad</th><th className="der">Saldo</th><th>Referencia</th></tr></thead>
+        <Panel sinRelleno><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla"><thead><tr><th>Fecha</th><th>Insumo</th><th>Movimiento</th><th className="der">Cantidad</th><th className="der">Saldo</th><th>Referencia</th></tr></thead>
           <tbody>{datos.kardex.map((k) => <tr key={k.id}><td className="num whitespace-nowrap">{fechaHora(k.en)}</td><td>{k.insumo}</td><td>{TIPO_K[k.tipo]}</td>
             <td className={`der ${Number(k.cantidad) < 0 ? "text-pomodoro" : "text-albahaca"}`}>{Number(k.cantidad) > 0 ? "+" : ""}{cantidad(k.cantidad, k.unidad)}</td><td className="der">{cantidad(k.existencia_despues, k.unidad)}</td>
             <td className="text-[13px]">{k.pedido ? `Pedido #${k.pedido}` : ""}{k.lote ? ` · lote ${k.lote}` : ""} {k.motivo}</td></tr>)}</tbody></table></div>
           {!datos.kardex.length && <Vacio titulo="Sin movimientos" />}</Panel></div>}
-      {vista === "mermas" && <Panel sinRelleno><div className="overflow-x-auto"><table className="tabla"><thead><tr><th>Fecha</th><th>Insumo</th><th className="der">Cantidad</th><th className="der">Costo</th><th>Origen</th><th>Motivo</th><th>Registró</th></tr></thead>
+      {vista === "mermas" && <Panel sinRelleno><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla"><thead><tr><th>Fecha</th><th>Insumo</th><th className="der">Cantidad</th><th className="der">Costo</th><th>Origen</th><th>Motivo</th><th>Registró</th></tr></thead>
         <tbody>{datos.mermas.map((m) => <tr key={m.id}><td className="num whitespace-nowrap">{fechaHora(m.en)}</td><td>{m.insumo}</td><td className="der">{cantidad(m.cantidad, m.unidad)}</td><td className="der">{m.costo_centavos == null ? "—" : usd(Math.round(Number(m.costo_centavos)))}</td>
           <td>{m.origen === "cancelacion" ? `Cancelación #${m.pedido}` : m.origen === "vencimiento" ? "Vencimiento" : "Operativa"}</td><td>{m.motivo}</td><td>{m.usuario ?? "Sistema"}</td></tr>)}</tbody></table></div>
         {!datos.mermas.length && <Vacio titulo="Sin mermas registradas" />}</Panel>}

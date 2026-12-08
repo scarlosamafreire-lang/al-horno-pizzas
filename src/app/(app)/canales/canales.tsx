@@ -33,7 +33,7 @@ export function Canales() {
       {vista === "plataformas" && <Plataformas mapeos={datos.mapeos} recargar={recargar} />}
       {vista === "mapeo" && <MapeoProductos mapeos={datos.mapeos} recargar={recargar} />}
       {vista === "eventos" && (
-        <Panel sinRelleno><div className="overflow-x-auto"><table className="tabla">
+        <Panel sinRelleno><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla">
           <thead><tr><th>Recibido</th><th>Canal</th><th>Tipo</th><th>Evento</th><th>Origen</th><th>Resultado</th><th>Pedido</th></tr></thead>
           <tbody>{datos.eventos.map((e) => <tr key={e.id}><td className="num whitespace-nowrap">{fechaHora(e.recibido_en)}</td><td>{CANAL[e.canal]}</td><td>{e.tipo}</td><td className="num text-[13px] break-all">{e.id_evento}</td>
             <td>{e.simulado ? <Insignia tono="ambar">Simulado</Insignia> : e.firma_valida ? <Insignia tono="albahaca">Firma válida</Insignia> : <Insignia>Ingreso manual</Insignia>}</td><td>{e.resultado}</td><td className="num">{e.pedido ? `#${e.pedido}` : "—"}</td></tr>)}</tbody>
@@ -162,7 +162,7 @@ function MapeoProductos({ mapeos, recargar }: { mapeos: Mapeo[]; recargar: () =>
   const p = cat?.productos.find((x) => x.id === prod);
   return (
     <div className="grid lg:grid-cols-[1.4fr_1fr] gap-5">
-      <Panel sinRelleno><div className="overflow-x-auto"><table className="tabla"><thead><tr><th>Plataforma</th><th>Código externo</th><th>Equivale a</th></tr></thead>
+      <Panel sinRelleno><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla"><thead><tr><th>Plataforma</th><th>Código externo</th><th>Equivale a</th></tr></thead>
         <tbody>{mapeos.map((m) => <tr key={m.id}><td>{CANAL[m.canal]}</td><td className="num">{m.codigo_externo}</td><td>{m.producto ? `${m.producto}${m.tamano ? ` · ${m.tamano}` : ""}` : `Extra: ${m.extra}`}</td></tr>)}</tbody></table></div></Panel>
       {puede("canales.gestionar") && <Panel titulo="Agregar o corregir equivalencia">
         <div className="flex flex-col gap-3">

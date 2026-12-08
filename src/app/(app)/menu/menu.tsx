@@ -23,7 +23,7 @@ export function Menu() {
       <Encabezado titulo="Menú y precios" descripcion="Disponibilidad calculada con las existencias libres y la receta aprobada de cada tamaño." acciones={puede("menu.gestionar") && <Boton variante="primario" onClick={() => setForma("nuevo")}>Nuevo producto</Boton>} />
       <div className="mb-5"><Nota>Productos y precios de demostración, no son el menú real de Al Horno. Sin receta aprobada, un producto no se puede vender.</Nota></div>
       {!grupos.length && <Vacio titulo="Sin productos" />}
-      <div className="flex flex-col gap-5">{grupos.map((g) => <Panel key={g.id} titulo={g.nombre} sinRelleno><div className="overflow-x-auto"><table className="tabla">
+      <div className="flex flex-col gap-5">{grupos.map((g) => <Panel key={g.id} titulo={g.nombre} sinRelleno><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla">
         <thead><tr><th>Producto</th><th>Tamaño</th><th className="der">Precio</th><th className="der">Costo receta</th><th className="der">Margen</th><th className="der">Se pueden hacer</th><th>Estado</th><th></th></tr></thead>
         <tbody>{g.productos.flatMap((p) => p.variantes.map((v, i) => { const m = v.costo_centavos == null ? null : (v.precio_centavos - v.costo_centavos) / v.precio_centavos; return (
           <tr key={`${p.id}-${v.tamano_id}`} className={!p.activo ? "opacity-60" : ""}>

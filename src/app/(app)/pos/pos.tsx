@@ -108,7 +108,7 @@ export function Pos() {
   );
 
   return (
-    <div className="lg:grid lg:grid-cols-[1fr_380px] lg:gap-6">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px] lg:gap-6">
       <div>
         <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
           <h1 className="condensada uppercase">Vender</h1>

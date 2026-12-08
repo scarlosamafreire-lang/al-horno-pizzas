@@ -30,7 +30,7 @@ export function Facturacion() {
         {datos.pendientes.length > 0 && <Nota>{datos.pendientes.length} ventas cobradas siguen sin comprobante autorizado. Toda venta debe facturarse según la normativa; el ticket interno no la reemplaza.</Nota>}
       </div>
       <Pestanas etiqueta="Sección" valor={vista} alCambiar={setVista} opciones={[{ valor: "comprobantes", texto: "Comprobantes", cuenta: datos.comprobantes.length }, { valor: "pendientes", texto: "Ventas sin comprobante", cuenta: datos.pendientes.length }, { valor: "configuracion", texto: "Emisor y SRI" }]} />
-      {vista === "comprobantes" && <Panel sinRelleno>{!datos.comprobantes.length ? <Vacio titulo="Aún no hay comprobantes" texto="Se emiten desde la ficha de cada pedido cobrado." /> : <div className="overflow-x-auto"><table className="tabla">
+      {vista === "comprobantes" && <Panel sinRelleno>{!datos.comprobantes.length ? <Vacio titulo="Aún no hay comprobantes" texto="Se emiten desde la ficha de cada pedido cobrado." /> : <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla">
         <thead><tr><th>Documento</th><th>Fecha</th><th>Comprador</th><th>Pedido</th><th>Estado</th><th className="der">Total</th><th></th></tr></thead>
         <tbody>{datos.comprobantes.map((c) => (
           <tr key={c.id}>
@@ -47,7 +47,7 @@ export function Facturacion() {
               {c.cod_doc === "01" && ["autorizado", "autorizado_simulado"].includes(c.estado) && c.identificacion !== "9999999999999" && puede("facturacion.emitir") && <Boton variante="peligro" onClick={() => setNc(c)}>Nota de crédito</Boton>}
             </div></td>
           </tr>))}</tbody></table></div>}</Panel>}
-      {vista === "pendientes" && <Panel sinRelleno>{!datos.pendientes.length ? <Vacio titulo="Todas las ventas cobradas tienen comprobante" /> : <div className="overflow-x-auto"><table className="tabla">
+      {vista === "pendientes" && <Panel sinRelleno>{!datos.pendientes.length ? <Vacio titulo="Todas las ventas cobradas tienen comprobante" /> : <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla">
         <thead><tr><th>Pedido</th><th>Fecha</th><th>Canal</th><th>Estado fiscal</th><th className="der">Total</th><th></th></tr></thead>
         <tbody>{datos.pendientes.map((p) => <tr key={p.id}><td className="num font-bold">#{p.numero}</td><td className="num">{fechaHora(p.creado_en)}</td><td>{CANAL[p.canal]}</td><td><InsigniaFiscal estado={p.estado_fiscal} /></td><td className="der">{usd(p.total_centavos)}</td>
           <td className="text-right"><Boton onClick={() => setPedido(p.id)}>Abrir y facturar</Boton></td></tr>)}</tbody></table></div>}</Panel>}

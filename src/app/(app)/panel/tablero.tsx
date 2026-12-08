@@ -59,7 +59,7 @@ export function Tablero() {
         <Cifra titulo="Resultado operativo" valor={f.resultado_operativo_centavos == null ? "Incompleto" : usd(f.resultado_operativo_centavos)} aviso={f.resultado.estado !== "completo"}
           detalle={f.resultado.estado === "incompleto" ? "Faltan datos: ver detalle" : f.resultado.estado === "estimado" ? "Incluye comisiones estimadas" : "Con datos completos"} />
       </section>
-      <div className="grid xl:grid-cols-[1.5fr_1fr] gap-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-5">
         <div className="flex flex-col gap-5">
           <Panel titulo="Pedidos recibidos por hora" acciones={<span className="text-[13px] text-oregano">Importe de pedidos no cancelados; no son ventas realizadas</span>}>
             {datos.horas.length === 0 ? <p className="text-oregano">Todavía no hay pedidos en este período.</p> : (
@@ -68,10 +68,10 @@ export function Tablero() {
                   const h = datos.horas.find((x) => x.hora === hr);
                   const v = Number(h?.total ?? 0);
                   return (
-                    <div key={hr} className="flex-1 flex flex-col items-center justify-end h-full group relative">
-                      {v > 0 && <span className="absolute -top-4 z-10 whitespace-nowrap rounded-md bg-carbon text-papel px-1.5 py-0.5 text-[11px] num opacity-0 group-hover:opacity-100 pointer-events-none">{h?.pedidos} · {usd(v)}</span>}
+                    <div key={hr} className="flex-1 min-w-0 flex flex-col items-center justify-end h-full group relative">
+                      {v > 0 && <span className={`absolute -top-4 z-10 ${hr > (hDesde + hHasta) / 2 ? "right-0" : "left-0"} whitespace-nowrap rounded-md bg-carbon text-papel px-1.5 py-0.5 text-[11px] num hidden group-hover:block pointer-events-none`}>{h?.pedidos} · {usd(v)}</span>}
                       <div className="w-full max-w-7 rounded-t-[4px] bg-brasa-viva group-hover:bg-brasa" style={{ height: `${(v / maxHora) * 100}%`, minHeight: v ? 3 : 0 }} title={`${hr}:00 · ${h?.pedidos ?? 0} pedidos · ${usd(v)}`} />
-                      <span className="text-[11px] num text-oregano mt-1">{hr}</span>
+                      <span className={`text-[11px] num text-oregano mt-1 ${hr % 3 ? "max-sm:invisible" : ""}`}>{hr}</span>
                     </div>
                   );
                 })}
@@ -79,7 +79,7 @@ export function Tablero() {
             )}
           </Panel>
           <Panel titulo="Productos más vendidos" sinRelleno>
-            <div className="overflow-x-auto"><table className="tabla"><thead><tr><th>Producto</th><th className="der">Unidades</th><th className="der">Ventas</th><th className="der">Costo real</th><th className="der">Margen</th></tr></thead>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla"><thead><tr><th>Producto</th><th className="der">Unidades</th><th className="der">Ventas</th><th className="der">Costo real</th><th className="der">Margen</th></tr></thead>
               <tbody>{datos.top.map((t, i) => <tr key={i}><td>{t.producto}{t.tamano ? ` ${t.tamano.toLowerCase()}` : ""}</td><td className="der">{t.unidades}</td><td className="der">{usd(t.ventas_centavos)}</td><td className="der">{t.costo_centavos == null ? "Pendiente" : usd(t.costo_centavos)}</td><td className="der">{t.margen_pct == null ? "—" : `${t.margen_pct} %`}</td></tr>)}</tbody></table></div>
             {!datos.top.length && <p className="text-oregano px-4 pb-4">Sin ventas en el período.</p>}
           </Panel>

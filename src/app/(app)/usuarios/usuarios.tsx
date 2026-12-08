@@ -20,7 +20,7 @@ export function Usuarios() {
   return (
     <div>
       <Encabezado titulo="Usuarios" descripcion="Cada persona con su cuenta y el rol mínimo para su trabajo. Cambiar el rol o desactivar cierra sus sesiones." acciones={<Boton variante="primario" onClick={() => setNuevo(true)}>Crear usuario</Boton>} />
-      <Panel sinRelleno><div className="overflow-x-auto"><table className="tabla">
+      <Panel sinRelleno><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla">
         <thead><tr><th>Persona</th><th>Rol</th><th>Recetas</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead>
         <tbody>{datos.usuarios.map((u) => (
           <tr key={u.id}>

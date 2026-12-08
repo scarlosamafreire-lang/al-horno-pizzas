@@ -41,7 +41,7 @@ export function Impresion() {
         <Boton onClick={() => accion({ accion: "procesar" }, "Cola procesada.")}>Procesar cola ahora</Boton>
       </div>
       <Panel sinRelleno>
-        {!lista.length ? <Vacio titulo="Sin trabajos" /> : <div className="overflow-x-auto"><table className="tabla">
+        {!lista.length ? <Vacio titulo="Sin trabajos" /> : <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla: desplázala con las flechas si no cabe"><table className="tabla">
           <thead><tr><th>Creado</th><th>Impresora</th><th>Documento</th><th>Pedido</th><th>Estado</th><th></th></tr></thead>
           <tbody>{lista.map((t) => (
             <tr key={t.id}>
