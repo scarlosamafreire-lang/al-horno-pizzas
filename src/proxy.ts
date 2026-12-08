@@ -21,6 +21,7 @@ export function proxy(req: NextRequest) {
   ].filter(Boolean).join("; ");
   const headers = new Headers(req.headers);
   headers.set("x-nonce", nonce);
+  headers.set("Content-Security-Policy", csp); // Next toma el nonce de aquí para sus propios scripts
   const res = NextResponse.next({ request: { headers } });
   res.headers.set("Content-Security-Policy", csp);
   return res;

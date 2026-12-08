@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Identidad PROVISIONAL de Al Horno (hasta recibir logo y marca): harina, carbón, albahaca y brasa.
+   La brasa se reserva para tiempo y urgencia; el rojo pomodoro, para errores y cancelaciones. */
+@theme {
+  --color-harina: #ecede7;
+  --color-harina-2: #e1e3db;
+  --color-papel: #fbfbf8;
+  --color-carbon: #2a2925;
+  --color-carbon-2: #4a4943;
+  --color-oregano: #6e7362;
+  --color-linea: #cfd2c6;
+  --color-albahaca: #2e5b3b;
+  --color-albahaca-2: #24492f;
+  --color-albahaca-claro: #dbe7dc;
+  --color-brasa: #e0561c;
+  --color-brasa-claro: #fbe4d6;
+  --color-ambar: #b7791f;
+  --color-ambar-claro: #f8ecd2;
+  --color-pomodoro: #a8281f;
+  --color-pomodoro-claro: #f6dcd8;
+  --color-cielo: #2f5f7f;
+  --color-cielo-claro: #dce8ef;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-condensada: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", ui-sans-serif, sans-serif;
+}
+
+html { background: var(--color-harina); color: var(--color-carbon); -webkit-text-size-adjust: 100%; }
+body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
+.num { font-variant-numeric: tabular-nums; }
+.condensada { font-family: var(--font-condensada); font-stretch: condensed; letter-spacing: -0.01em; }
+
+:focus-visible { outline: 3px solid var(--color-brasa); outline-offset: 2px; border-radius: 4px; }
+
+/* Ticket de comanda: el único gesto decorativo de la interfaz; el borde perforado indica "esto es un pedido". */
+.ticket { position: relative; background: var(--color-papel); border-radius: 0 0 10px 10px; box-shadow: 0 1px 0 var(--color-linea), 0 6px 14px -10px rgb(42 41 37 / .45); }
+.ticket::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 6px;
+  background: radial-gradient(circle at 6px 0, transparent 5px, var(--color-papel) 5.5px) 0 0 / 12px 6px repeat-x; }
+
+/* Barra de calor: verde → ámbar → brasa según el tiempo de cocina consumido. */
+.calor { height: 6px; border-radius: 99px; background: var(--color-harina-2); overflow: hidden; }
+.calor > span { display: block; height: 100%; border-radius: 99px; transition: width .6s ease; }
+
+@keyframes latido { 0%, 100% { opacity: 1 } 50% { opacity: .45 } }
+.latido { animation: latido 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .latido { animation: none; } .calor > span { transition: none; } }
+
+dialog::backdrop { background: rgb(42 41 37 / .45); }
+input, select, textarea { font: inherit; }
+
+/* Controles base */
+.entrada { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-linea); border-radius: 8px; background: #fff; color: var(--color-carbon); }
+.entrada:focus { outline: none; border-color: var(--color-albahaca); box-shadow: 0 0 0 3px var(--color-albahaca-claro); }
+.entrada[aria-invalid="true"] { border-color: var(--color-pomodoro); }
+.entrada:disabled { background: var(--color-harina); color: var(--color-oregano); }
+textarea.entrada { min-height: 84px; }
+
+.tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabla th { text-align: left; font-weight: 600; color: var(--color-oregano); font-size: 13px; padding: 8px 10px; border-bottom: 1px solid var(--color-linea); white-space: nowrap; }
+.tabla td { padding: 9px 10px; border-bottom: 1px solid var(--color-harina-2); vertical-align: top; }
+.tabla tr:last-child td { border-bottom: 0; }
+.tabla td.der, .tabla th.der { text-align: right; font-variant-numeric: tabular-nums; }

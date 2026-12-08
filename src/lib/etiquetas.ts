@@ -1,0 +1,31 @@
+// Etiquetas visibles compartidas por cliente y servidor (sin dependencias de base de datos).
+export const CANAL: Record<string, string> = { mostrador: "Mostrador", whatsapp: "WhatsApp", pedidosya: "PedidosYa", ubereats: "Uber Eats" };
+export const MODALIDAD: Record<string, string> = { para_llevar: "Para llevar", servir: "Para servir", retirar: "Para retirar", domicilio: "A domicilio" };
+export const ESTADO: Record<string, string> = {
+  recibido: "Recibido", pendiente_pago: "Esperando pago", confirmado: "Confirmado", en_preparacion: "En preparación", en_horno: "En horno",
+  listo: "Listo", en_camino: "En camino", finalizado: "Finalizado", cancelado: "Cancelado",
+};
+export const PAGO: Record<string, string> = { pendiente: "Por cobrar", por_verificar: "Transferencia por verificar", pagado: "Pagado", pagado_plataforma: "Cobrado por la plataforma", reembolsado: "Reembolsado", rechazado: "Pago rechazado" };
+export const FISCAL: Record<string, string> = { pendiente: "Sin comprobante", emitido: "Comprobante enviado", autorizado: "Autorizado", rechazado: "Rechazado por SRI", incidencia: "Incidencia fiscal", no_aplica: "No aplica" };
+export const CIERRE: Record<string, string> = { entregado_mostrador: "Entregado en mostrador", servido: "Servido en mesa", retirado: "Retirado", entregado_domicilio: "Entregado a domicilio" };
+export const ROL: Record<string, string> = { propietaria: "Propietaria", administracion: "Administración", caja: "Caja", cocina: "Cocina", despacho: "Despacho", consulta: "Consulta" };
+export const COMPROBANTE: Record<string, string> = {
+  firmado: "Firmado, sin enviar", enviado: "Enviado", recibido: "Recibido por SRI", en_proceso: "En proceso", devuelto: "Devuelto", autorizado: "Autorizado",
+  no_autorizado: "No autorizado", error_envio: "Sin respuesta del SRI", anulado_nc: "Anulado con nota de crédito",
+};
+export const IMPRESION: Record<string, string> = { pendiente: "En cola", enviando: "Enviando", impreso: "Impreso", error: "Error", incierto: "Sin confirmar", cancelado: "Descartado" };
+
+/** Acción que cierra el pedido según su modalidad. */
+export const ACCION_CIERRE: Record<string, { accion: string; texto: string }> = {
+  para_llevar: { accion: "entregar_mostrador", texto: "Entregar en mostrador" },
+  servir: { accion: "servir", texto: "Servir en mesa" },
+  retirar: { accion: "retirar", texto: "Marcar retirado" },
+  domicilio: { accion: "despachar", texto: "Despachar con repartidor" },
+};
+
+export const usd = (c: number | string | null | undefined) => (c == null || c === "" ? "—" : `$${(Number(c) / 100).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+export const hora = (d: string | Date | null | undefined) => (d ? new Date(d).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil" }) : "—");
+export const fecha = (d: string | Date | null | undefined) => (d ? new Date(d).toLocaleDateString("es-EC", { day: "2-digit", month: "short", year: "numeric", timeZone: "America/Guayaquil" }) : "—");
+export const fechaHora = (d: string | Date | null | undefined) => (d ? `${fecha(d)} ${hora(d)}` : "—");
+export const cantidad = (n: number | string, unidad: string) => `${Number(n).toLocaleString("es-EC", { maximumFractionDigits: 3 })} ${unidad}`;
+export const hoyEc = () => new Date(Date.now() - 5 * 3600_000).toISOString().slice(0, 10);

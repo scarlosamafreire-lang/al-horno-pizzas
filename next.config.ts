@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 // Cabeceras de seguridad comunes; la CSP con nonce se fija en src/proxy.ts.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   reactStrictMode: true,
   serverExternalPackages: ["pg", "node-forge"],
   async headers() {
