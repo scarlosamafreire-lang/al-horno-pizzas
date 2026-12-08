@@ -3,7 +3,7 @@
 // estado y del rol; el servidor vuelve a validar cada una (permiso, estado y versión del pedido).
 import { useState } from "react";
 import { api, useDatos, useAhora, claveUnica } from "@/lib/cliente";
-import { ACCION_CIERRE, CANAL, COMPROBANTE, IMPRESION, MODALIDAD, cantidad, fechaHora, hora, hoyEc, usd } from "@/lib/etiquetas";
+import { ACCION_CIERRE, CANAL, COMPROBANTE, IMPRESION, MODALIDAD, cantidad, fechaHora, hora, hoyEc, menos, usd } from "@/lib/etiquetas";
 import { usePuede } from "./marco";
 import { Boton, Campo, Cronometro, BarraCalor, Dialogo, EntradaDolares, Insignia, InsigniaCanal, InsigniaEstado, InsigniaFiscal, InsigniaModalidad, InsigniaPago, Nota, Cargando, ErrorCarga, useAvisos, type Tiempo } from "./ui";
 
@@ -59,12 +59,12 @@ function Contenido({ id }: { id: string }) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3 -mt-2">
         <div>
-          <p className="condensada text-5xl font-bold leading-none num">#{p.numero}</p>
+          <p className="cifra text-[3rem]">#{p.numero}</p>
           <div className="flex flex-wrap gap-1.5 mt-2"><InsigniaCanal canal={p.canal} /><InsigniaModalidad modalidad={p.modalidad} mesa={p.mesa} /><InsigniaEstado estado={p.estado} /></div>
           <div className="flex flex-wrap gap-1.5 mt-1.5"><InsigniaPago estado={p.estado_pago} /><InsigniaFiscal estado={p.estado_fiscal} />{p.ingreso_manual && <Insignia tono="ambar">Ingreso manual</Insignia>}</div>
         </div>
         <div className="text-right">
-          <p className="condensada text-3xl font-bold num">{usd(p.total_centavos)}</p>
+          <p className="cifra text-[2rem]">{usd(p.total_centavos)}</p>
           {saldo > 0 && !externo && p.estado !== "cancelado" && <p className="text-brasa font-semibold num">Saldo {usd(saldo)}</p>}
           {datos.tiempo && ["en_preparacion", "en_horno"].includes(p.estado) && <div className="mt-2 w-48 ml-auto"><Cronometro tiempo={datos.tiempo} ahora={ahora} /><BarraCalor tiempo={datos.tiempo} ahora={ahora} /></div>}
         </div>
@@ -91,7 +91,7 @@ function Contenido({ id }: { id: string }) {
           </ul>
           <dl className="mt-2 text-[14px] grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 num">
             <dt className="text-oregano">Subtotal</dt><dd className="text-right">{usd(p.subtotal_centavos)}</dd>
-            {Number(p.descuento_centavos) > 0 && <><dt className="text-oregano">Descuento</dt><dd className="text-right">−{usd(p.descuento_centavos)}</dd></>}
+            {Number(p.descuento_centavos) > 0 && <><dt className="text-oregano">Descuento</dt><dd className="text-right">{menos(p.descuento_centavos)}</dd></>}
             {Number(p.envio_centavos) > 0 && <><dt className="text-oregano">Envío</dt><dd className="text-right">{usd(p.envio_centavos)}</dd></>}
             <dt className="font-semibold">Total (IVA incluido)</dt><dd className="text-right font-semibold">{usd(p.total_centavos)}</dd>
           </dl>
@@ -215,7 +215,7 @@ function FormaCobro({ saldo, alCerrar, alCobrar }: { saldo: number; alCerrar: ()
           <Campo etiqueta="Fecha del abono">{(id) => <input id={id} type="date" className="entrada" value={fechaAbono} onChange={(e) => setFecha(e.target.value)} />}</Campo>
         </>}
       </div>
-      {metodo === "efectivo" && recibido != null && <p className={`mt-3 condensada text-2xl font-bold num ${cambio < 0 ? "text-pomodoro" : ""}`}>{cambio < 0 ? `Faltan ${usd(-cambio)}` : `Cambio ${usd(cambio)}`}</p>}
+      {metodo === "efectivo" && recibido != null && <p className={`mt-3 cifra text-[1.6rem] ${cambio < 0 ? "text-pomodoro" : ""}`}>{cambio < 0 ? `Faltan ${usd(-cambio)}` : `Cambio ${usd(cambio)}`}</p>}
       {metodo === "transferencia" && <p className="mt-3 text-[14px] text-oregano">Registra la transferencia solo después de ver el abono en la banca en línea.</p>}
       <div className="flex justify-end gap-2 mt-4"><Boton variante="fantasma" onClick={alCerrar}>Volver</Boton>
         <Boton variante="primario" grande disabled={!monto || (metodo === "efectivo" && recibido != null && cambio < 0)} onClick={() => alCobrar({ metodo, monto_centavos: monto, recibido_centavos: metodo === "efectivo" ? recibido ?? monto : undefined, banco, referencia: ref, fecha_abono: fechaAbono, clave_idempotencia: clave })}>Registrar cobro</Boton></div>
@@ -278,7 +278,7 @@ export function TicketPedido({ p, ahora, alAbrir, children }: { p: Record<string
   return (
     <article className={`ticket p-3 pt-4 flex flex-col gap-2 ${tarde ? "ring-2 ring-pomodoro" : ""}`} aria-label={`Pedido ${p.numero}`}>
       <div className="flex items-start justify-between gap-2">
-        <button onClick={alAbrir} className="condensada text-3xl font-bold leading-none num hover:underline text-left" aria-label={`Abrir pedido ${p.numero}`}>#{p.numero}</button>
+        <button onClick={alAbrir} className="cifra text-[2rem] hover:underline text-left" aria-label={`Abrir pedido ${p.numero}`}>#{p.numero}</button>
         <div className="flex flex-wrap justify-end gap-1"><InsigniaCanal canal={p.canal} /><InsigniaModalidad modalidad={p.modalidad} mesa={p.mesa} /></div>
       </div>
       {p.resumen && <p className="text-[15px] leading-snug">{p.resumen}</p>}

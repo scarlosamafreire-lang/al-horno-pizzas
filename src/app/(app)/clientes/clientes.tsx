@@ -27,7 +27,7 @@ export function Clientes() {
       <Encabezado titulo="Clientes" descripcion="Clientes ficticios de demostración. Las promociones solo se dirigen a quien dio su consentimiento." acciones={<>
         {puede("clientes.gestionar") && <Boton onClick={() => setForma("cliente")}>Nuevo cliente</Boton>}
         {puede("marketing.gestionar") && <><Boton onClick={() => setForma("promocion")}>Nuevo cupón</Boton><Boton variante="primario" onClick={() => setForma("campana")}>Preparar campaña</Boton></>}</>} />
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">{datos.segmentos.map((s) => <div key={s.clave} className="rounded-xl border border-linea bg-papel p-3"><p className="condensada text-3xl font-bold num">{s.clientes}</p><p className="text-[14px] text-carbon-2 leading-tight">{s.descripcion}</p></div>)}</div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">{datos.segmentos.map((s) => <div key={s.clave} className="rounded-xl border border-linea bg-papel p-3"><p className="cifra text-[2rem]">{s.clientes}</p><p className="text-[14px] text-carbon-2 leading-tight">{s.descripcion}</p></div>)}</div>
       <Pestanas etiqueta="Sección" valor={vista} alCambiar={setVista} opciones={[{ valor: "clientes", texto: "Clientes", cuenta: datos.clientes.length }, { valor: "promociones", texto: "Cupones", cuenta: datos.promociones.length }, { valor: "campanas", texto: "Campañas", cuenta: datos.campanas.length }]} />
       {vista === "clientes" && <>
         <div className="max-w-xs mb-3"><Campo etiqueta="Buscar por nombre o teléfono">{(id) => <input id={id} className="entrada" value={buscar} onChange={(e) => setBuscar(e.target.value)} />}</Campo></div>

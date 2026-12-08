@@ -108,9 +108,11 @@ function Recorrido({ pasos, modalidad, cancelado }: { pasos: Paso[]; modalidad: 
   const idxActual = pasos.findIndex((p) => p.estado === "actual");
   const hechos = pasos.filter((p) => p.estado === "hecho").length;
   const hasta = cancelado ? -1 : idxActual >= 0 ? idxActual : hechos - 1;
+  // con 6+ estaciones las etiquetas no caben en una fila a 360 px: se alternan en dos alturas
+  const escalonar = n >= 6;
   return (
     <figure>
-      <svg viewBox={`0 0 ${ancho} 112`} className="w-full h-auto" role="img" aria-label={`Recorrido del pedido: ${pasos.map((p) => `${p.titulo} ${p.estado === "hecho" ? "completado" : p.estado === "actual" ? "en curso" : "pendiente"}`).join(", ")}`}>
+      <svg viewBox={`0 0 ${ancho} ${escalonar ? 126 : 112}`} className="w-full h-auto" role="img" aria-label={`Recorrido del pedido: ${pasos.map((p) => `${p.titulo} ${p.estado === "hecho" ? "completado" : p.estado === "actual" ? "en curso" : "pendiente"}`).join(", ")}`}>
         {/* camino: tramo recorrido en albahaca, pendiente punteado */}
         <path d={`M${xs[0]} 46H${xs[n - 1]}`} stroke="#d9ccb7" strokeWidth="4" strokeDasharray="2 8" strokeLinecap="round" />
         {hasta > 0 && <path d={`M${xs[0]} 46H${xs[hasta]}`} stroke="#315a43" strokeWidth="4" strokeLinecap="round" />}
@@ -122,7 +124,7 @@ function Recorrido({ pasos, modalidad, cancelado }: { pasos: Paso[]; modalidad: 
               {cur && <path d="M-26 22v-20a26 26 0 0 1 52 0v20z" fill="#d95a28" opacity=".18" />}
               <path d="M-21 18v-16a21 21 0 0 1 42 0v16z" fill={cur ? "#d95a28" : on ? "#315a43" : "#fffcf7"} stroke={cur ? "#d95a28" : on ? "#315a43" : "#d9ccb7"} strokeWidth="2" />
               <g transform="translate(0 2) scale(.85)" color={cur ? "#211d19" : on ? "#fffcf7" : "#9b8f80"}><Estacion clave={p.clave} modalidad={modalidad} /></g>
-              <text y="44" textAnchor="middle" fontSize="10.5" fontWeight={cur ? 700 : 500} fill={on || cur ? "#211d19" : "#6b6259"} fontFamily="var(--font-sans)">{etiquetaCorta(p.clave, modalidad)}</text>
+              <text y={escalonar && i % 2 ? 58 : 44} textAnchor="middle" fontSize="10.5" fontWeight={cur ? 700 : 500} fill={on || cur ? "#211d19" : "#6b6259"} fontFamily="var(--font-sans)">{etiquetaCorta(p.clave, modalidad)}</text>
             </g>
           );
         })}

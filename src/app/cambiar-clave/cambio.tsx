@@ -16,7 +16,7 @@ export function CambioClave({ obligatorio }: { obligatorio: boolean }) {
   return (
     <main className="min-h-dvh flex items-center justify-center p-6">
       <form onSubmit={enviar} className="w-full max-w-sm bg-papel rounded-2xl border border-linea p-6">
-        <h1 className="condensada text-3xl font-bold mb-1">Cambiar contraseña</h1>
+        <h1 className="condensada uppercase text-[2.6rem] mb-1">Cambiar contraseña</h1>
         <p className="text-oregano mb-5">{obligatorio ? "Tu contraseña es temporal: crea una propia para continuar." : "Al cambiarla se cierran tus otras sesiones."} Mínimo 12 caracteres, con letras y números.</p>
         {[["Contraseña actual", actual, setActual, "current-password"], ["Nueva contraseña", nueva, setNueva, "new-password"], ["Repite la nueva", repetir, setRepetir, "new-password"]].map(([t, v, s, ac], i) => (
           <div key={i} className="mb-4">

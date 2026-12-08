@@ -36,3 +36,5 @@ export const hoyEc = () => new Date(Date.now() - 5 * 3600_000).toISOString().sli
 
 /** "1 pedido", "3 pedidos": evita plurales rotos en textos con cantidades. */
 export const cuenta = (n: number, singular: string, plural: string) => `${n} ${n === 1 ? singular : plural}`;
+/** Importe que se resta (costos, gastos, comisiones): el signo «−» solo aparece si hay importe; nunca «−$0,00». */
+export const menos = (c: number | string | null | undefined) => (c != null && c !== "" && Number(c) > 0 ? usd(-Number(c)) : usd(c));

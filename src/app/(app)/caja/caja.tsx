@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { api, useDatos } from "@/lib/cliente";
-import { CANAL, hora, usd } from "@/lib/etiquetas";
+import { CANAL, hora, menos, usd } from "@/lib/etiquetas";
 import { Boton, Campo, Cargando, Dialogo, Encabezado, EntradaDolares, ErrorCarga, Nota, Panel, Pestanas, useAvisos } from "@/components/ui";
 import { DetallePedido } from "@/components/pedido";
 import { ColaPedidos } from "@/components/cola";
@@ -41,8 +41,8 @@ export function Caja() {
                 <dt>Fondo inicial</dt><dd className="text-right">{usd(datos.turno?.fondo_inicial_centavos)}</dd>
                 <dt>Ventas en efectivo</dt><dd className="text-right">{usd(datos.resumen.ventas.efectivo)}</dd>
                 <dt>Ingresos manuales</dt><dd className="text-right">{usd(datos.resumen.ingresos)}</dd>
-                <dt>Retiros, gastos y reembolsos</dt><dd className="text-right">−{usd(datos.resumen.retiros + datos.resumen.gastos_efectivo + datos.resumen.reembolsos)}</dd>
-                <dt className="font-semibold border-t border-linea pt-1">Efectivo esperado</dt><dd className="text-right font-semibold border-t border-linea pt-1 condensada text-2xl">{usd(datos.resumen.efectivo_esperado_centavos)}</dd>
+                <dt>Retiros, gastos y reembolsos</dt><dd className="text-right">{menos(datos.resumen.retiros + datos.resumen.gastos_efectivo + datos.resumen.reembolsos)}</dd>
+                <dt className="font-semibold border-t border-linea pt-1">Efectivo esperado</dt><dd className="text-right font-semibold border-t border-linea pt-1 cifra text-[1.6rem]">{usd(datos.resumen.efectivo_esperado_centavos)}</dd>
                 <dt className="text-oregano mt-2">Tarjeta</dt><dd className="text-right mt-2">{usd(datos.resumen.ventas.tarjeta)}</dd>
                 <dt className="text-oregano">Transferencia verificada</dt><dd className="text-right">{usd(datos.resumen.ventas.transferencia)}</dd>
               </dl>
@@ -72,7 +72,7 @@ export function Caja() {
 
 function Indicador({ titulo, valor, urgente, enlace }: { titulo: string; valor: number; urgente?: boolean; enlace?: string }) {
   const caliente = urgente && valor > 0;
-  const cuerpo = <><p className={`condensada text-4xl font-bold num ${caliente ? "text-brasa" : ""}`}>{valor}</p><p className="text-[14px] text-carbon-2 leading-tight">{titulo}</p></>;
+  const cuerpo = <><p className={`cifra text-[2.4rem] ${caliente ? "text-brasa" : ""}`}>{valor}</p><p className="text-[14px] text-carbon-2 leading-tight">{titulo}</p></>;
   const cls = `rounded-xl border p-3 block ${caliente ? "border-brasa/50 bg-brasa-claro/50" : "border-linea bg-papel"}`;
   return enlace && caliente ? <a href={enlace} className={cls}>{cuerpo}</a> : <div className={cls}>{cuerpo}</div>;
 }

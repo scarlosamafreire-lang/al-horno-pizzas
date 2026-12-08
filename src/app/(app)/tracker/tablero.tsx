@@ -58,11 +58,12 @@ function Tarjeta({ p, ahora, alAbrir }: { p: FilaPedido; ahora: number; alAbrir:
   const tarde = p.tiempo && ["en_preparacion", "en_horno"].includes(p.estado) && (ahora - new Date(p.tiempo.desde).getTime()) / 60000 > p.tiempo.eta_max;
   return (
     <li>
-      <button onClick={alAbrir} className={`w-full text-left rounded-lg bg-papel p-2.5 border ${tarde ? "border-pomodoro" : "border-transparent"} hover:border-linea`}>
-        <span className="flex items-center justify-between gap-2"><span className="condensada text-2xl font-bold num">#{p.numero}</span><InsigniaCanal canal={p.canal} /></span>
-        <span className="block text-[13px] font-semibold text-[#6a430a]">{MODALIDAD[p.modalidad]}{p.mesa ? ` · mesa ${p.mesa}` : ""}{p.hora_pactada ? ` · ${hora(p.hora_pactada)}` : ""}</span>
+      <button onClick={alAbrir} className={`w-full text-left rounded-[12px] bg-papel p-2.5 border ${tarde ? "border-tomate border-2" : "border-transparent"} hover:border-linea`}>
+        <span className="flex items-center justify-between gap-2"><span className="cifra text-[1.8rem]">#{p.numero}</span><InsigniaCanal canal={p.canal} /></span>
+        <span className="block text-[13px] font-semibold text-ambar">{MODALIDAD[p.modalidad]}{p.mesa ? ` · mesa ${p.mesa}` : ""}{p.hora_pactada ? ` · ${hora(p.hora_pactada)}` : ""}</span>
         {p.estado === "pendiente_pago" && <span className="block text-[13px] text-brasa">{p.estado_pago === "por_verificar" ? "Verificando transferencia" : "Esperando transferencia"}</span>}
         {p.estado === "recibido" && <span className="block text-[13px] text-brasa">Por aceptar</span>}
+        {tarde && <span className="block text-[13px] font-bold text-tomate-2">Retrasado</span>}
         {p.tiempo && ["en_preparacion", "en_horno"].includes(p.estado) && <span className="block text-[13px] mt-1"><Cronometro tiempo={p.tiempo} ahora={ahora} /></span>}
       </button>
     </li>

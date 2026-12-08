@@ -58,7 +58,7 @@ function Detalle({ receta: r, titulo, datos, gestiona, editar, setEditar, recarg
   const costo = comps.every((c) => c.insumo_id && c.costo_promedio != null) ? comps.reduce((s, c) => s + (Number(c.cantidad) / (1 - Number(c.merma_pct) / 100)) * Number(c.costo_promedio), 0) : null;
   if (editar) return <Editor receta={r} titulo={titulo} base={comps} datos={datos} rendimientoBase={vista} alCerrar={() => setEditar(false)} alGuardar={async () => { setEditar(false); await recargar(); }} />;
   return (
-    <Panel titulo={<span className="condensada text-2xl">{titulo}</span>} acciones={gestiona && <>
+    <Panel titulo={<span className="condensada text-[1.7rem] uppercase">{titulo}</span>} acciones={gestiona && <>
       {borrador && <Boton variante="primario" exito="Versión aprobada. Los próximos pedidos usan esta fórmula." onClick={async () => { await api("/api/recetas", { accion: "aprobar", version_id: borrador.id }); await recargar(); }}>Aprobar borrador v{borrador.version}</Boton>}
       <Boton onClick={() => setEditar(true)}>{borrador ? "Rehacer borrador" : "Crear nueva versión"}</Boton></>}>
       <div className="flex flex-wrap gap-2 mb-3">
@@ -92,7 +92,7 @@ function Editor({ receta: r, titulo, base, datos, rendimientoBase, alCerrar, alG
     await alGuardar();
   };
   return (
-    <Panel titulo={<span className="condensada text-2xl">Nueva versión · {titulo}</span>}>
+    <Panel titulo={<span className="condensada text-[1.7rem] uppercase">Nueva versión · {titulo}</span>}>
       <p className="text-oregano mb-3">Cantidades netas por unidad producida (gramos, mililitros o unidades). La merma estándar suma lo que se pierde al preparar.</p>
       {r.clase === "subreceta" && <div className="grid grid-cols-2 gap-3 mb-4 max-w-md">
         <Campo etiqueta="Rinde">{(id) => <input id={id} inputMode="decimal" className="entrada num" value={rend} onChange={(e) => setRend(e.target.value)} />}</Campo>

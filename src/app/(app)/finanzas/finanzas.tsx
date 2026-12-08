@@ -3,9 +3,10 @@
 // plataformas y conciliación bancaria. Informativo: no reemplaza la contabilidad formal.
 import { useState } from "react";
 import { api, useDatos } from "@/lib/cliente";
-import { CANAL, fecha, cuenta, hoyEc, usd } from "@/lib/etiquetas";
+import { CANAL, fecha, cuenta, hoyEc, menos, usd } from "@/lib/etiquetas";
 import { Boton, Campo, Cargando, Dialogo, Encabezado, EntradaDolares, ErrorCarga, Insignia, Nota, Panel, Pestanas, Vacio } from "@/components/ui";
 import { usePuede } from "@/components/marco";
+
 
 type Datos = {
   rango: { desde: string; hasta: string };
@@ -47,13 +48,13 @@ export function Finanzas() {
             <dt>Ventas realizadas con IVA ({cuenta(Number(r.pedidos), "pedido finalizado", "pedidos finalizados")})</dt><dd className="text-right">{usd(r.ventas_centavos)}</dd>
             <dt className="text-oregano">IVA incluido en ventas</dt><dd className="text-right text-oregano">{usd(r.venta_realizada.iva_centavos)}</dd>
             <dt>Ventas, base neta de IVA</dt><dd className="text-right">{usd(r.venta_realizada.base_neta_centavos)}</dd>
-            {r.devoluciones_base_centavos > 0 && <><dt>Devoluciones (base)</dt><dd className="text-right">−{usd(r.devoluciones_base_centavos)}</dd></>}
-            <dt>Costo de producción real{r.costo.pedidos_sin_costo > 0 && <span className="text-tomate-2"> (faltan {r.costo.pedidos_sin_costo})</span>}</dt><dd className="text-right">−{usd(r.costo.real_centavos)}</dd>
-            <dt>Comisiones reales</dt><dd className="text-right">−{usd(r.comisiones.reales_centavos)}</dd>
-            {r.comisiones.estimadas_centavos > 0 && <><dt>Comisiones estimadas por contrato <span className="text-ambar">(estimado)</span></dt><dd className="text-right">−{usd(r.comisiones.estimadas_centavos)}</dd></>}
+            {r.devoluciones_base_centavos > 0 && <><dt>Devoluciones (base)</dt><dd className="text-right">{menos(r.devoluciones_base_centavos)}</dd></>}
+            <dt>Costo de producción real{r.costo.pedidos_sin_costo > 0 && <span className="text-tomate-2"> (faltan {r.costo.pedidos_sin_costo})</span>}</dt><dd className="text-right">{menos(r.costo.real_centavos)}</dd>
+            <dt>Comisiones reales</dt><dd className="text-right">{menos(r.comisiones.reales_centavos)}</dd>
+            {r.comisiones.estimadas_centavos > 0 && <><dt>Comisiones estimadas por contrato <span className="text-ambar">(estimado)</span></dt><dd className="text-right">{menos(r.comisiones.estimadas_centavos)}</dd></>}
             <dt className="font-semibold">Margen de contribución</dt><dd className="text-right font-semibold">{r.margen_contribucion_centavos == null ? "Incompleto" : usd(r.margen_contribucion_centavos)}</dd>
-            <dt>Mermas</dt><dd className="text-right">−{usd(r.mermas_centavos)}</dd>
-            <dt>Gastos</dt><dd className="text-right">−{usd(r.gastos_centavos)}</dd>
+            <dt>Mermas</dt><dd className="text-right">{menos(r.mermas_centavos)}</dd>
+            <dt>Gastos</dt><dd className="text-right">{menos(r.gastos_centavos)}</dd>
             <dt className="font-semibold border-t border-linea pt-1">Resultado operativo</dt><dd className="text-right border-t border-linea pt-1 cifra text-[1.8rem]">{r.resultado_operativo_centavos == null ? "Incompleto" : usd(r.resultado_operativo_centavos)}</dd>
           </dl>
           {r.resultado.faltantes.length > 0 && <div className="mt-3"><Nota tono="ambar"><strong>Resultado incompleto. Falta:</strong><ul className="list-disc pl-5 mt-1">{r.resultado.faltantes.map((x) => <li key={x}>{x}</li>)}</ul></Nota></div>}
@@ -80,7 +81,7 @@ export function Finanzas() {
         <Panel sinRelleno><div className="overflow-x-auto"><table className="tabla"><thead><tr><th>Plataforma</th><th>Período</th><th className="der">Pedidos</th><th className="der">Venta bruta</th><th className="der">Comisión y cargos</th><th className="der">Neto esperado</th><th className="der">Recibido</th><th></th></tr></thead>
           <tbody>{datos.liquidaciones.map((l) => { const dif = l.neto_recibido_centavos == null ? null : Number(l.neto_recibido_centavos) - Number(l.neto_esperado_centavos); return (
             <tr key={l.id}><td>{CANAL[l.canal]}</td><td className="num whitespace-nowrap">{fecha(l.periodo_desde.slice(0, 10) + "T12:00:00")} – {fecha(l.periodo_hasta.slice(0, 10) + "T12:00:00")}</td><td className="der">{l.pedidos}</td><td className="der">{usd(l.venta_bruta_centavos)}</td>
-              <td className="der">−{usd(Number(l.comision_centavos) + Number(l.retenciones_centavos) + Number(l.otros_cargos_centavos))}</td><td className="der">{usd(l.neto_esperado_centavos)}</td>
+              <td className="der">{menos(Number(l.comision_centavos) + Number(l.retenciones_centavos) + Number(l.otros_cargos_centavos))}</td><td className="der">{usd(l.neto_esperado_centavos)}</td>
               <td className="der">{l.neto_recibido_centavos == null ? "—" : usd(l.neto_recibido_centavos)}{dif ? <span className="block text-pomodoro text-[13px]">Diferencia {usd(dif)}</span> : null}</td>
               <td>{l.estado === "pendiente" && gestiona ? <Boton onClick={() => setForma({ pago: l })}>Registrar pago</Boton> : <Insignia tono={l.estado === "recibida" ? "albahaca" : "pomodoro"}>{l.estado === "recibida" ? "Cuadra" : "Con diferencia"}</Insignia>}</td></tr>); })}</tbody></table></div>
           {!datos.liquidaciones.length && <Vacio titulo="Sin liquidaciones" texto="Cuando la plataforma pague, registra su reporte: el sistema agrupa los pedidos finalizados y calcula el neto esperado." />}</Panel></div>}

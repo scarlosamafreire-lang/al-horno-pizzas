@@ -59,7 +59,7 @@ export function Boton({ variante = "secundario", grande, onClick, exito, classNa
         setOcupado(true);
         try { await onClick(); if (exito) avisar(exito); } catch (e) { avisar((e as Error).message, "error"); } finally { setOcupado(false); }
       } : undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-[10px] border font-semibold transition-[background-color,border-color,transform] active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed ${grande ? "min-h-14 px-6 text-[17px]" : "min-h-11 px-4 text-[15px]"} ${estilos} ${className}`}>
+      className={`inline-flex items-center justify-center gap-2 rounded-[10px] border font-semibold transition-[background-color,border-color,transform] active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed ${grande ? "min-h-14 px-4 text-[17px] whitespace-nowrap" : "min-h-11 px-4 text-[15px]"} ${estilos} ${className}`}>
       {ocupado ? <span className="latido">Procesando…</span> : children}
     </button>
   );

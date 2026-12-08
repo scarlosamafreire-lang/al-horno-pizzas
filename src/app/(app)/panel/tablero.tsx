@@ -4,7 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useDatos } from "@/lib/cliente";
-import { CANAL, ESTADO, MODALIDAD, cuenta, hoyEc, usd } from "@/lib/etiquetas";
+import { CANAL, ESTADO, MODALIDAD, cuenta, hoyEc, menos, usd } from "@/lib/etiquetas";
 import { Cargando, Encabezado, ErrorCarga, Icono, Nota, Panel, Pestanas } from "@/components/ui";
 
 type Monto = { cantidad: number; importe_centavos: number };
@@ -103,11 +103,11 @@ export function Tablero() {
           <Panel titulo="Del ingreso al resultado">
             <dl className="grid grid-cols-[1fr_auto] gap-y-1 num text-[15px]">
               <dt>Ventas realizadas, base neta de IVA</dt><dd className="text-right">{usd(f.venta_realizada.base_neta_centavos)}</dd>
-              {f.devoluciones_base_centavos > 0 && <><dt>Devoluciones</dt><dd className="text-right">−{usd(f.devoluciones_base_centavos)}</dd></>}
-              <dt>Costo de producción{f.costo.pedidos_sin_costo ? <span className="text-tomate-2"> (incompleto)</span> : ""}</dt><dd className="text-right">−{usd(f.costo.real_centavos)}</dd>
-              <dt>Comisiones de plataformas{f.comisiones.estimadas_centavos ? <span className="text-ambar"> (incluye estimadas)</span> : ""}</dt><dd className="text-right">−{usd(f.comisiones.reales_centavos + f.comisiones.estimadas_centavos)}</dd>
-              <dt>Mermas</dt><dd className="text-right">−{usd(f.mermas_centavos)}</dd>
-              <dt>Gastos registrados</dt><dd className="text-right">−{usd(f.gastos_centavos)}</dd>
+              {f.devoluciones_base_centavos > 0 && <><dt>Devoluciones</dt><dd className="text-right">{menos(f.devoluciones_base_centavos)}</dd></>}
+              <dt>Costo de producción{f.costo.pedidos_sin_costo ? <span className="text-tomate-2"> (incompleto)</span> : ""}</dt><dd className="text-right">{menos(f.costo.real_centavos)}</dd>
+              <dt>Comisiones de plataformas{f.comisiones.estimadas_centavos ? <span className="text-ambar"> (incluye estimadas)</span> : ""}</dt><dd className="text-right">{menos(f.comisiones.reales_centavos + f.comisiones.estimadas_centavos)}</dd>
+              <dt>Mermas</dt><dd className="text-right">{menos(f.mermas_centavos)}</dd>
+              <dt>Gastos registrados</dt><dd className="text-right">{menos(f.gastos_centavos)}</dd>
               <dt className="font-semibold border-t border-linea pt-1">Resultado operativo</dt><dd className="text-right font-semibold border-t border-linea pt-1">{f.resultado_operativo_centavos == null ? "Incompleto" : usd(f.resultado_operativo_centavos)}</dd>
             </dl>
             {f.resultado.faltantes.length > 0 && <div className="mt-3"><Nota tono="ambar"><strong>No se calcula el resultado porque faltan datos:</strong><ul className="list-disc pl-5 mt-1">{f.resultado.faltantes.map((x) => <li key={x}>{x}</li>)}</ul></Nota></div>}

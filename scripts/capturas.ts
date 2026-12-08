@@ -137,5 +137,85 @@ async function entrar(p: Page, cuenta: string) {
       const pa2 = await an.newPage(); await foto(pa2, new URL(t.url).pathname, `m-${w}x${h}-tracker-publico`); await an.close();
     }
   }
+  if (process.env.AHP_CAPTURAS_ESCENAS === "1") await escenas(b, caja);
   await caja.dispose(); await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// ── Escenas exigidas por AHP-003 §7.5 ──────────────────────────────────────────────────────────────────────────
+// Cuatro modalidades del Tracker, POS con pedido, pago pendiente, cocina con retrasos, permisos, errores y vacíos.
+// Los retrasos se ESCENIFICAN envejeciendo la hora de comanda en la base DESECHABLE de desarrollo (nunca en otra):
+// así lo dicen el pie de la captura y docs/revision-ahp-003.md.
+async function escenas(b: import("@playwright/test").Browser, caja: APIRequestContext) {
+  const cocina = await sesion("cocina");
+  const cat = await llamar<{ productos: { id: string; codigo: string; usa_masa: boolean; variantes: { tamano_id: string | null }[] }[]; masas: { id: string }[] }>(caja, "/api/catalogo");
+  const prod = (cod: string, t = 1) => { const p = cat.productos.find((x) => x.codigo === cod)!; return { producto_id: p.id, tamano_id: p.variantes[Math.min(t, p.variantes.length - 1)].tamano_id, masa_id: p.usa_masa ? cat.masas[0].id : null, extras: [], cantidad: 1 }; };
+  const nuevo = async (d: Record<string, unknown>) => (await llamar<{ id: string }>(caja, "/api/pedidos", d)).id;
+  const total = async (id: string) => Number((await llamar<{ pedido: { total_centavos: string } }>(caja, `/api/pedidos/${id}`)).pedido.total_centavos);
+  const acc = (c: APIRequestContext, id: string, d: Record<string, unknown>) => llamar(c, `/api/pedidos/${id}/accion`, d);
+  const verificar = async (id: string) => acc(caja, id, { accion: "verificar_transferencia", banco: "Banco Ficticio Uno", referencia: `DEMO${Math.floor(Math.random() * 1e6)}`, fecha_abono: hoy(), monto_centavos: await total(id) });
+
+  // Tracker: una escena por modalidad, cada una en un estado REAL distinto
+  const llevar = await nuevo({ canal: "mostrador", modalidad: "para_llevar", items: [prod("PZ-PEPP", 1)] });
+  await acc(caja, llevar, { accion: "cobrar", metodo: "efectivo", monto_centavos: await total(llevar), recibido_centavos: 2000 });
+  await acc(cocina, llevar, { accion: "en_horno" });
+  const servir = await nuevo({ canal: "mostrador", modalidad: "servir", mesa: "7", items: [prod("PZ-MARG", 1)] });
+  await acc(caja, servir, { accion: "cobrar", metodo: "tarjeta", monto_centavos: await total(servir) });
+  await acc(cocina, servir, { accion: "en_horno" }); await acc(cocina, servir, { accion: "listo" }); await acc(caja, servir, { accion: "servir" });
+  const retirar = await nuevo({ canal: "whatsapp", modalidad: "retirar", items: [prod("PZ-HAWA", 1)], referencia_retiro: "Cliente demo" });
+  await verificar(retirar); await acc(cocina, retirar, { accion: "en_horno" }); await acc(cocina, retirar, { accion: "listo" });
+  const domicilio = await nuevo({ canal: "whatsapp", modalidad: "domicilio", items: [prod("PZ-VEGE", 2)], direccion_entrega: "Calle Ficticia 12", referencia_entrega: "Portón verde" });
+  await verificar(domicilio); await acc(cocina, domicilio, { accion: "en_horno" }); await acc(cocina, domicilio, { accion: "listo" });
+  await acc(caja, domicilio, { accion: "despachar", repartidor: "Repartidor demo" });
+  const movil = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+  for (const [id, n] of [[llevar, "40-tracker-para-llevar-en-horno"], [servir, "41-tracker-servir-servido"], [retirar, "42-tracker-retirar-listo"], [domicilio, "43-tracker-domicilio-en-camino"]] as const) {
+    const t = await llamar<{ url: string }>(caja, `/api/pedidos/${id}/accion`, { accion: "tracker_nuevo" });
+    const cx = await b.newContext(movil); const pg = await cx.newPage(); await foto(pg, new URL(t.url).pathname, n); await cx.close();
+  }
+
+  const cx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const p = await cx.newPage(); await entrar(p, "propietaria");
+  // POS con un pedido armado
+  await p.goto(BASE + "/pos"); await p.waitForTimeout(1500);
+  for (const n of ["Margarita", "Pepperoni"]) { await p.getByRole("button", { name: new RegExp(`^${n}`) }).click(); await p.waitForTimeout(400); await p.getByRole("button", { name: /^Agregar ·/ }).click(); await p.waitForTimeout(400); }
+  await p.getByRole("radio", { name: "Para servir" }).click(); await p.getByRole("textbox", { name: "Mesa" }).fill("4");
+  await p.screenshot({ path: `${DIR}/44-pos-con-pedido.png` }); console.log(`${DIR}/44-pos-con-pedido.png`);
+  // pago pendiente: pedido de WhatsApp esperando la verificación bancaria
+  const wa = await nuevo({ canal: "whatsapp", modalidad: "domicilio", items: [prod("PZ-PEPP", 2)], direccion_entrega: "Calle Ficticia 99", referencia_entrega: "Casa azul" });
+  await p.goto(BASE + "/caja"); await p.waitForTimeout(1500);
+  const numWa = (await llamar<{ pedido: { numero: number } }>(caja, `/api/pedidos/${wa}`)).pedido.numero;
+  await p.getByRole("button", { name: `Abrir pedido ${numWa}` }).click(); await p.waitForTimeout(800);
+  await p.getByRole("button", { name: "Verificar transferencia" }).click().catch(() => null); await p.waitForTimeout(800);
+  await p.screenshot({ path: `${DIR}/45-pago-pendiente-verificacion.png` }); console.log(`${DIR}/45-pago-pendiente-verificacion.png`);
+  // cocina con retrasos (escenificado en la base desechable de desarrollo)
+  const url = process.env.AHP_CAPTURAS_BD;
+  if (url && new URL(url).pathname === "/al_horno_dev") {
+    const { Client } = await import("pg"); const c = new Client({ connectionString: url }); await c.connect();
+    await c.query("update pedidos set comanda_emitida_en = now() - interval '27 minutes' where id in (select id from pedidos where estado in ('en_preparacion','en_horno') order by numero limit 2)");
+    await c.end();
+    const tab = await b.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1, hasTouch: true });
+    const pk = await tab.newPage(); await entrar(pk, "cocina"); await foto(pk, "/cocina", "46-cocina-con-retrasos");
+    await pk.getByRole("button", { name: "Alta visibilidad" }).click(); await pk.waitForTimeout(500);
+    await pk.screenshot({ path: `${DIR}/46b-cocina-alta-visibilidad.png` }); console.log(`${DIR}/46b-cocina-alta-visibilidad.png`);
+    await pk.getByRole("button", { name: "Alta visibilidad" }).click(); await tab.close();
+  } else console.log("(sin AHP_CAPTURAS_BD de al_horno_dev: se omite la escena de retrasos)");
+  // permisos: cocina intenta entrar a finanzas
+  const ck = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const pc = await ck.newPage(); await entrar(pc, "cocina"); await foto(pc, "/finanzas", "47-permisos-cocina-sin-acceso"); await ck.close();
+  // errores: ingreso con contraseña incorrecta y validación del POS
+  const ce = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const pe = await ce.newPage(); await pe.goto(BASE + "/ingresar"); await pe.fill("#email", "caja@demo.alhorno.test"); await pe.fill("#clave", "incorrecta-000000");
+  await pe.locator("form button:not([type=button])").click(); await pe.waitForTimeout(1200);
+  await pe.screenshot({ path: `${DIR}/48-error-ingreso.png` }); console.log(`${DIR}/48-error-ingreso.png`); await ce.close();
+  await p.goto(BASE + "/pos"); await p.waitForTimeout(1200);
+  await p.getByRole("button", { name: /^Margarita/ }).click(); await p.waitForTimeout(300); await p.getByRole("button", { name: /^Agregar ·/ }).click();
+  await p.getByRole("radio", { name: "A domicilio" }).click(); await p.getByRole("button", { name: "Crear pedido y enviar a cocina" }).click(); await p.waitForTimeout(900);
+  await p.screenshot({ path: `${DIR}/49-error-validacion-pos.png` }); console.log(`${DIR}/49-error-validacion-pos.png`);
+  // vacíos: finanzas de un período sin movimientos y mermas sin registros
+  await p.goto(BASE + "/finanzas"); await p.waitForTimeout(1200);
+  await p.getByLabel("Desde").fill("2020-01-01"); await p.getByLabel("Hasta").fill("2020-01-31"); await p.waitForTimeout(1500);
+  await p.screenshot({ path: `${DIR}/50-finanzas-vacio.png` }); console.log(`${DIR}/50-finanzas-vacio.png`);
+  await p.goto(BASE + "/inventario"); await p.waitForTimeout(1200);
+  await p.getByRole("tab", { name: /^Mermas/ }).click(); await p.waitForTimeout(800);
+  await p.screenshot({ path: `${DIR}/51-inventario-mermas-vacio.png` }); console.log(`${DIR}/51-inventario-mermas-vacio.png`);
+  await cx.close(); await cocina.dispose();
+}
