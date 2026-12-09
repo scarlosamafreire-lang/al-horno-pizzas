@@ -133,7 +133,7 @@ Leyenda: **✔** probado automáticamente · **◐** revisado en el navegador ·
 | § | Requisito | Implementación | Prueba | Estado |
 |---|---|---|---|---|
 | 3 | Recalcular totales al modificar | `edicion.ts` | ahp004 «edición antes de comanda» | ✔ |
-| 3 | Notificar a cocina y bloquear «Listo» | `edicion.ts`, `cocina.tsx`, `avanzarCocina` | ahp004 «en cocina» y «Enterado»; captura | ✔ |
+| 3 | Notificar a cocina y bloquear «Listo» | `edicion.ts`, `cocina.tsx`, `avanzarCocina` | ahp004 «en cocina» y «Enterado»; e2e ahp004 | ✔ |
 | 3 | Historial de versiones sin borrar el original | `pedido_versiones` (inmutable) | ahp004 | ✔ |
 | 3 | Ajustar inventario solo por la diferencia | `edicion.ts` | ahp004 (kardex v2) | ✔ |
 | 4 | Devolución parcial y total por producto | `devoluciones.ts` | ahp004 | ✔ |
@@ -143,14 +143,14 @@ Leyenda: **✔** probado automáticamente · **◐** revisado en el navegador ·
 | 5 | Pagos pendientes no cuentan como ingreso | `resumenTurno` | ahp004 §5 | ✔ |
 | 5 | Pago mixto, arqueo por denominaciones y lote de tarjeta | `caja.ts`, `caja.tsx` | ahp004 §5 | ✔ |
 | 6 | Filtros de período, canal, modalidad, producto, categoría, usuario y forma de pago | `reportes.ts` | reportes.test | ✔ |
-| 6 | Exportación Excel y PDF con filtros, fecha, usuario y marca DEMOSTRACIÓN | `exportar-reporte.ts` | reportes.test (lectura de vuelta) | ✔ |
+| 6 | Exportación Excel y PDF con filtros, fecha, usuario y marca DEMOSTRACIÓN | `exportar-reporte.ts` | reportes.test (lectura de vuelta); e2e ahp004 (descarga) | ✔ |
 | 6 | Datos reales de la base, sin indicadores artificiales | consultas directas; estado «Faltan datos» | reportes.test | ✔ |
 | 7 | Utilidades no presentadas como contables | `estadoResultados` (fuente por línea) | reportes.test | ✔ |
 | 8 | Plantillas Excel y CSV con validaciones e instrucciones | `importacion.ts`, `xlsx.ts` | importacion.test; openpyxl | ✔ |
-| 8 | Vista previa, duplicados y confirmación | `importacion.ts`, `/datos` | importacion.test; navegador | ✔ |
+| 8 | Vista previa, duplicados y confirmación | `importacion.ts`, `/datos` | importacion.test; e2e ahp004 | ✔ |
 | 8 | Datos ficticios nunca como definitivos | regla de origen por ambiente | importacion.test | ✔ |
 | 8 | Formas de pago y datos tributarios | configuración en pantalla y lista de verificación | — | ◑ (por diseño, no por archivo) |
-| 9 | Guion de 12 pasos y escenario coherente | `guion-demostracion.md`, `escenario-demo.ts` | ejecución local | ◐ |
+| 9 | Guion de 12 pasos y escenario coherente | `guion-demostracion.md`, `escenario-demo.ts` | ejecución en desarrollo y en compilación de producción | ◐ |
 | 9 | Sin reinicio público | escenario por línea de comandos que solo agrega | revisión | ✔ |
 | 10 | Verificador en Render | `verificar-previsualizacion.ts` | 12/12 públicas | ◑ (autenticado bloqueado: falta `AHP_CLAVE_PRUEBA`) |
 | 11 | Migraciones no destructivas y punto de restauración | `005_edicion_devoluciones.sql` | suite completa | ✔ |
@@ -158,11 +158,41 @@ Leyenda: **✔** probado automáticamente · **◐** revisado en el navegador ·
 
 ## Pruebas ejecutadas
 
-(Se completa al cierre con la salida real.)
+Todas se ejecutaron el 09-12-2026 en este entorno, sobre el código final.
+
+| Prueba | Resultado | Salida |
+|---|---|---|
+| Tipos (`tsc --noEmit`) | Sin errores | — |
+| Unitarias e integración (vitest) | **119 de 119**, 13 archivos. Incluye `ahp004` (9), `reportes` (4) e `importacion` (9) | `npx vitest run` |
+| Navegador (Playwright, suite completa) | **42 de 42** en 8,3 min: circuito por la interfaz en escritorio, tablet y teléfono emulados; matriz de canales y modalidades; permisos; botones por rol; calidad visual y axe en **21 secciones** (incluye Reportes y Carga de datos) en seis tamaños, sin infracciones graves ni desborde | `docs/resultados/ahp004/pruebas-navegador.txt` |
+| Navegador AHP-004 (`tests/e2e/ahp004.spec.ts`) | **3 de 3**: aviso de modificación en el KDS con «Listo» bloqueado hasta «Enterado»; descarga de Excel y PDF desde Reportes con el rol consulta; carga de datos con vista previa de errores y confirmación con contraseña | — |
+| Escaneo de seguridad | 0 críticos, 0 altos | `npm run seguridad:escaneo` |
+| Compilación de producción (`next build`) | Correcta en 11 s | — |
+| Escenario de demostración | Correcto contra el servidor de desarrollo y contra la compilación de producción local. En producción los simuladores de plataformas están apagados y el paso se omite con aviso | — |
+| Render, comprobaciones públicas | 12 de 12 | `docs/resultados/ahp004/render-publico.json` |
+| Render, autenticado | **No ejecutado** (ver §10) | — |
+
+**Correcciones en las pruebas nuevas:** dos ajustes de selector, ambos en la prueba y no en la aplicación. Ninguna prueba existente se debilitó.
+
+1. Un texto de error coincidía también con la ayuda oculta de las columnas.
+2. La prueba no esperaba el diálogo de contraseña.
 
 ## Consumo de recursos
 
-(Se completa al cierre con mediciones reales.)
+Medido en este entorno con la compilación de producción (`next start`) y PostgreSQL 16 local. Sirve de orientación; en Render gratuito (512 MB) los valores serán parecidos en memoria y más lentos en CPU.
+
+| Medida | Valor |
+|---|---|
+| Memoria del servidor en reposo | 131 MB (RSS) |
+| Memoria tras cargar el escenario y exportar 6 reportes | 172 MB de pico; 146 MB al terminar |
+| Exportación Excel o PDF de un reporte con datos de prueba | 8 a 17 ms; de 2,5 a 15 KB |
+| Compilación de producción | 11 s; 16 MB de servidor y 1,2 MB de recursos estáticos |
+| Base de desarrollo con el escenario cargado | 13 MB |
+| Plantillas de carga (14 archivos) | 60 KB |
+| Límites de carga | 550 KB por CSV, 400 KB por Excel, 2000 filas; descompresión acotada contra archivos maliciosos |
+| Cambio de código desde el punto de restauración previo | 39 archivos de código, pruebas y scripts; unas 3000 líneas añadidas |
+
+**Gasto:** USD 0. No hay dependencias nuevas: el Excel, el PDF y el lector de .xlsx están escritos sin bibliotecas externas.
 
 ## Riesgos
 
@@ -183,7 +213,8 @@ Leyenda: **✔** probado automáticamente · **◐** revisado en el navegador ·
 - **81366bb (§3-§5):** migración 005; edición con versiones y aviso a cocina; devoluciones y reembolsos con tope; caja reforzada; H-26; corrección del cobro sobre saldo neto.
 - **2bae361 (§6-§7):** centro de reportes, exportación Excel/PDF/CSV y estado de resultados con fuentes.
 - **528a15a (§8):** plantillas, lector .xlsx, importación con vista previa y pantalla Carga de datos.
-- **Cierre:** escenario y guion de demostración, evaluación de reutilización, manual, este informe y ajuste de las pruebas de navegador a 21 secciones.
+- **fb4f3e1:** escenario y guion de demostración, evaluación de reutilización, manual, límite de devolución editable en Configuración y prueba de navegador AHP-004.
+- **Cierre:** resultados de pruebas y de consumo en este informe; el escenario omite con aviso las plataformas si los simuladores están apagados.
 
 ## Requisitos no completados
 

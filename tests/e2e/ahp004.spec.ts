@@ -50,12 +50,15 @@ test("carga de datos: vista previa con errores, luego carga confirmada con contr
   await page.getByRole("radio", { name: /Proveedores/ }).click();
   const csv = (filas: string) => ({ name: "proveedores.csv", mimeType: "text/csv", buffer: Buffer.from(`origen;nombre;ruc;contacto;telefono;email\n${filas}`) });
   await page.setInputFiles("input[type=file]", csv(`demo;Proveedor ${cod};123;;;\n`));
-  await expect(page.getByText("13 dígitos")).toBeVisible();
+  await expect(page.getByText("El RUC tiene 13 dígitos.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Confirmar carga" })).toBeDisabled();
   await page.setInputFiles("input[type=file]", csv(`demo;Proveedor ${cod};;Ventas;;ventas@${cod.toLowerCase()}.demo.test\n`));
   await expect(page.getByText("1 se crean")).toBeVisible();
   await page.getByRole("button", { name: "Confirmar carga" }).click();
   const clave = page.locator("input[autocomplete=current-password]");
-  if (await clave.isVisible({ timeout: 3000 }).catch(() => false)) { await clave.fill(CLAVE); await page.getByRole("button", { name: "Confirmar", exact: true }).click(); }
+  // la confirmación de carga pide la contraseña (reautenticación): el diálogo debe aparecer
+  await clave.waitFor();
+  await clave.fill(CLAVE);
+  await page.getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(page.getByText(/Carga guardada\. 1 proveedores nuevos/)).toBeVisible();
 });

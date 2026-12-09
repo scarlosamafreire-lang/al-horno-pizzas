@@ -369,6 +369,35 @@
  },
  {
   "rol": "propietaria",
+  "ruta": "/reportes",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Ventas por día, semana o mes",
+   "Ventas por producto",
+   "Ventas por canal y modalidad",
+   "Rentabilidad por producto",
+   "Rentabilidad por canal",
+   "Costo de recetas",
+   "Inteligencia financiera",
+   "Consumo de insumos",
+   "Inventario valorizado",
+   "Kardex del período",
+   "Mermas",
+   "Compras por proveedor",
+   "Cuentas por pagar",
+   "Arqueos y diferencias de caja",
+   "Cobros por forma de pago",
+   "Comisiones de plataformas",
+   "Devoluciones, anulaciones y cancelaciones",
+   "Tiempos de preparación y entrega"
+  ],
+  "enlaces": 3,
+  "campos": 9,
+  "dialogos": []
+ },
+ {
+  "rol": "propietaria",
   "ruta": "/facturacion",
   "permitido": true,
   "pestanas": [
@@ -488,6 +517,18 @@
   ],
   "enlaces": 0,
   "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "propietaria",
+  "ruta": "/datos",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   ""
+  ],
+  "enlaces": 6,
+  "campos": 1,
   "dialogos": []
  },
  {
@@ -860,6 +901,35 @@
  },
  {
   "rol": "administracion",
+  "ruta": "/reportes",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Ventas por día, semana o mes",
+   "Ventas por producto",
+   "Ventas por canal y modalidad",
+   "Rentabilidad por producto",
+   "Rentabilidad por canal",
+   "Costo de recetas",
+   "Inteligencia financiera",
+   "Consumo de insumos",
+   "Inventario valorizado",
+   "Kardex del período",
+   "Mermas",
+   "Compras por proveedor",
+   "Cuentas por pagar",
+   "Arqueos y diferencias de caja",
+   "Cobros por forma de pago",
+   "Comisiones de plataformas",
+   "Devoluciones, anulaciones y cancelaciones",
+   "Tiempos de preparación y entrega"
+  ],
+  "enlaces": 3,
+  "campos": 9,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
   "ruta": "/facturacion",
   "permitido": true,
   "pestanas": [
@@ -974,6 +1044,18 @@
   ],
   "enlaces": 0,
   "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "administracion",
+  "ruta": "/datos",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   ""
+  ],
+  "enlaces": 6,
+  "campos": 1,
   "dialogos": []
  },
  {
@@ -1171,6 +1253,16 @@
  },
  {
   "rol": "caja",
+  "ruta": "/reportes",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
   "ruta": "/facturacion",
   "permitido": true,
   "pestanas": [
@@ -1253,6 +1345,16 @@
  {
   "rol": "caja",
   "ruta": "/auditoria",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "caja",
+  "ruta": "/datos",
   "permitido": false,
   "pestanas": [],
   "botones": [],
@@ -1471,6 +1573,16 @@
  },
  {
   "rol": "cocina",
+  "ruta": "/reportes",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
   "ruta": "/facturacion",
   "permitido": false,
   "pestanas": [],
@@ -1518,6 +1630,16 @@
  {
   "rol": "cocina",
   "ruta": "/auditoria",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "cocina",
+  "ruta": "/datos",
   "permitido": false,
   "pestanas": [],
   "botones": [],
@@ -1671,6 +1793,16 @@
  },
  {
   "rol": "despacho",
+  "ruta": "/reportes",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
   "ruta": "/facturacion",
   "permitido": false,
   "pestanas": [],
@@ -1712,6 +1844,16 @@
  {
   "rol": "despacho",
   "ruta": "/auditoria",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "despacho",
+  "ruta": "/datos",
   "permitido": false,
   "pestanas": [],
   "botones": [],
@@ -1928,6 +2070,35 @@
  },
  {
   "rol": "consulta",
+  "ruta": "/reportes",
+  "permitido": true,
+  "pestanas": [],
+  "botones": [
+   "Ventas por día, semana o mes",
+   "Ventas por producto",
+   "Ventas por canal y modalidad",
+   "Rentabilidad por producto",
+   "Rentabilidad por canal",
+   "Costo de recetas",
+   "Inteligencia financiera",
+   "Consumo de insumos",
+   "Inventario valorizado",
+   "Kardex del período",
+   "Mermas",
+   "Compras por proveedor",
+   "Cuentas por pagar",
+   "Arqueos y diferencias de caja",
+   "Cobros por forma de pago",
+   "Comisiones de plataformas",
+   "Devoluciones, anulaciones y cancelaciones",
+   "Tiempos de preparación y entrega"
+  ],
+  "enlaces": 3,
+  "campos": 9,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
   "ruta": "/facturacion",
   "permitido": true,
   "pestanas": [
@@ -1997,6 +2168,16 @@
    "Integraciones",
    "Configuración"
   ],
+  "enlaces": 0,
+  "campos": 0,
+  "dialogos": []
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/datos",
+  "permitido": false,
+  "pestanas": [],
+  "botones": [],
   "enlaces": 0,
   "campos": 0,
   "dialogos": []

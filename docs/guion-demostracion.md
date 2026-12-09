@@ -12,7 +12,7 @@ Recorrido de unos 30 minutos por los 12 pasos que pide la directiva. Todos los d
    AHP_ESCENARIO_DEMO=si npx tsx scripts/escenario-demo.ts
    ```
    Se niega a correr si falta `AHP_ESCENARIO_DEMO=si`, si el servidor no se declara ambiente de demostración o si las cuentas ficticias no responden. Para Render hace falta además `AHP_URL` y `AHP_CLAVE_DEMO` en el entorno (nunca en el chat ni en un archivo).
-3. **Qué deja el escenario:** tres ventas cerradas (para llevar, servir con factura simulada, retirar), un pedido en horno con una modificación que cocina aún no confirma, un pedido sin cobrar, dos pedidos de WhatsApp (uno esperando verificación bancaria y otro verificado), un PedidosYa por aceptar y un Uber Eats con un producto sin mapear (simuladores), una devolución parcial con reembolso y un gasto. El turno de caja queda abierto.
+3. **Qué deja el escenario:** tres ventas cerradas (para llevar, servir con factura simulada, retirar), un pedido en horno con una modificación que cocina aún no confirma, un pedido sin cobrar, dos pedidos de WhatsApp (uno esperando verificación bancaria y otro verificado), un PedidosYa por aceptar y un Uber Eats con un producto sin mapear (solo si los simuladores están encendidos en ese servidor; si no, el paso se omite con aviso), una devolución parcial con reembolso y un gasto. El turno de caja queda abierto.
 4. **Ventanas:** una con **Caja** (cuenta `caja`), otra con **Cocina** (cuenta `cocina`) y otra con la cuenta `propietaria`. Si hay una segunda pantalla, poner allí Cocina en «Pantalla completa».
 
 > Si se prefiere empezar desde cero en el paso 1, se puede omitir el escenario después de reiniciar la base: el turno se abre en el paso 1 y los pedidos se crean en vivo.

@@ -85,9 +85,15 @@ const paso = (n: string) => console.log(`  ✓ ${n}`);
   paso("WhatsApp: transferencia por verificar y otra verificada por caja");
 
   // 7. Plataformas simuladas (sin conexión real)
-  await llamar(caja, "/api/canales", { accion: "externo_simular", canal: "pedidosya", pedido: { id_externo: `PY-DEMO-${Date.now()}`, local_externo: "LOCAL-DEMO", tipo_entrega: "delivery", items: [{ codigo: "PY-MARG-M", cantidad: 2 }], total_centavos: 2100, pagado: true } });
-  await llamar(caja, "/api/canales", { accion: "externo_simular", canal: "ubereats", pedido: { id_externo: `UE-DEMO-${Date.now()}`, local_externo: "LOCAL-DEMO", tipo_entrega: "pickup", items: [{ codigo: "UE-sin-mapear", cantidad: 1 }], total_centavos: 1200, pagado: true } });
-  paso("PedidosYa por aceptar y Uber Eats con producto sin mapear (simulador)");
+  try {
+    await llamar(caja, "/api/canales", { accion: "externo_simular", canal: "pedidosya", pedido: { id_externo: `PY-DEMO-${Date.now()}`, local_externo: "LOCAL-DEMO", tipo_entrega: "delivery", items: [{ codigo: "PY-MARG-M", cantidad: 2 }], total_centavos: 2100, pagado: true } });
+    await llamar(caja, "/api/canales", { accion: "externo_simular", canal: "ubereats", pedido: { id_externo: `UE-DEMO-${Date.now()}`, local_externo: "LOCAL-DEMO", tipo_entrega: "pickup", items: [{ codigo: "UE-sin-mapear", cantidad: 1 }], total_centavos: 1200, pagado: true } });
+    paso("PedidosYa por aceptar y Uber Eats con producto sin mapear (simulador)");
+  } catch (e) {
+    // los simuladores pueden estar apagados en este servidor (lo correcto fuera del equipo local): se omite el paso
+    if (!/\b403\b/.test((e as Error).message)) throw e;
+    console.log("  · Plataformas omitidas: los simuladores están desactivados en este servidor.");
+  }
 
   // 8. Devolución parcial de una venta cerrada, con reembolso en efectivo (AHP-004 §4)
   type Dev = { devolvible: { item_id: string; descripcion: string; cantidad: number; neto_centavos: number; disponible: number }[] | null };
