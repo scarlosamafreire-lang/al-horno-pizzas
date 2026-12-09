@@ -1,0 +1,181 @@
+{
+ "fecha": "2026-12-09T07:36:06.520Z",
+ "url": "http://localhost:10000",
+ "correctas": 36,
+ "fallas": 0,
+ "filas": [
+  {
+   "comprobacion": "X-Robots-Tag noindex en todas las páginas",
+   "resultado": "correcto",
+   "detalle": "noindex, nofollow, noarchive"
+  },
+  {
+   "comprobacion": "Content-Security-Policy con nonce",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "robots.txt prohíbe rastrear todo",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "meta robots noindex",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "el ingreso no muestra contraseñas ni accesos de demostración",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "HSTS",
+   "resultado": "no aplica",
+   "detalle": "solo con HTTPS"
+  },
+  {
+   "comprobacion": "http:// redirige a https://",
+   "resultado": "no aplica",
+   "detalle": "solo con HTTPS"
+  },
+  {
+   "comprobacion": "webhook whatsapp desactivado (423)",
+   "resultado": "correcto",
+   "detalle": "423"
+  },
+  {
+   "comprobacion": "webhook pedidosya desactivado (423)",
+   "resultado": "correcto",
+   "detalle": "423"
+  },
+  {
+   "comprobacion": "webhook ubereats desactivado (423)",
+   "resultado": "correcto",
+   "detalle": "423"
+  },
+  {
+   "comprobacion": "API sin sesión → 401",
+   "resultado": "correcto",
+   "detalle": "401"
+  },
+  {
+   "comprobacion": "la contraseña del manual NO sirve en la previsualización",
+   "resultado": "correcto",
+   "detalle": "401"
+  },
+  {
+   "comprobacion": "propietaria: 21 secciones permitidas cargan y 0 no permitidas muestran «sin acceso»",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "administracion: 19 secciones permitidas cargan y 2 no permitidas muestran «sin acceso»",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "caja: 10 secciones permitidas cargan y 11 no permitidas muestran «sin acceso»",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "cocina: 6 secciones permitidas cargan y 15 no permitidas muestran «sin acceso»",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "despacho: 3 secciones permitidas cargan y 18 no permitidas muestran «sin acceso»",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "consulta: 10 secciones permitidas cargan y 11 no permitidas muestran «sin acceso»",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "permisos en el servidor: cocina no lee finanzas por la API (403)",
+   "resultado": "correcto",
+   "detalle": "403"
+  },
+  {
+   "comprobacion": "cocina: «Conectado en vivo» (SSE)",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "la comanda aparece en cocina en vivo, sin recargar",
+   "resultado": "correcto",
+   "detalle": "338 ms"
+  },
+  {
+   "comprobacion": "factura SIMULADA, sin transmisión real",
+   "resultado": "correcto",
+   "detalle": "{\"estado\":\"autorizado_simulado\",\"mensajes\":[{\"identificador\":\"60\",\"mensaje\":\"SIMULACIÓN LOCAL: SIN VALIDEZ TRIBUTARIA\",\""
+  },
+  {
+   "comprobacion": "circuito mostrador → cobro → cocina → despacho → entregado",
+   "resultado": "correcto",
+   "detalle": "finalizado"
+  },
+  {
+   "comprobacion": "Tracker público responde y no expone la dirección",
+   "resultado": "correcto",
+   "detalle": "200"
+  },
+  {
+   "comprobacion": "persistencia: pedidos de verificación guardados (esta y anteriores ejecuciones)",
+   "resultado": "correcto",
+   "detalle": "4 encontrados"
+  },
+  {
+   "comprobacion": "reportes: 18 del catálogo generan con datos de la base",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "reportes: exportación Excel y PDF",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "reportes: cocina sin acceso (403)",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "edición: recotiza, guarda versiones y deja la diferencia por cobrar",
+   "resultado": "correcto",
+   "detalle": "2 versiones, pendiente 150 ¢"
+  },
+  {
+   "comprobacion": "inventario: la edición en horno consume solo lo agregado",
+   "resultado": "correcto",
+   "detalle": "10 → 11 insumos"
+  },
+  {
+   "comprobacion": "cocina: «Listo» bloqueado hasta confirmar el cambio (409)",
+   "resultado": "correcto",
+   "detalle": "409"
+  },
+  {
+   "comprobacion": "KDS: aviso «Pedido modificado» visible en cocina",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "cocina: tras «Enterado» el pedido pasa a listo",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "devolución: reembolso mayor al valor devuelto rechazado",
+   "resultado": "correcto",
+   "detalle": "400"
+  },
+  {
+   "comprobacion": "devolución: registrada una sola vez aunque se repita la solicitud",
+   "resultado": "correcto",
+   "detalle": "devuelto 150 ¢"
+  },
+  {
+   "comprobacion": "caja: conciliación por forma de pago incluye el reembolso",
+   "resultado": "correcto",
+   "detalle": "efectivo reembolsado 300 ¢"
+  },
+  {
+   "comprobacion": "caja: transferencias por verificar separadas del ingreso",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "capturas en escritorio, tablet y teléfono",
+   "resultado": "correcto",
+   "detalle": "36 en /tmp/claude-0/s/077590294767/scratchpad/capt-c-v03"
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+✓ X-Robots-Tag noindex en todas las páginas — noindex, nofollow, noarchive
+✓ Content-Security-Policy con nonce
+✓ robots.txt prohíbe rastrear todo
+✓ meta robots noindex
+✓ el ingreso no muestra contraseñas ni accesos de demostración
+· HSTS — solo con HTTPS
+· http:// redirige a https:// — solo con HTTPS
+✓ webhook whatsapp desactivado (423) — 423
+✓ webhook pedidosya desactivado (423) — 423
+✓ webhook ubereats desactivado (423) — 423
+✓ API sin sesión → 401 — 401
+✓ la contraseña del manual NO sirve en la previsualización — 401
+✓ propietaria: 21 secciones permitidas cargan y 0 no permitidas muestran «sin acceso»
+✓ administracion: 19 secciones permitidas cargan y 2 no permitidas muestran «sin acceso»
+✓ caja: 10 secciones permitidas cargan y 11 no permitidas muestran «sin acceso»
+✓ cocina: 6 secciones permitidas cargan y 15 no permitidas muestran «sin acceso»
+✓ despacho: 3 secciones permitidas cargan y 18 no permitidas muestran «sin acceso»
+✓ consulta: 10 secciones permitidas cargan y 11 no permitidas muestran «sin acceso»
+✓ permisos en el servidor: cocina no lee finanzas por la API (403) — 403
+✓ cocina: «Conectado en vivo» (SSE)
+✓ la comanda aparece en cocina en vivo, sin recargar — 338 ms
+✓ factura SIMULADA, sin transmisión real — {"estado":"autorizado_simulado","mensajes":[{"identificador":"60","mensaje":"SIMULACIÓN LOCAL: SIN VALIDEZ TRIBUTARIA","
+✓ circuito mostrador → cobro → cocina → despacho → entregado — finalizado
+✓ Tracker público responde y no expone la dirección — 200
+✓ persistencia: pedidos de verificación guardados (esta y anteriores ejecuciones) — 4 encontrados
+✓ reportes: 18 del catálogo generan con datos de la base
+✓ reportes: exportación Excel y PDF
+✓ reportes: cocina sin acceso (403)
+✓ edición: recotiza, guarda versiones y deja la diferencia por cobrar — 2 versiones, pendiente 150 ¢
+✓ inventario: la edición en horno consume solo lo agregado — 10 → 11 insumos
+✓ cocina: «Listo» bloqueado hasta confirmar el cambio (409) — 409
+✓ KDS: aviso «Pedido modificado» visible en cocina
+✓ cocina: tras «Enterado» el pedido pasa a listo
+✓ devolución: reembolso mayor al valor devuelto rechazado — 400
+✓ devolución: registrada una sola vez aunque se repita la solicitud — devuelto 150 ¢
+✓ caja: conciliación por forma de pago incluye el reembolso — efectivo reembolsado 300 ¢
+✓ caja: transferencias por verificar separadas del ingreso
+✓ capturas en escritorio, tablet y teléfono — 36 en scratchpad/capt-c-v03
+36 correctas, 0 fallas
+memoria pico next-server: 235376 kB
