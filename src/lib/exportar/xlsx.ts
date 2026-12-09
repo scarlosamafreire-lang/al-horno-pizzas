@@ -5,7 +5,8 @@
 import { crc32, deflateRawSync } from "node:zlib";
 
 export type Celda = string | number | null | undefined;
-export type Hoja = { nombre: string; encabezado?: string[][]; columnas: string[]; filas: Celda[][]; pie?: string[] };
+/** validaciones: listas desplegables por columna (índice desde 0) para las filas de datos de una plantilla. */
+export type Hoja = { nombre: string; encabezado?: string[][]; columnas: string[]; filas: Celda[][]; pie?: string[]; validaciones?: { columna: number; lista: string[]; filas?: number }[]; anchoFijo?: number };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
 const col = (i: number) => { let s = ""; for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s; return s; };
@@ -28,10 +29,12 @@ function hojaXml(h: Hoja) {
   const filaCols = r;
   for (const f of h.filas) fila(f);
   if (h.pie?.length) { r++; for (const p of h.pie) fila([p], 2); }
-  const anchos = h.columnas.map((c, i) => Math.min(60, Math.max(10, c.length + 2, ...h.filas.slice(0, 300).map((f) => String(f[i] ?? "").length + 2))));
+  const anchos = h.columnas.map((c, i) => h.anchoFijo ?? Math.min(60, Math.max(10, c.length + 2, ...h.filas.slice(0, 300).map((f) => String(f[i] ?? "").length + 2))));
+  const dv = (h.validaciones ?? []).filter((v) => v.lista.length && v.lista.join(",").length < 250);
+  const validaciones = dv.length ? `<dataValidations count="${dv.length}">${dv.map((v) => `<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="Valor no válido" error="${esc(`Elige uno de: ${v.lista.join(", ")}`)}" sqref="${col(v.columna)}${filaCols + 1}:${col(v.columna)}${filaCols + (v.filas ?? 1000)}"><formula1>${esc(`"${v.lista.join(",")}"`)}</formula1></dataValidation>`).join("")}</dataValidations>` : "";
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${filaCols}" topLeftCell="A${filaCols + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
-<cols>${anchos.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${filas.join("")}</sheetData></worksheet>`;
+<cols>${anchos.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${filas.join("")}</sheetData>${validaciones}</worksheet>`;
 }
 
 const ESTILOS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

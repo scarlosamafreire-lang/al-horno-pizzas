@@ -22,6 +22,7 @@ export const SECCIONES: Seccion[] = [
   { ruta: "/impresion", titulo: "Impresoras", grupo: "Sistema", permisos: ["impresion.ver"] },
   { ruta: "/usuarios", titulo: "Usuarios", grupo: "Sistema", permisos: ["usuarios.gestionar"] },
   { ruta: "/auditoria", titulo: "Auditoría", grupo: "Sistema", permisos: ["auditoria.ver"] },
+  { ruta: "/datos", titulo: "Carga de datos", grupo: "Sistema", permisos: ["datos.importar"] },
   { ruta: "/configuracion", titulo: "Configuración", grupo: "Sistema", permisos: ["configuracion.gestionar"] },
 ];
 

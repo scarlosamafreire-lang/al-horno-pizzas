@@ -1,5 +1,5 @@
 // Calidad visual automática (AHP-003 §13): WCAG 2.1 A/AA con axe-core y ausencia de desbordamiento horizontal
-// en las 19 secciones del backoffice, el ingreso y el Tracker público, en los cinco tamaños de la directiva.
+// en las 21 secciones del backoffice, el ingreso y el Tracker público, en los cinco tamaños de la directiva.
 // Corre solo en el proyecto «escritorio» (tablet y teléfono solo ejecutan circuito-ui); los tamaños se fijan aquí.
 // Es una comprobación AUTOMÁTICA: no sustituye la revisión humana ni la prueba con lector de pantalla.
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -13,7 +13,7 @@ const TAMANOS = [
   { n: "390x844", width: 390, height: 844 }, { n: "360x800", width: 360, height: 800 },
 ];
 const SECCIONES = ["panel", "pos", "caja", "pedidos", "cocina", "despacho", "tracker", "canales", "impresion", "menu", "recetas",
-  "inventario", "compras", "finanzas", "facturacion", "clientes", "usuarios", "auditoria", "configuracion"];
+  "inventario", "compras", "finanzas", "reportes", "facturacion", "clientes", "usuarios", "auditoria", "datos", "configuracion"];
 
 type Hallazgo = { ruta: string; tamano: string; axe: { id: string; impacto: string | null; nodos: number; ayuda: string }[]; desborde: number };
 const informe: Hallazgo[] = [];
@@ -49,7 +49,7 @@ test.describe("calidad visual y accesibilidad (automática)", () => {
     }
   });
 
-  test("19 secciones del backoffice en seis tamaños", async ({ page }) => {
+  test("21 secciones del backoffice en seis tamaños", async ({ page }) => {
     test.setTimeout(900_000);
     await ingresar(page, "propietaria");
     for (const s of TAMANOS) {
