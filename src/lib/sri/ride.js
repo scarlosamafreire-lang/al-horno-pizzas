@@ -1,5 +1,5 @@
 // Reutilizado de scarlosamafreire-lang/beauty-shop@419e533 (src/einvoice/ride.js) tras revisión para AHP-002.
-// Cambios: ninguno en la lógica; rutas de importación ajustadas. Ver docs/auditoria-reutilizacion.md.
+// Cambios: ninguno en la lógica; rutas de importación ajustadas; AHP-004 exporta Page y writePdf para reportes. Ver docs/auditoria-reutilizacion.md.
 // RIDE (Representación Impresa del Documento Electrónico) as a PDF, written by hand: one A4 page per 30 lines,
 // standard Helvetica fonts (no embedded files), Code 128 barcode of the clave de acceso. Contents follow the ficha
 // técnica's RIDE section (emisor, comprador, detalle, impuestos, clave de acceso, autorización).
@@ -155,3 +155,6 @@ export function renderRide(doc, auth) {
   }
   return writePdf(pages, { title: `${type.label} ${number}` });
 }
+
+// AHP-004: primitivas exportadas (sin cambios de lógica) para los reportes en PDF del backoffice.
+export { Page, writePdf, width as anchoTexto };

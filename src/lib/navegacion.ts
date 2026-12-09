@@ -16,6 +16,7 @@ export const SECCIONES: Seccion[] = [
   { ruta: "/inventario", titulo: "Inventario", grupo: "Producción", permisos: ["inventario.ver"] },
   { ruta: "/compras", titulo: "Compras", grupo: "Producción", permisos: ["compras.gestionar"] },
   { ruta: "/finanzas", titulo: "Finanzas", grupo: "Negocio", permisos: ["finanzas.ver"] },
+  { ruta: "/reportes", titulo: "Reportes", grupo: "Negocio", permisos: ["reportes.ver"] },
   { ruta: "/facturacion", titulo: "Facturación", grupo: "Negocio", permisos: ["facturacion.emitir", "finanzas.ver"] },
   { ruta: "/clientes", titulo: "Clientes", grupo: "Negocio", permisos: ["clientes.ver"] },
   { ruta: "/impresion", titulo: "Impresoras", grupo: "Sistema", permisos: ["impresion.ver"] },

@@ -54,7 +54,7 @@ import { computeDocument } from "@/lib/sri/calc.js";
 import { leerConfigFiscal } from "./fiscal/configuracion";
 
 const EXTERNOS = new Set(["pedidosya", "ubereats"]);
-const enRango = (col: string, a = "$1", b = "$2") => `${col} >= (${a}::date)::timestamp at time zone 'America/Guayaquil' and ${col} < (${b}::date + 1)::timestamp at time zone 'America/Guayaquil'`;
+export const enRango = (col: string, a = "$1", b = "$2") => `${col} >= (${a}::date)::timestamp at time zone 'America/Guayaquil' and ${col} < (${b}::date + 1)::timestamp at time zone 'America/Guayaquil'`;
 
 type FilaVenta = { id: string; numero: number; canal: string; modalidad: string; estado_pago: string; finalizado_en: Date; subtotal: number; descuento: number; envio: number;
   total: number; financiado: string | null; costo_real: number | null; consumos: number; comision_real: number | null; liquidado: boolean;
