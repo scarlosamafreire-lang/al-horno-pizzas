@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api, useDatos } from "@/lib/cliente";
 import { Boton, Campo, Cargando, Encabezado, EntradaDolares, ErrorCarga, Nota, Panel } from "@/components/ui";
 
-type Config = { nombre_comercial: string; tiempo_preparacion_min: number; tiempo_preparacion_max: number; capacidad_pedidos_simultaneos: number; minutos_extra_por_carga: number; reserva_minutos: number; envio_centavos: number; usa_horno_como_estado: boolean;
+type Config = { nombre_comercial: string; tiempo_preparacion_min: number; tiempo_preparacion_max: number; capacidad_pedidos_simultaneos: number; minutos_extra_por_carga: number; reserva_minutos: number; envio_centavos: number; devolucion_limite_caja_centavos: number; usa_horno_como_estado: boolean;
   transferencia: { banco: string; tipo_cuenta: string; numero: string; titular: string; identificacion: string; instrucciones: string }; bancos_aceptados: string[] };
 
 export function Configuracion() {
@@ -33,6 +33,7 @@ export function Configuracion() {
           <div className="grid grid-cols-2 gap-3">
             <Campo etiqueta="Reserva de insumos (min)" ayuda="Tiempo que se apartan los insumos esperando la transferencia.">{num("reserva_minutos")}</Campo>
             <Campo etiqueta="Costo de envío propio (USD)" ayuda="0 = sin costo de envío.">{(id) => <EntradaDolares id={id} centavos={c.envio_centavos} alCambiar={(v) => setC({ ...c, envio_centavos: v ?? 0 })} />}</Campo>
+            <Campo etiqueta="Devolución que caja registra sola (USD)" ayuda="Por encima de este valor la devolución la autoriza administración o la propietaria.">{(id) => <EntradaDolares id={id} centavos={c.devolucion_limite_caja_centavos} alCambiar={(v) => setC({ ...c, devolucion_limite_caja_centavos: v ?? 0 })} />}</Campo>
           </div>
         </Panel>
         <Panel titulo="Datos para transferencias">

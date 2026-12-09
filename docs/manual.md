@@ -92,3 +92,33 @@ Capturas actuales (rediseño Fuego & Masa) en `docs/capturas-ahp003/despues/`. L
 - **Plantilla de menú:** `docs/plantillas/menu.csv`, `insumos.csv` y `recetas.csv`, separados por «;». `npx tsx scripts/plantilla-menu.ts` muestra los errores con archivo, fila y campo, más una vista previa con el costo de cada receta. Si falta el costo de un insumo, la receta queda «incompleta»: el costo nunca se inventa. **No escribe en la base.** Las recetas se aprueban en la pantalla Recetas.
 - **Sesiones:** se cierran por inactividad según el rol (`AHP_INACTIVIDAD_MIN`). El bloqueo rápido está en el menú de usuario. Las acciones sensibles piden de nuevo la contraseña.
 - **Finanzas:** «Ventas realizadas» incluye solo pedidos finalizados. Las reservas y los pedidos en curso se muestran aparte. Si faltan costos o comisiones, el resultado se rotula como incompleto o estimado.
+
+## 8. Novedades de AHP-004
+
+Capturas en `docs/capturas/ahp-004/`. Guion de la demostración: `docs/guion-demostracion.md`.
+
+- **Modificar un pedido** (ficha → «Modificar pedido»). Disponible mientras el pedido está recibido, por pagar, confirmado, en preparación o en horno (no cuando ya está listo, despachado o finalizado). No se permite si ya tiene factura (se corrige con devolución y nota de crédito) ni en pedidos de plataformas (se modifican en la plataforma). El motivo es obligatorio. El total se recalcula y queda la diferencia por cobrar («Cobrar diferencia») o un saldo a favor («Devolver saldo a favor», con contraseña). Cada cambio guarda una versión: la ficha muestra todas y nada se borra.
+  - **Si el pedido ya está en cocina:** sale un aviso impreso de cambio. El KDS muestra «Pedido modificado» con lo que se agrega (+), retira (−) o cambia (~). «Listo» queda bloqueado hasta que cocina pulsa «Enterado».
+  - **Insumos:** se consume solo lo agregado. Lo retirado va a merma o, si se elige, se recupera.
+- **Devoluciones** (ficha de un pedido finalizado → «Registrar devolución»).
+  - Se devuelve por producto y cantidad, o el pedido completo, con motivo.
+  - **Tope del reembolso:** nunca supera el valor devuelto ni lo efectivamente cobrado; la base de datos lo impide aunque se intente dos veces.
+  - **Autorización:** por encima de `devolucion_limite_caja_centavos` (en Configuración; por defecto $15,00) solo administración o la propietaria autorizan.
+  - **Insumos:** por defecto van a **merma**, no regresan al inventario. Recuperarlos requiere permiso de inventario.
+  - **Fiscal:** con comprador identificado se genera una nota de crédito parcial **simulada**. Con consumidor final se registra tratamiento interno.
+  - Los pedidos de plataformas se reembolsan en la plataforma, no en caja.
+- **Caja.** La conciliación se muestra por forma de pago (cobrado, reembolsado, neto) y por usuario. Las transferencias por verificar **no** cuentan como ingreso.
+  - **Cierre:** se puede contar por billetes y monedas; la suma debe coincidir con lo declarado. El lote de tarjeta se registra aparte, y una diferencia exige observaciones.
+- **Reportes** (sección nueva).
+  - 18 reportes agrupados, con datos de la base y filtros de período, canal, modalidad, producto, categoría, usuario y forma de pago (solo los que aplican a cada reporte).
+  - Exportación a Excel, PDF o CSV con filtros, fecha, responsable y la marca DEMOSTRACIÓN. Cada exportación queda en la bitácora.
+  - Un reporte con datos faltantes lo indica; el estado de resultados se rotula como **estimado**.
+- **Carga de datos** (sección nueva, Sistema; permiso `datos.importar` más el del módulo).
+  1. Elegir qué cargar y bajar la plantilla Excel (con instrucciones y listas desplegables) o CSV.
+  2. Subir el archivo: la vista previa muestra fila por fila qué se crea, qué se actualiza y qué no cambia, y los errores. Nada se guarda todavía.
+  3. «Confirmar carga» pide la contraseña y guarda todo o nada. El mismo archivo no se puede cargar dos veces.
+  - **Origen:** en la demostración solo se aceptan archivos con origen «demo». En el ambiente del negocio, solo «propietaria».
+  - **Qué entra y cómo:** las recetas entran como **borrador** y se aprueban en Recetas. Los usuarios reciben una contraseña temporal que se muestra una sola vez y deben cambiarla al ingresar.
+  - **Lista «Antes de operar»:** lo que falta configurar en pantalla (bancos, datos tributarios, logo).
+  - **Plantillas listas para descargar:** `docs/plantillas/carga/`.
+- **Escenario de demostración:** `AHP_ESCENARIO_DEMO=si npx tsx scripts/escenario-demo.ts`. Herramienta de línea de comandos que solo agrega datos ficticios. No hay botón ni enlace público de reinicio.
