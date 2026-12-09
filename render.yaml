@@ -11,7 +11,7 @@ services:
     branch: claude/ahp-002-plataforma
     autoDeployTrigger: "off"     # cada despliegue lo inicia una persona, nunca un commit
     buildCommand: npm ci --include=dev && npm run build
-    startCommand: npx tsx scripts/arrancar-previsualizacion.ts
+    startCommand: bash scripts/iniciar-previsualizacion.sh
     healthCheckPath: /ingresar
     envVars:
       - key: NODE_VERSION

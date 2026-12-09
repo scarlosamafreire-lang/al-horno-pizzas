@@ -1,0 +1,128 @@
+{
+ "fecha": "2026-12-09T01:47:57.088Z",
+ "url": "http://localhost:3400 (ensayo local)",
+ "correctas": 24,
+ "fallas": 0,
+ "filas": [
+  {
+   "comprobacion": "X-Robots-Tag noindex en todas las páginas",
+   "resultado": "correcto",
+   "detalle": "noindex, nofollow, noarchive"
+  },
+  {
+   "comprobacion": "Content-Security-Policy con nonce",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "robots.txt prohíbe rastrear todo",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "meta robots noindex",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "el ingreso no muestra contraseñas ni accesos de demostración",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "HSTS",
+   "resultado": "no aplica",
+   "detalle": "solo con HTTPS"
+  },
+  {
+   "comprobacion": "http:// redirige a https://",
+   "resultado": "no aplica",
+   "detalle": "solo con HTTPS"
+  },
+  {
+   "comprobacion": "webhook whatsapp desactivado (423)",
+   "resultado": "correcto",
+   "detalle": "423"
+  },
+  {
+   "comprobacion": "webhook pedidosya desactivado (423)",
+   "resultado": "correcto",
+   "detalle": "423"
+  },
+  {
+   "comprobacion": "webhook ubereats desactivado (423)",
+   "resultado": "correcto",
+   "detalle": "423"
+  },
+  {
+   "comprobacion": "API sin sesión → 401",
+   "resultado": "correcto",
+   "detalle": "401"
+  },
+  {
+   "comprobacion": "la contraseña del manual NO sirve en la previsualización",
+   "resultado": "correcto",
+   "detalle": "401"
+  },
+  {
+   "comprobacion": "propietaria: 19 secciones permitidas cargan y 0 no permitidas muestran «sin acceso»",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "administracion: 17 secciones permitidas cargan y 2 no permitidas muestran «sin acceso»",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "caja: 10 secciones permitidas cargan y 9 no permitidas muestran «sin acceso»",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "cocina: 6 secciones permitidas cargan y 13 no permitidas muestran «sin acceso»",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "despacho: 3 secciones permitidas cargan y 16 no permitidas muestran «sin acceso»",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "consulta: 9 secciones permitidas cargan y 10 no permitidas muestran «sin acceso»",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "permisos en el servidor: cocina no lee finanzas por la API (403)",
+   "resultado": "correcto",
+   "detalle": "403"
+  },
+  {
+   "comprobacion": "cocina: «Conectado en vivo» (SSE)",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "la comanda aparece en cocina en vivo, sin recargar",
+   "resultado": "correcto",
+   "detalle": "368 ms"
+  },
+  {
+   "comprobacion": "factura SIMULADA, sin transmisión real",
+   "resultado": "correcto",
+   "detalle": "{\"estado\":\"autorizado_simulado\",\"mensajes\":[{\"identificador\":\"60\",\"mensaje\":\"SIMULACIÓN LOCAL: SIN VALIDEZ TRIBUTARIA\",\""
+  },
+  {
+   "comprobacion": "circuito mostrador → cobro → cocina → despacho → entregado",
+   "resultado": "correcto",
+   "detalle": "finalizado"
+  },
+  {
+   "comprobacion": "Tracker público responde y no expone la dirección",
+   "resultado": "correcto",
+   "detalle": "200"
+  },
+  {
+   "comprobacion": "persistencia: pedidos de verificación guardados (esta y anteriores ejecuciones)",
+   "resultado": "correcto",
+   "detalle": "1 encontrados"
+  },
+  {
+   "comprobacion": "capturas en escritorio, tablet y teléfono",
+   "resultado": "correcto",
+   "detalle": "34 en docs/capturas-ahp003-1/ensayo-local"
+  }
+ ],
+ "nota": "Ensayo LOCAL del despliegue (no es la URL de Render): compilación de producción, scripts/iniciar-previsualizacion.sh y PostgreSQL 16 aparte en el puerto 5434 que simula la base de Render. Ejecución a: base nueva vacía"
+}

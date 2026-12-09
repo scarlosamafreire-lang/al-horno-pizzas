@@ -1,5 +1,7 @@
 # Previsualización privada y alojamiento (AHP-003 §6)
 
+> **Actualización AHP-003.1:** el despliegue en Render gratuito está preparado y ensayado. Ver [directiva-ahp-003-1.md](directiva-ahp-003-1.md).
+
 ## 1. Qué se pudo entregar con costo cero y sin cuentas nuevas
 
 | Entrega | Estado | Detalle |
@@ -19,7 +21,7 @@
 1. La propietaria o Presidencia crea la cuenta del proveedor elegido (sugerido para **solo previsualización**: Render, plan gratuito; ver §3) con un correo del negocio. **No registrar tarjeta.**
 2. Se crea una base PostgreSQL **separada** marcada como desechable, con la semilla ficticia. Nunca datos reales.
 3. Variables: `AHP_AMBIENTE=demo` (sin accesos de demostración en el ingreso, sin simuladores de producción) y contraseñas **nuevas** por cuenta de prueba, entregadas en persona. La contraseña de demostración del repositorio no se usa fuera del equipo local.
-4. Encabezado `X-Robots-Tag: noindex` (ya incluido) y URL no publicada. Integraciones reales desactivadas, como ya están por defecto (los webhooks responden 423).
+4. Protección contra indexación: `X-Robots-Tag: noindex`, `robots.txt` y meta robots, más una URL no publicada. Integraciones reales desactivadas, como ya están por defecto (los webhooks responden 423). **Corrección (AHP-003.1):** en AHP-003 este punto decía que el encabezado ya estaba incluido, pero solo existía la meta robots. El encabezado y `robots.txt` se agregaron en el commit 6c43285 (hallazgo H-24).
 5. Al terminar la revisión, borrar el servicio y la base.
 
 Plazo estimado: 1 a 2 horas de trabajo una vez autorizada la cuenta.

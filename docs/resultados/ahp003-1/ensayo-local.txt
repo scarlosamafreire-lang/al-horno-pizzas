@@ -1,0 +1,34 @@
+# Ensayo local del despliegue de la previsualización (AHP-003.1), 2026-12-09T01:49:45+00:00
+# Simula Render: compilación de producción (next build), comando de inicio scripts/iniciar-previsualizacion.sh,
+# PostgreSQL 16 en un clúster aparte (127.0.0.1:5434, base al_horno_previa) con un dueño que puede crear roles,
+# secretos generados al momento (no se guardan). NO es la URL de Render: la cuenta la crea Presidencia.
+
+## Arranque 1 (base vacía)
+[previsualización] base: rol de aplicación separado del dueño del esquema
+[previsualización] migraciones al día (sin borrar nada)
+[previsualización] base vacía: semilla FICTICIA cargada
+Conexiones del servidor web: ahp_app (rol de aplicación). Variables del dueño en el entorno de next-server: 0.
+Verificación: 24 correctas, 0 fallas  (verificacion-ensayo-a.json)
+Memoria pico de next-server durante la verificación: 278 MB (límite del plan gratuito: 512 MB).
+Antes de usar exec, con npx y tsx vivos junto al servidor, el total llegaba a 443 MB.
+
+## Arranque 2 (reinicio sobre la misma base, como cuando Render despierta el servicio)
+[previsualización] base: rol de aplicación separado del dueño del esquema
+[previsualización] migraciones al día (sin borrar nada)
+[previsualización] la base ya tiene datos: se conservan
+Conexiones del servidor web: ahp_app.
+Verificación: 23 correctas, 0 fallas; persistencia: 2 pedidos de verificación (el de antes y el nuevo)  (verificacion-ensayo-b.json)
+
+## Compuerta de arranque
+WHATSAPP_HABILITADO=si → «Previsualización BLOQUEADA», salida 1, el servidor no arranca.
+AHP_AMBIENTE vacío      → «Previsualización BLOQUEADA», salida 1, el servidor no arranca.
+Dueño sin CREATEROLE    → arranca con un solo rol y lo avisa en el registro (probado en una segunda base).
+
+## Hallazgo H-25 reproducido en este ensayo
+Primera versión: en el 2.º arranque ALTER ROLE fallaba por permisos y el servidor pasaba en silencio a conectarse
+como dueño (pg_stat_activity: dueno_previa). Corregido: solo se renueva la contraseña y, si el rol existía,
+nunca se degrada en silencio.
+
+## Compilación
+Pico de memoria de next build en este equipo: unos 595 MB. En Render la compilación corre en otra máquina
+(nivel Starter: 2 CPU, 8 GB; el plan Hobby incluye 500 minutos al mes), así que no la afecta el límite de 512 MB.

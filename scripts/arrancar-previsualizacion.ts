@@ -7,12 +7,13 @@
 //      para que el servidor web no use el rol dueño del esquema. Si no lo permite, sigue con un solo rol y lo avisa.
 //   3. Aplica las migraciones pendientes (NO destructivo: nunca DROP; las aplicadas no se repiten).
 //   4. Siembra los datos ficticios SOLO si la base está vacía (un reinicio no borra lo que se probó).
-//   5. Arranca `next start` en $PORT con la URL del rol de aplicación.
+//   5. Escribe en la SALIDA ESTÁNDAR solo la URL del rol de aplicación (los avisos van a stderr) y termina.
+//      scripts/iniciar-previsualizacion.sh la toma y reemplaza el shell por `next start` (exec): así no quedan
+//      procesos auxiliares (npx, tsx) ocupando memoria junto al servidor (límite de 512 MB del plan gratuito).
 //
 // La contraseña de las cuentas ficticias es AHP_CLAVE_DEMO (16+ caracteres; la del manual se rechaza). No se imprime
 // ningún secreto.
 import "./cargar-entorno";
-import { spawn } from "node:child_process";
 import { Client } from "pg";
 import { migrar } from "./migrar";
 import { ambiente } from "../src/lib/ambiente";
@@ -73,9 +74,9 @@ async function principal() {
   const dueno = process.env.DATABASE_URL_MIGRACION!;
 
   const rol = await rolDeAplicacion(dueno, process.env.AHP_CLAVE_ROL_APP);
-  console.log(`[previsualización] base: ${rol.nota}`);
+  console.error(`[previsualización] base: ${rol.nota}`);
   await migrar(dueno, { reset: false, silencioso: true, rolApp: rol.separado ? ROL_APP : "__sin_rol_app__" });
-  console.log("[previsualización] migraciones al día (sin borrar nada)");
+  console.error("[previsualización] migraciones al día (sin borrar nada)");
 
   if (await baseVacia(dueno)) {
     process.env.DATABASE_URL = dueno; // la semilla escribe con el dueño
@@ -83,13 +84,10 @@ async function principal() {
     const { cerrarPool } = await import("../src/server/db");
     await sembrar();
     await cerrarPool();
-    console.log("[previsualización] base vacía: semilla FICTICIA cargada");
-  } else console.log("[previsualización] la base ya tiene datos: se conservan");
+    console.error("[previsualización] base vacía: semilla FICTICIA cargada");
+  } else console.error("[previsualización] la base ya tiene datos: se conservan");
 
-  const puerto = process.env.PORT ?? "10000";
-  const hijo = spawn("npx", ["next", "start", "-p", puerto], { stdio: "inherit", env: { ...process.env, DATABASE_URL: rol.url, DATABASE_URL_MIGRACION: "" } });
-  for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, () => hijo.kill(s));
-  hijo.on("exit", (c) => process.exit(c ?? 0));
+  process.stdout.write(rol.url + "\n");
 }
 
-if (process.argv[1]?.endsWith("arrancar-previsualizacion.ts")) principal().catch((e) => { console.error(e.message); process.exit(1); });
+if (process.argv[1]?.endsWith("arrancar-previsualizacion.ts")) principal().then(() => process.exit(0), (e) => { console.error(e.message); process.exit(1); });

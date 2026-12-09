@@ -67,6 +67,13 @@ Fecha de esta revisión: 08-12-2026.
 - **gitleaks no se ejecutó**: la descarga del binario fue denegada en el entorno. Se usó Semgrep más el escaneo propio de secretos y del historial por contenido.
 - **Firefox y WebKit no se probaron**: el entorno solo trae Chromium y prohíbe instalar otros navegadores. Los tamaños de tablet y teléfono son **emulación**, no dispositivos físicos.
 
+## H. Hallazgos de AHP-003.1 (previsualización)
+
+| N.º | Hallazgo | Reproducción antes | Corrección | Commit | Regresión | Resultado |
+|---|---|---|---|---|---|---|
+| H-24 | `previsualizacion-y-hosting.md` decía que `X-Robots-Tag: noindex` «ya estaba incluido», pero solo existía la meta robots: las respuestas no HTML y `robots.txt` no protegían | Lectura del código (`next.config.ts` sin el encabezado; no existía `robots.txt`) | Encabezado `X-Robots-Tag` en todas las respuestas, `robots.txt` con `Disallow: /` y HSTS en producción | 6c43285 | `tests/unit/previsualizacion.test.ts` y verificador (3 comprobaciones de indexación) | Corregido |
+| H-25 | Al **reiniciar** la previsualización, `ALTER ROLE ahp_app … nocreatedb nocreaterole` fallaba por permisos y el arranque volvía **en silencio** a un solo rol: el servidor web pasaba a conectarse como dueño del esquema | **Ensayo**: tras el segundo arranque, `pg_stat_activity` mostró `dueno_previa` en lugar de `ahp_app` | Al reiniciar solo se renueva la contraseña. Si el rol ya existía y no se puede usar, el arranque se detiene en vez de degradarse. | 6c43285 | Tercer arranque: conexión como `ahp_app`. Dueño sin CREATEROLE: un solo rol, avisado en el registro. | Corregido |
+
 ## G. Pendiente de validación humana
 
 La aprobación técnica **no** es aprobación visual. La revisión del diseño queda a cargo de Eloísa y Presidencia, con `docs/capturas-ahp003/comparacion.md`, el recorrido privado y DESIGN.md. La propietaria valida la marca y la operación. El sistema **no** está listo para producción. Ver `riesgos-y-pendientes.md`.
