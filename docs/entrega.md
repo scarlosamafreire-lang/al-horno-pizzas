@@ -12,7 +12,8 @@
 |---|---|---|
 | Estado inicial | `claude/restauracion-ahp-000-estado-inicial` | Sin cambios |
 | v0.1 (AHP-002) | `claude/restauracion-ahp-002-v0.1` | Sin cambios |
-| **v0.2 (AHP-003)** | `claude/restauracion-ahp-003-v0.2` | Punta de `claude/ahp-002-plataforma` al cierre de AHP-003, con este documento incluido |
+| v0.2 (AHP-003) | `claude/restauracion-ahp-003-v0.2` | Punta de `claude/ahp-002-plataforma` al cierre de AHP-003 (8b79431) |
+| **AHP-003.1** | `claude/restauracion-ahp-003-1` | Lo anterior más el blueprint de Render, la compuerta de arranque, el verificador y el ensayo local del despliegue. Detalle en [directiva-ahp-003-1.md](directiva-ahp-003-1.md). |
 
 Documentos de esta entrega:
 - [revision-ahp-003.md](revision-ahp-003.md): los hallazgos, cada uno con reproducción, corrección, commit y regresión.
@@ -26,7 +27,7 @@ Documentos de esta entrega:
 - [../DESIGN.md](../DESIGN.md).
 - [capturas-ahp003/comparacion.md](capturas-ahp003/comparacion.md).
 
-**Previsualización:** no hay una aplicación viva accesible desde otros equipos (causa y pasos en `previsualizacion-y-hosting.md`). Hay un recorrido privado con capturas en una página de Claude, visible solo para su dueño, que puede compartirlo.
+**Previsualización (actualizado por AHP-003.1):** la previsualización privada en Render gratuito está preparada y ensayada. Falta que Presidencia cree la cuenta y aplique el blueprint; los pasos están en [directiva-ahp-003-1.md](directiva-ahp-003-1.md) §2.3. Antes de AHP-003.1 no había una aplicación viva accesible desde otros equipos. Hay un recorrido privado con capturas en una página de Claude, visible solo para su dueño, que puede compartirlo.
 
 ---
 
