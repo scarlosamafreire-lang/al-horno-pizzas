@@ -1,0 +1,62 @@
+# Previsualización PRIVADA de Al Horno Pizzas en el plan GRATUITO de Render (AHP-003.1).
+# Este archivo no crea nada por sí mismo: Presidencia lo aplica desde SU cuenta (Blueprints → New Blueprint Instance).
+# Pasos, límites y verificación en docs/directiva-ahp-003-1.md. NO es producción: datos ficticios, integraciones
+# desactivadas, sin tarjeta y sin planes de pago.
+services:
+  - type: web
+    name: al-horno-previa
+    runtime: node
+    plan: free
+    region: virginia
+    branch: claude/ahp-002-plataforma
+    autoDeployTrigger: "off"     # cada despliegue lo inicia una persona, nunca un commit
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npx tsx scripts/arrancar-previsualizacion.ts
+    healthCheckPath: /ingresar
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: AHP_AMBIENTE
+        value: demo
+      - key: AHP_ACCESOS_DEMO
+        value: "no"
+      - key: AHP_PROXIES_CONFIABLES
+        value: "1"
+      - key: AHP_INACTIVIDAD_MIN
+        value: "30"
+      - key: AHP_POOL_MAX
+        value: "5"
+      - key: DATABASE_URL_MIGRACION
+        fromDatabase:
+          name: al-horno-previa-bd
+          property: connectionString
+      # Secretos generados por Render (nunca en Git). Presidencia consulta AHP_CLAVE_DEMO en el panel y la entrega en persona.
+      - key: AHP_CLAVE_DEMO
+        generateValue: true
+      - key: AHP_SECRETO_SESION
+        generateValue: true
+      - key: AHP_LLAVE_RESPALDO
+        generateValue: true
+      - key: AHP_CLAVE_ROL_APP
+        generateValue: true
+      # Integraciones reales: desactivadas. El arranque se niega si alguna no es «no».
+      - key: WHATSAPP_HABILITADO
+        value: "no"
+      - key: PEDIDOSYA_HABILITADO
+        value: "no"
+      - key: UBEREATS_HABILITADO
+        value: "no"
+      - key: SRI_TRANSMISION_HABILITADA
+        value: "no"
+      - key: SRI_PRODUCCION_HABILITADA
+        value: "no"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+
+databases:
+  - name: al-horno-previa-bd
+    plan: free
+    region: virginia
+    databaseName: al_horno_previa
+    postgresMajorVersion: "16"
+    ipAllowList: []              # sin acceso desde Internet: solo el servicio web por la red interna de Render
