@@ -13,6 +13,7 @@ export type ConfigNegocio = {
   usa_horno_como_estado: boolean;
   transferencia: { banco: string; tipo_cuenta: string; numero: string; titular: string; identificacion: string; instrucciones: string };
   bancos_aceptados: string[];
+  devolucion_limite_caja_centavos: number; // devoluciones por encima de este valor las autoriza administración o la propietaria
 };
 
 export const CONFIG_POR_DEFECTO: ConfigNegocio = {
@@ -26,6 +27,7 @@ export const CONFIG_POR_DEFECTO: ConfigNegocio = {
   usa_horno_como_estado: true,
   transferencia: { banco: "", tipo_cuenta: "", numero: "", titular: "", identificacion: "", instrucciones: "" },
   bancos_aceptados: ["Banco Ficticio Uno", "Banco Ficticio Dos"],
+  devolucion_limite_caja_centavos: 1500,
 };
 
 export async function leerConfig(tx?: Tx): Promise<ConfigNegocio> {

@@ -12,7 +12,7 @@ import { Client } from "pg";
 import "./cargar-entorno";
 import { exigirDestinoDesechable } from "./guardia-bd";
 
-const SOLO_ANEXAR = ["bitacora", "kardex", "pedido_eventos", "intentos_ingreso"];
+const SOLO_ANEXAR = ["bitacora", "kardex", "pedido_eventos", "intentos_ingreso", "pedido_versiones", "devoluciones", "devolucion_items", "reembolsos", "importaciones"];
 
 export async function migrar(url: string, { reset = false, silencioso = false, confirmar = null as string | null, rolApp = process.env.AHP_ROL_APP ?? "ahp_app" } = {}) {
   const c = new Client({ connectionString: url });

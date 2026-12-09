@@ -1,4 +1,6 @@
 // Lecturas para pantallas: cola única de pedidos, detalle, KDS, despacho y dashboard.
+import { versionesPedido } from "./edicion";
+import { devolucionesPedido, devolvible } from "./devoluciones";
 import { q, q1 } from "./db";
 import { falla } from "./errores";
 import { calcularTiempo } from "./tracker";
@@ -44,8 +46,20 @@ export async function detallePedido(id: string) {
     q("select id, impresora_id, tipo, es_copia, copia_numero, estado, intentos, ultimo_error, motivo_copia, creado_en, impreso_en from trabajos_impresion where pedido_id=$1 order by creado_en", [id]),
     q("select r.cantidad, r.estado, r.expira_en, i.nombre, i.unidad from reservas r join insumos i on i.id=r.insumo_id where r.pedido_id=$1 order by i.nombre", [id]),
   ]);
-  const consumo = await q("select i.nombre, i.unidad, -sum(k.cantidad) cantidad, sum(-k.cantidad*k.costo_unitario) costo from kardex k join insumos i on i.id=k.insumo_id where k.pedido_id=$1 and k.tipo='consumo' group by i.nombre, i.unidad order by i.nombre", [id]);
-  return { pedido: { ...p, tiene_tracker: Boolean((await q1<{ h: boolean }>("select tracker_hash is not null and tracker_revocado_en is null h from pedidos where id=$1", [id]))?.h) }, items, eventos, pagos, comprobantes, impresion, reservas, consumo, tiempo: calcularTiempo(p) };
+  // consumo neto: lo consumido menos lo recuperado físicamente (devoluciones o modificaciones verificadas)
+  const consumo = await q("select i.nombre, i.unidad, -sum(k.cantidad) cantidad, sum(-k.cantidad*k.costo_unitario) costo from kardex k join insumos i on i.id=k.insumo_id where k.pedido_id=$1 and k.tipo in ('consumo','recuperacion') group by i.nombre, i.unidad order by i.nombre", [id]);
+  const [versiones, devoluciones, saldo, reembolsos, devolver] = await Promise.all([
+    versionesPedido(id), devolucionesPedido(id),
+    q1<{ total_centavos: string; cobrado_neto_centavos: string; devuelto_centavos: string }>("select * from pedido_saldos where pedido_id=$1", [id]),
+    q("select r.metodo, r.monto_centavos, r.referencia, r.motivo, r.en, u.nombre usuario from reembolsos r join usuarios u on u.id = r.usuario_id where r.pedido_id=$1 order by r.en", [id]),
+    p.estado === "finalizado" ? devolvible(id) : Promise.resolve(null),
+  ]);
+  const saldos = { total_centavos: Number(saldo?.total_centavos ?? 0), cobrado_neto_centavos: Number(saldo?.cobrado_neto_centavos ?? 0), devuelto_centavos: Number(saldo?.devuelto_centavos ?? 0),
+    // positivo: falta cobrar; negativo: saldo a favor del cliente (descontando lo ya devuelto como devolución comercial)
+    pendiente_centavos: Number(saldo?.total_centavos ?? 0) - Number(saldo?.devuelto_centavos ?? 0) - Number(saldo?.cobrado_neto_centavos ?? 0) };
+  return { pedido: { ...p, tiene_tracker: Boolean((await q1<{ h: boolean }>("select tracker_hash is not null and tracker_revocado_en is null h from pedidos where id=$1", [id]))?.h) }, items, eventos, pagos, comprobantes, impresion, reservas, consumo, tiempo: calcularTiempo(p),
+    versiones, devoluciones, saldos, reembolsos,
+    devolvible: devolver ? devolver.lineas.map((l) => ({ item_id: l.id, descripcion: l.descripcion, cantidad: l.cantidad, disponible: l.disponible, neto_centavos: l.neto_centavos })) : null };
 }
 
 export async function datosCocina() {
@@ -53,7 +67,14 @@ export async function datosCocina() {
   const ids = pedidos.map((p) => p.id);
   const items = ids.length ? await q<{ pedido_id: string; cantidad: number; descripcion: string; extras: { nombre: string }[]; notas: string }>("select pedido_id, cantidad, descripcion, extras, notas from pedido_items where pedido_id = any($1) order by id", [ids]) : [];
   const listos = await listaPedidos({ vista: "despacho" });
-  return { pedidos: pedidos.map((p) => ({ ...p, items: items.filter((i) => i.pedido_id === p.id) })), listos: listos.filter((p) => p.estado === "listo").slice(0, 12) };
+  // AHP-004: modificaciones que cocina aún no ha leído (revisión del pedido > revisión vista por cocina)
+  const mods = ids.length ? await q<{ pedido_id: string; revision: number; revision_cocina: number; cambios: { tipo: string; descripcion: string; antes?: string; despues?: string }[]; motivo: string }>(
+    `select v.pedido_id, v.revision, p.revision_cocina, v.cambios, v.motivo from pedido_versiones v join pedidos p on p.id = v.pedido_id
+     where v.pedido_id = any($1) and v.revision > p.revision_cocina order by v.revision`, [ids]) : [];
+  return { pedidos: pedidos.map((p) => {
+    const m = mods.filter((x) => x.pedido_id === p.id);
+    return { ...p, items: items.filter((i) => i.pedido_id === p.id), modificacion: m.length ? { revision: m[m.length - 1].revision, cambios: m.flatMap((x) => x.cambios ?? []), motivo: m.map((x) => x.motivo).join(" · ") } : null };
+  }), listos: listos.filter((p) => p.estado === "listo").slice(0, 12) };
 }
 
 export async function panel(r: Partial<Rango>) {

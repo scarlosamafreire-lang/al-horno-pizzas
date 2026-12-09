@@ -47,7 +47,8 @@ export async function registrarGasto(tx: Tx, actor: Actor, d: { fecha: string; c
 // • Costo estimado: fórmula de la receta congelada al vender. Costo real: lo consumido en el kardex (lotes FEFO).
 // • Comisión real: la del reporte de liquidación, repartida entre sus pedidos. Comisión estimada: % del contrato
 //   cargado × precio de lista. Sin contrato ni liquidación: FALTA, y el resultado no se calcula.
-// • Devoluciones: reembolsos registrados en caja en el período (restan a la venta). Cancelaciones: no son venta;
+// • Devoluciones: valor comercial de lo devuelto (tabla devoluciones) más el reverso total de un pago de una venta
+//   ENTREGADA; restan a la venta. Saldo a favor por modificación y reembolsos de pedidos cancelados no (nunca fueron venta). Cancelaciones: no son venta;
 //   su costo consumido figura como merma.
 import { computeDocument } from "@/lib/sri/calc.js";
 import { leerConfigFiscal } from "./fiscal/configuracion";
@@ -99,7 +100,7 @@ async function ventasRealizadas(r: Rango, canal?: string): Promise<FilaVenta[]> 
   const filas = await q<{ id: string; numero: number; canal: string; modalidad: string; estado_pago: string; finalizado_en: Date; subtotal_centavos: string; descuento_centavos: string;
     envio_centavos: string; total_centavos: string; descuento_financiado_por: string | null; costo_real: string | null; consumos: string; comision_real: string | null; liquidado: boolean; items: FilaVenta["items"] }>(
     `select p.id, p.numero, p.canal, p.modalidad, p.estado_pago, p.finalizado_en, p.subtotal_centavos, p.descuento_centavos, p.envio_centavos, p.total_centavos, p.descuento_financiado_por,
-       (select sum(-k.cantidad * k.costo_unitario) from kardex k where k.pedido_id = p.id and k.tipo = 'consumo') costo_real,
+       (select sum(-k.cantidad * k.costo_unitario) from kardex k where k.pedido_id = p.id and k.tipo in ('consumo','recuperacion')) costo_real,
        (select count(*) from kardex k where k.pedido_id = p.id and k.tipo = 'consumo') consumos,
        lp.comision_centavos comision_real, lp.pedido_id is not null liquidado,
        coalesce((select json_agg(json_build_object('id', i.id, 'producto', pr.nombre, 'tamano', t.nombre, 'cantidad', i.cantidad, 'total', i.total_centavos, 'iva', i.iva_codigo, 'costo', i.costo_centavos) order by i.id)
@@ -132,8 +133,14 @@ export async function resumenFinanciero(r: Rango) {
     q1<{ n: string; t: string }>(`select count(*) n, coalesce(sum(total_centavos),0) t from pedidos p where canal='whatsapp' and estado_pago in ('pendiente','por_verificar') and estado <> 'cancelado' and ${enRango("p.creado_en")}`, [r.desde, r.hasta]),
     q1<{ n: string; t: string }>(`select count(*) n, coalesce(sum(total_centavos),0) t from pedidos p where estado = 'cancelado' and ${enRango("p.cancelado_en")}`, [r.desde, r.hasta]),
     q<{ metodo: string; t: string }>(`select metodo, sum(monto_centavos) t from pagos pg where estado in ('confirmado','revertido') and ${enRango("coalesce(pg.verificado_en, pg.creado_en)")} group by metodo`, [r.desde, r.hasta]),
-    q1<{ n: string; t: string }>(`select count(*) n, coalesce(sum(monto_centavos),0) t from movimientos_caja m where tipo='reembolso' and ${enRango("m.en")}`, [r.desde, r.hasta]),
-    q1<{ costo: string; pendientes: string }>(`select coalesce(sum(costo_centavos),0) costo, count(*) filter (where costo_centavos is null) pendientes from mermas p where ${enRango("p.en")}`, [r.desde, r.hasta]),
+    // AHP-004: la devolución COMERCIAL (valor de lo devuelto) es la que resta a la venta, no el dinero que sale de caja:
+    // un reembolso del saldo a favor de una modificación ya está reflejado en el total editado del pedido, y el de un
+    // pedido cancelado nunca fue venta. Los reembolsos de caja se informan aparte.
+    q1<{ n: string; t: string; r: string }>(`select count(*) n, coalesce(sum(monto),0) t, coalesce(sum(reemb),0) r from (select d.pedido_id, d.valor_centavos monto, d.reembolso_centavos reemb, d.creado_en en from devoluciones d
+       union all
+       select r.pedido_id, r.monto_centavos, r.monto_centavos, r.en from reembolsos r join pedidos p on p.id = r.pedido_id
+       where r.devolucion_id is null and p.estado = 'finalizado' and r.motivo like 'Reverso del pago:%') d where ${enRango("d.en")}`, [r.desde, r.hasta]),
+    q1<{ costo: string; pendientes: string }>(`select coalesce(sum(costo_centavos),0) costo, count(*) filter (where costo_centavos is null) pendientes from mermas p where origen not in ('modificacion','devolucion') and ${enRango("p.en")}`, [r.desde, r.hasta]),
     q<{ categoria: string; total: string }>("select categoria, sum(monto_centavos) total from gastos where fecha between $1 and $2 group by categoria order by 2 desc", [r.desde, r.hasta]),
   ]);
   let ingreso = 0, base = 0, iva = 0, descLocal = 0, aporte = 0, envio = 0, costoReal = 0, costoEst = 0, sinCosto = 0, comReal = 0, comEst = 0, sinComision = 0, porCobrar = 0;
@@ -152,7 +159,27 @@ export async function resumenFinanciero(r: Rango) {
     if (EXTERNOS.has(f.canal) && !f.liquidado) { porLiquidar += d.ingreso; porLiquidarN++; }
   }
   // devoluciones: base neta proporcional al desglose fiscal de cada pedido reembolsado
-  const reemb = await q<{ pedido_id: string; monto: string }>(`select pedido_id, monto_centavos monto from movimientos_caja m where tipo='reembolso' and ${enRango("m.en")}`, [r.desde, r.hasta]);
+  const [reemb, cajaReemb] = await Promise.all([
+    q<{ pedido_id: string; monto: string; base: string | null; total: string }>(
+      `select d.pedido_id, d.monto, null::text base, p.total_centavos total from (select d.pedido_id, d.valor_centavos monto, d.reembolso_centavos reemb, d.creado_en en from devoluciones d
+       union all
+       select r.pedido_id, r.monto_centavos, r.monto_centavos, r.en from reembolsos r join pedidos p on p.id = r.pedido_id
+       where r.devolucion_id is null and p.estado = 'finalizado' and r.motivo like 'Reverso del pago:%') d join pedidos p on p.id = d.pedido_id where ${enRango("d.en")}`, [r.desde, r.hasta]),
+    q1<{ n: string; t: string }>(`select count(*) n, coalesce(sum(monto_centavos),0) t from movimientos_caja m where tipo='reembolso' and ${enRango("m.en")}`, [r.desde, r.hasta]),
+  ]);
+  // proporción base/ingreso del pedido devuelto (si se vendió en otro período, se recalcula con su desglose)
+  const faltaProp = reemb.filter((x) => !proporcionBase.has(x.pedido_id)).map((x) => x.pedido_id);
+  if (faltaProp.length) {
+    const otras = await q<{ id: string; canal: string; subtotal_centavos: string; descuento_centavos: string; envio_centavos: string; descuento_financiado_por: string | null; items: FilaVenta["items"] }>(
+      `select p.id, p.canal, p.subtotal_centavos, p.descuento_centavos, p.envio_centavos, p.descuento_financiado_por,
+         coalesce((select json_agg(json_build_object('id', i.id, 'producto', '', 'tamano', null, 'cantidad', i.cantidad, 'total', i.total_centavos, 'iva', i.iva_codigo, 'costo', null) order by i.id) from pedido_items i where i.pedido_id = p.id), '[]') items
+       from pedidos p where p.id = any($1::uuid[])`, [faltaProp]);
+    for (const o of otras) {
+      const d = desgloseVenta({ canal: o.canal, subtotal: Number(o.subtotal_centavos), descuento: Number(o.descuento_centavos), envio: Number(o.envio_centavos), financiado: o.descuento_financiado_por,
+        items: o.items.map((i) => ({ ...i, total: Number(i.total) })) }, cfg);
+      proporcionBase.set(o.id, d.ingreso ? d.base / d.ingreso : 0);
+    }
+  }
   const devolucionesBase = reemb.reduce((s, x) => s + Math.round(Number(x.monto) * (proporcionBase.get(x.pedido_id) ?? 1 / 1.15)), 0);
   const devoluciones = Number(devol!.t);
   const totalGastos = gastos.reduce((s, g) => s + Number(g.total), 0);
@@ -177,6 +204,8 @@ export async function resumenFinanciero(r: Rango) {
     plataformas_por_liquidar: { pedidos: porLiquidarN, ingreso_centavos: porLiquidar },
     cobros: Object.fromEntries(cobros.map((c) => [c.metodo, Number(c.t)])) as Record<string, number>,
     devoluciones_centavos: devoluciones, devoluciones_base_centavos: devolucionesBase, devoluciones_cantidad: Number(devol!.n),
+    devoluciones_reembolsadas_centavos: Number(devol!.r),
+    reembolsos_caja: { cantidad: Number(cajaReemb!.n), importe_centavos: Number(cajaReemb!.t) },
     cancelaciones: { cantidad: Number(cancel!.n), importe_centavos: Number(cancel!.t) },
     costo: { real_centavos: Math.round(costoReal), estimado_centavos: Math.round(costoEst), pedidos_sin_costo: sinCosto },
     comisiones: { reales_centavos: comReal, estimadas_centavos: comEst, pedidos_sin_comision: sinComision },

@@ -291,6 +291,11 @@ export async function avanzarCocina(tx: Tx, actor: Actor, pedidoId: string, a: "
   exigir(actor, regla.permiso);
   const p = await bloquearPedido(tx, pedidoId, version);
   if (!regla.desde.includes(p.estado)) throw falla("ESTADO", `No se puede pasar de "${p.estado}" a "${a}".`);
+  // AHP-004: un pedido modificado en cocina no sale como «listo» hasta que cocina confirme que leyó el cambio
+  if (a === "listo") {
+    const r = await q1<{ pendiente: boolean }>("select revision > revision_cocina pendiente from pedidos where id=$1", [pedidoId], tx);
+    if (r?.pendiente) throw falla("CONFLICTO", "El pedido tiene una modificación sin confirmar en cocina: revisa el cambio y pulsa «Enterado».");
+  }
   await cambiarEstado(tx, p, a, actor, a === "en_horno" ? ", horno_en = now()" : ", listo_en = now()");
 }
 

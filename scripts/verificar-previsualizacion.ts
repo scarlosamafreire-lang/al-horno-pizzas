@@ -19,6 +19,8 @@ const CLAVE = process.env.AHP_CLAVE_PRUEBA ?? "";
 const DIR = process.env.AHP_CAPTURAS_DIR ?? "";
 const INFORME = process.env.AHP_INFORME ?? "";
 const MARCA = "Verificación AHP-003.1";
+// Sin contraseña: solo las comprobaciones públicas (cabeceras, robots, webhooks, API sin sesión). No escribe nada.
+const SOLO_PUBLICO = process.env.AHP_VERIFICAR_SOLO_PUBLICO === "si";
 const H = { "x-ahp": "1", "content-type": "application/json" };
 type Fila = { comprobacion: string; resultado: "correcto" | "FALLA" | "no aplica"; detalle?: string };
 const filas: Fila[] = [];
@@ -61,7 +63,7 @@ async function cabeceras() {
   anota("robots.txt prohíbe rastrear todo", /Disallow: \/\s*$/m.test(robots));
   const html = await r.text();
   anota("meta robots noindex", /<meta name="robots" content="noindex/.test(html));
-  anota("el ingreso no muestra contraseñas ni accesos de demostración", !/PruebaLocal|Accesos de demostración/i.test(html) && !html.includes(CLAVE));
+  anota("el ingreso no muestra contraseñas ni accesos de demostración", !/PruebaLocal|Accesos de demostración/i.test(html) && !(CLAVE && html.includes(CLAVE)));
   if (BASE.startsWith("https://")) {
     anota("HSTS", /max-age=\d+/.test(h.get("strict-transport-security") ?? ""));
     const http = await fetch(BASE.replace("https://", "http://") + "/ingresar", { redirect: "manual" }).catch(() => null);
@@ -181,6 +183,7 @@ async function capturas(b: Browser, token: string) {
 
 (async () => {
   if (!destinoPermitido(BASE)) throw new Error("AHP_VERIFICAR_URL debe ser https://<servicio>.onrender.com o localhost.");
+  if (SOLO_PUBLICO) { await cabeceras(); return terminar(); }
   if (CLAVE.length < 16) throw new Error("Define AHP_CLAVE_PRUEBA (la contraseña de las cuentas ficticias de la previsualización).");
   const b = await chromium.launch();
   try {
@@ -196,9 +199,13 @@ async function capturas(b: Browser, token: string) {
     const token = await circuito(b);
     await capturas(b, token);
   } finally { await b.close(); }
+  terminar();
+})().catch((e) => { console.error(e.message); process.exit(1); });
+
+function terminar() {
   const fallas = filas.filter((f) => f.resultado === "FALLA").length;
   const informe = { fecha: new Date().toISOString(), url: BASE, correctas: filas.filter((f) => f.resultado === "correcto").length, fallas, filas };
   if (INFORME) writeFileSync(INFORME, JSON.stringify(informe, null, 1) + "\n");
   console.log(`\n${informe.correctas} correctas, ${fallas} fallas`);
   process.exit(fallas ? 1 : 0);
-})().catch((e) => { console.error(e.message); process.exit(1); });
+}

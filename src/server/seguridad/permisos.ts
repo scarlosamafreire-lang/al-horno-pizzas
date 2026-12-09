@@ -12,6 +12,8 @@ export const PERMISOS = [
   "finanzas.ver", "finanzas.gestionar", "facturacion.emitir", "facturacion.configurar",
   "clientes.ver", "clientes.gestionar", "marketing.gestionar", "canales.gestionar", "canales.simular",
   "impresion.ver", "impresion.reimprimir", "impresion.configurar", "usuarios.gestionar", "auditoria.ver", "configuracion.gestionar",
+  // AHP-004
+  "devoluciones.registrar", "devoluciones.autorizar", "reportes.ver", "datos.importar",
 ] as const;
 export type Permiso = (typeof PERMISOS)[number];
 
@@ -20,10 +22,11 @@ export const MATRIZ: Record<Rol, readonly Permiso[]> = {
   propietaria: TODOS,
   administracion: TODOS.filter((p) => !["recetas.gestionar", "usuarios.gestionar", "facturacion.configurar", "configuracion.gestionar"].includes(p)),
   caja: ["pos.vender", "pedidos.ver", "pedidos.gestionar", "pedidos.cancelar", "caja.turno", "caja.verificar_transferencias",
-    "despacho.operar", "facturacion.emitir", "clientes.ver", "clientes.gestionar", "inventario.ver", "impresion.ver", "impresion.reimprimir", "canales.simular"],
+    "despacho.operar", "facturacion.emitir", "clientes.ver", "clientes.gestionar", "inventario.ver", "impresion.ver", "impresion.reimprimir", "canales.simular",
+    "devoluciones.registrar"],
   cocina: ["pedidos.ver", "cocina.operar", "inventario.ver", "inventario.mermas", "recetas.ver", "impresion.ver", "impresion.reimprimir"],
   despacho: ["pedidos.ver", "despacho.operar"],
-  consulta: ["panel.ver", "pedidos.ver", "inventario.ver", "recetas.ver", "finanzas.ver", "clientes.ver", "auditoria.ver"],
+  consulta: ["panel.ver", "pedidos.ver", "inventario.ver", "recetas.ver", "finanzas.ver", "clientes.ver", "auditoria.ver", "reportes.ver"],
 };
 
 export type Actor = {

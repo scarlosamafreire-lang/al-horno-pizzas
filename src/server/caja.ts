@@ -30,7 +30,7 @@ export async function abrirTurno(tx: Tx, actor: Actor, fondoCentavos: number) {
 }
 
 async function recalcularPago(tx: Tx, pedidoId: string, total: number) {
-  const s = await q1<{ pagado: string }>("select coalesce(sum(monto_centavos),0) pagado from pagos where pedido_id=$1 and estado='confirmado'", [pedidoId], tx);
+  const s = await q1<{ pagado: string }>("select coalesce((select cobrado_neto_centavos from pedido_saldos where pedido_id=$1),0) pagado", [pedidoId], tx);
   const pagado = Number(s?.pagado ?? 0);
   if (pagado >= total) await q("update pedidos set estado_pago='pagado', version=version+1 where id=$1", [pedidoId], tx);
   return pagado;
@@ -48,7 +48,7 @@ export async function cobrar(tx: Tx, actor: Actor, pedidoId: string, d: { metodo
   if (["pedidosya", "ubereats"].includes(p.canal)) throw falla("VALIDACION", "Los pedidos de plataforma los cobra la plataforma; se concilian en la liquidación.");
   if (p.estado === "cancelado") throw falla("ESTADO", "Pedido cancelado.");
   if (["pagado", "sin_cobro", "reembolsado"].includes(p.estado_pago)) throw falla("ESTADO", "El pedido no tiene saldo pendiente.");
-  const s = await q1<{ pagado: string }>("select coalesce(sum(monto_centavos),0) pagado from pagos where pedido_id=$1 and estado='confirmado'", [pedidoId], tx);
+  const s = await q1<{ pagado: string }>("select coalesce((select cobrado_neto_centavos from pedido_saldos where pedido_id=$1),0) pagado", [pedidoId], tx);
   const saldo = Number(p.total_centavos) - Number(s?.pagado ?? 0);
   const monto = Math.round(d.monto_centavos);
   if (!(monto > 0 && monto <= saldo)) throw falla("VALIDACION", `El monto debe estar entre $0.01 y el saldo pendiente ($${(saldo / 100).toFixed(2)}).`);
@@ -155,13 +155,19 @@ export async function reembolsar(tx: Tx, actor: Actor, pagoId: string, motivo: s
   const turno = await exigirTurno(tx);
   const pg = await q1<{ id: string; pedido_id: string; metodo: string; monto_centavos: string; estado: string }>("select * from pagos where id=$1 for update", [pagoId], tx);
   if (!pg || pg.estado !== "confirmado") throw falla("ESTADO", "Solo se reembolsa un pago confirmado.");
+  // AHP-004: si el pago ya tuvo reembolsos parciales (devoluciones), solo se devuelve el resto: nunca más de lo cobrado.
+  // La fila en «reembolsos» se inserta ANTES de revertir el pago (el disparador exige pago confirmado y aplica el tope).
+  const previo = await q1<{ s: string }>("select coalesce(sum(monto_centavos),0) s from reembolsos where pago_id=$1", [pagoId], tx);
+  const resto = Number(pg.monto_centavos) - Number(previo?.s ?? 0);
+  if (resto > 0) await q(`insert into reembolsos(pago_id, pedido_id, metodo, monto_centavos, referencia, motivo, turno_id, usuario_id) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [pagoId, pg.pedido_id, pg.metodo, resto, pg.metodo === "efectivo" ? null : `REVERSO-${pagoId.slice(0, 8)}`, `Reverso del pago: ${motivo.trim()}`.slice(0, 200), turno.id, actor.usuarioId], tx);
   await q("update pagos set estado='revertido', motivo_rechazo=$2 where id=$1", [pagoId, motivo.trim()], tx);
-  await q("insert into movimientos_caja(turno_id, tipo, metodo, monto_centavos, concepto, pedido_id, pago_id, usuario_id) values ($1,'reembolso',$2,$3,$4,$5,$6,$7)",
-    [turno.id, pg.metodo, pg.monto_centavos, `Reembolso: ${motivo.trim()}`.slice(0, 200), pg.pedido_id, pagoId, actor.usuarioId], tx);
+  if (resto > 0) await q("insert into movimientos_caja(turno_id, tipo, metodo, monto_centavos, concepto, pedido_id, pago_id, usuario_id) values ($1,'reembolso',$2,$3,$4,$5,$6,$7)",
+    [turno.id, pg.metodo, resto, `Reembolso: ${motivo.trim()}`.slice(0, 200), pg.pedido_id, pagoId, actor.usuarioId], tx);
   const s = await q1<{ n: string }>("select count(*) n from pagos where pedido_id=$1 and estado='confirmado'", [pg.pedido_id], tx);
   await q(`update pedidos set estado_pago = case when $2::int = 0 then 'reembolsado' else 'pendiente' end, version=version+1 where id=$1`, [pg.pedido_id, Number(s?.n ?? 0)], tx);
-  await evento(tx, pg.pedido_id, "reembolso", actor, null, null, `${pg.metodo} $${(Number(pg.monto_centavos) / 100).toFixed(2)}: ${motivo.trim()}`);
-  await auditar(tx, actor, "caja.reembolso", "pago", pagoId, { motivo });
+  await evento(tx, pg.pedido_id, "reembolso", actor, null, null, `${pg.metodo} $${(resto / 100).toFixed(2)}: ${motivo.trim()}`);
+  await auditar(tx, actor, "caja.reembolso", "pago", pagoId, { motivo, monto: resto, reembolsado_antes: Number(previo?.s ?? 0) });
 }
 
 export async function movimientoManual(tx: Tx, actor: Actor, d: { tipo: "retiro" | "ingreso"; monto_centavos: number; concepto: string }) {
@@ -189,7 +195,24 @@ export async function resumenTurno(tx: Tx, turnoId: string) {
      from pedidos where creado_en between $1 and $2`, [desde, hasta], tx);
   const porCanal = await q<{ canal: string; n: string; total: string }>(
     "select canal, count(*) n, sum(total_centavos) total from pedidos where creado_en between $1 and $2 and estado <> 'cancelado' group by canal", [desde, hasta], tx);
+  // AHP-004 §5: conciliación por forma de pago y atribución por usuario. Solo pagos CONFIRMADOS cuentan como ingreso;
+  // las transferencias por verificar quedan fuera hasta que caja las vea en el banco.
+  const metodos = ["efectivo", "tarjeta", "transferencia"] as const;
+  const conciliacion = metodos.map((m) => ({ metodo: m, cobrado_centavos: suma("venta", m), reembolsado_centavos: suma("reembolso", m), neto_centavos: suma("venta", m) - suma("reembolso", m),
+    operaciones: movs.filter((x) => x.metodo === m && x.tipo === "venta").reduce((s2, x) => s2 + Number(x.n), 0) }));
+  const porUsuario = await q<{ usuario: string; tipo: string; metodo: string; total: string; n: string }>(
+    `select u.nombre usuario, m.tipo, m.metodo, sum(m.monto_centavos) total, count(*) n from movimientos_caja m join usuarios u on u.id = m.usuario_id
+     where m.turno_id=$1 group by u.nombre, m.tipo, m.metodo order by u.nombre`, [turnoId], tx);
+  const extra = await q1<{ por_verificar_monto: string; anulados: string; devoluciones: string; devoluciones_valor: string; mixtos: string }>(
+    `select (select coalesce(sum(total_centavos),0) from pedidos where estado_pago='por_verificar' and creado_en between $2 and $3) por_verificar_monto,
+            (select count(*) from pagos where turno_id=$1 and estado='revertido') anulados,
+            (select count(*) from devoluciones where turno_id=$1) devoluciones,
+            (select coalesce(sum(valor_centavos),0) from devoluciones where turno_id=$1) devoluciones_valor,
+            (select count(*) from (select pedido_id from pagos where turno_id=$1 and estado='confirmado' group by pedido_id having count(distinct metodo) > 1) x) mixtos`, [turnoId, desde, hasta], tx);
   return {
+    conciliacion, por_usuario: porUsuario.map((u) => ({ usuario: u.usuario, tipo: u.tipo, metodo: u.metodo, total_centavos: Number(u.total), operaciones: Number(u.n) })),
+    transferencias_por_verificar_centavos: Number(extra?.por_verificar_monto ?? 0), pagos_anulados: Number(extra?.anulados ?? 0), pedidos_pago_mixto: Number(extra?.mixtos ?? 0),
+    devoluciones: { cantidad: Number(extra?.devoluciones ?? 0), valor_centavos: Number(extra?.devoluciones_valor ?? 0) },
     turno: t, efectivo_esperado_centavos: efectivoEsperado,
     ventas: { efectivo: suma("venta", "efectivo"), tarjeta: suma("venta", "tarjeta"), transferencia: suma("venta", "transferencia") },
     ingresos: suma("ingreso"), retiros: suma("retiro"), gastos_efectivo: suma("gasto", "efectivo"), reembolsos: suma("reembolso"),
@@ -200,23 +223,50 @@ export async function resumenTurno(tx: Tx, turnoId: string) {
 }
 
 /** Cierre con arqueo: efectivo contado contra esperado; la diferencia queda registrada, nunca ajustada en silencio. */
-export async function cerrarTurno(tx: Tx, actor: Actor, d: { efectivo_contado_centavos: number; observaciones?: string }) {
+/** Denominaciones del dólar en centavos (billetes y monedas) para el conteo del arqueo. */
+export const DENOMINACIONES = [10000, 5000, 2000, 1000, 500, 100, 50, 25, 10, 5, 1];
+
+export async function cerrarTurno(tx: Tx, actor: Actor, d: { efectivo_contado_centavos: number; observaciones?: string; denominaciones?: Record<string, number> | null; tarjeta_lote_centavos?: number | null }) {
   exigir(actor, "caja.turno");
   const t = await q1<{ id: string; numero: number }>("select id, numero from turnos_caja where estado='abierto' for update", [], tx);
   if (!t) throw falla("ESTADO", "No hay turno abierto.");
+  // conteo por denominación (opcional): si se da, el efectivo contado es exactamente su suma
+  let conteo: Record<string, number> | null = null;
+  if (d.denominaciones && Object.keys(d.denominaciones).length) {
+    conteo = {};
+    for (const [k, v] of Object.entries(d.denominaciones)) {
+      if (!DENOMINACIONES.includes(Number(k))) throw falla("VALIDACION", "Denominación no válida en el conteo.");
+      if (!(Number.isInteger(v) && v >= 0 && v <= 100000)) throw falla("VALIDACION", "Cantidad no válida en el conteo.");
+      if (v) conteo[k] = v;
+    }
+    const suma = Object.entries(conteo).reduce((s, [k, v]) => s + Number(k) * v, 0);
+    if (d.efectivo_contado_centavos != null && Number.isInteger(d.efectivo_contado_centavos) && d.efectivo_contado_centavos !== suma) throw falla("VALIDACION", "El efectivo contado no coincide con el conteo por denominaciones.");
+    d.efectivo_contado_centavos = suma;
+  }
   if (!(Number.isInteger(d.efectivo_contado_centavos) && d.efectivo_contado_centavos >= 0)) throw falla("VALIDACION", "Efectivo contado no válido.");
   const r = await resumenTurno(tx, t.id);
   const dif = d.efectivo_contado_centavos - r.efectivo_esperado_centavos;
-  if (dif !== 0 && (!d.observaciones || d.observaciones.trim().length < 5)) throw falla("VALIDACION", "Hay diferencia en el arqueo: explica la diferencia en observaciones.");
-  await q(`update turnos_caja set estado='cerrado', cerrado_por=$2, cerrado_en=now(), efectivo_contado_centavos=$3, efectivo_esperado_centavos=$4, diferencia_centavos=$5, resumen=$6, observaciones=$7 where id=$1`,
-    [t.id, actor.usuarioId, d.efectivo_contado_centavos, r.efectivo_esperado_centavos, dif, JSON.stringify(r), (d.observaciones ?? "").trim().slice(0, 500)], tx);
+  // cierre de lote del datáfono (opcional): se compara con lo registrado en tarjeta
+  const tarjeta = r.conciliacion.find((c) => c.metodo === "tarjeta")!.neto_centavos;
+  const lote = d.tarjeta_lote_centavos == null ? null : Math.round(Number(d.tarjeta_lote_centavos));
+  if (lote != null && !(Number.isInteger(lote) && lote >= 0)) throw falla("VALIDACION", "Total del lote de tarjeta no válido.");
+  const difTarjeta = lote == null ? null : lote - tarjeta;
+  if ((dif !== 0 || (difTarjeta ?? 0) !== 0) && (!d.observaciones || d.observaciones.trim().length < 5)) throw falla("VALIDACION", "Hay diferencia en el arqueo: explica la diferencia en observaciones.");
+  const arqueo = { denominaciones: conteo, efectivo_contado_centavos: d.efectivo_contado_centavos, efectivo_esperado_centavos: r.efectivo_esperado_centavos, diferencia_efectivo_centavos: dif,
+    tarjeta_registrada_centavos: tarjeta, tarjeta_lote_centavos: lote, diferencia_tarjeta_centavos: difTarjeta,
+    transferencias_verificadas_centavos: r.conciliacion.find((c) => c.metodo === "transferencia")!.neto_centavos, transferencias_por_verificar_centavos: r.transferencias_por_verificar_centavos };
+  await q(`update turnos_caja set estado='cerrado', cerrado_por=$2, cerrado_en=now(), efectivo_contado_centavos=$3, efectivo_esperado_centavos=$4, diferencia_centavos=$5, resumen=$6, observaciones=$7, arqueo=$8 where id=$1`,
+    [t.id, actor.usuarioId, d.efectivo_contado_centavos, r.efectivo_esperado_centavos, dif, JSON.stringify(r), (d.observaciones ?? "").trim().slice(0, 500), JSON.stringify(arqueo)], tx);
   const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
   const texto = [`CIERRE DE CAJA · TURNO ${t.numero}`, "SIN VALIDEZ TRIBUTARIA", "-".repeat(42),
     `Fondo inicial:       ${usd(Number(r.turno.fondo_inicial_centavos))}`, `Ventas efectivo:     ${usd(r.ventas.efectivo)}`, `Ventas tarjeta:      ${usd(r.ventas.tarjeta)}`,
     `Ventas transferencia:${usd(r.ventas.transferencia)}`, `Retiros:             ${usd(r.retiros)}`, `Reembolsos:          ${usd(r.reembolsos)}`,
     `Efectivo esperado:   ${usd(r.efectivo_esperado_centavos)}`, `Efectivo contado:    ${usd(d.efectivo_contado_centavos)}`, `Diferencia:          ${usd(dif)}`,
+    ...(conteo ? ["Conteo:", ...Object.entries(conteo).sort((a, b) => Number(b[0]) - Number(a[0])).map(([k, v]) => `  ${v} × ${usd(Number(k))}`)] : []),
+    ...(lote != null ? [`Lote tarjeta:        ${usd(lote)} (dif. ${usd(difTarjeta!)})`] : []),
+    `Transf. por verificar (no es ingreso): ${usd(r.transferencias_por_verificar_centavos)}`,
     `Pendientes de cobro: ${r.pendientes.por_cobrar} · por verificar: ${r.pendientes.por_verificar} · sin comprobante: ${r.pendientes.sin_factura}`].join("\n");
   await encolarCaja(tx, "cierre_caja", `cierre:${t.id}`, texto, null);
-  await auditar(tx, actor, "caja.cerrar_turno", "turno", t.id, { contado: d.efectivo_contado_centavos, esperado: r.efectivo_esperado_centavos, diferencia: dif });
-  return { ...r, diferencia_centavos: dif };
+  await auditar(tx, actor, "caja.cerrar_turno", "turno", t.id, { contado: d.efectivo_contado_centavos, esperado: r.efectivo_esperado_centavos, diferencia: dif, diferencia_tarjeta: difTarjeta });
+  return { ...r, diferencia_centavos: dif, arqueo };
 }

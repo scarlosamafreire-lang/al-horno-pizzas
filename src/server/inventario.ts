@@ -22,8 +22,12 @@ export async function reservar(tx: Tx, pedidoId: string, consumo: Consumo, expir
       const i = await q1<{ nombre: string; unidad: string; disp: string }>("select nombre, unidad, existencia - reservado disp from insumos where id=$1", [id], tx);
       throw falla("STOCK", `Sin existencias suficientes de ${i?.nombre ?? "un insumo"}: disponible ${Number(i?.disp ?? 0)} ${i?.unidad ?? ""}, se necesitan ${Number(cant)}.`, { insumo_id: id });
     }
+    // H-26: una fila ya vencida, liberada o consumida se REACTIVA con la cantidad nueva (antes se sumaba sobre la fila
+    // inactiva: el consumo posterior no la encontraba y lo reservado quedaba inflado para siempre).
     await q(`insert into reservas(pedido_id, insumo_id, cantidad, expira_en) values ($1,$2,$3,$4)
-             on conflict (pedido_id, insumo_id) do update set cantidad = reservas.cantidad + excluded.cantidad`, [pedidoId, id, cant, expiraEn], tx);
+             on conflict (pedido_id, insumo_id) do update set
+               cantidad = case when reservas.estado = 'activa' then reservas.cantidad + excluded.cantidad else excluded.cantidad end,
+               estado = 'activa', expira_en = excluded.expira_en, creada_en = case when reservas.estado = 'activa' then reservas.creada_en else now() end`, [pedidoId, id, cant, expiraEn], tx);
   }
 }
 
@@ -41,7 +45,7 @@ export async function liberarReservas(tx: Tx, pedidoId: string, estadoFinal: "li
  * Consume las reservas del pedido al emitir la comanda: salida FEFO por lotes vigentes, kardex por lote.
  * Idempotente: una reserva ya consumida no se vuelve a descontar.
  */
-export async function consumirReservas(tx: Tx, pedidoId: string, usuarioId: string | null) {
+export async function consumirReservas(tx: Tx, pedidoId: string, usuarioId: string | null, revision: number | null = null) {
   const rs = await q<{ id: string; insumo_id: string; cantidad: string }>("select id, insumo_id, cantidad from reservas where pedido_id=$1 and estado='activa' order by insumo_id for update", [pedidoId], tx);
   let costoTotal = 0;
   for (const r of rs) {
@@ -58,8 +62,10 @@ export async function consumirReservas(tx: Tx, pedidoId: string, usuarioId: stri
       await q("update lotes set disponible = disponible - $2::numeric where id=$1", [l.id, fmt(toma)], tx);
       existencia = r3(existencia - toma);
       await q(`insert into kardex(insumo_id, lote_id, tipo, cantidad, costo_unitario, existencia_despues, pedido_id, motivo, usuario_id, clave_idempotencia)
-               values ($1,$2,'consumo',$3,$4,$5,$6,'Comanda emitida',$7,$8)`,
-        [r.insumo_id, l.id, fmt(-toma), l.costo_unitario, fmt(existencia), pedidoId, usuarioId, `consumo:${pedidoId}:${r.insumo_id}:${l.id}`], tx);
+               values ($1,$2,'consumo',$3,$4,$5,$6,$7,$8,$9)`,
+        [r.insumo_id, l.id, fmt(-toma), l.costo_unitario, fmt(existencia), pedidoId, revision ? `Modificación del pedido (versión ${revision})` : "Comanda emitida", usuarioId,
+          // la comanda original conserva su clave; cada modificación posterior consume con una clave propia de su versión
+          revision ? `consumo:${pedidoId}:v${revision}:${r.insumo_id}:${l.id}` : `consumo:${pedidoId}:${r.insumo_id}:${l.id}`], tx);
       costoTotal += toma * Number(l.costo_unitario);
       pendiente = r3(pendiente - toma);
     }

@@ -75,6 +75,31 @@ export async function encolarComanda(tx: Tx, comandaId: string, pedidoId: string
            on conflict (clave) do nothing`, [pedidoId, comandaId, `comanda:${comandaId}:original`, texto], tx);
 }
 
+export type CambioComanda = { tipo: "agregado" | "retirado" | "modificado"; descripcion: string; antes?: string; despues?: string };
+
+/** Aviso de MODIFICACIÓN para la impresora de cocina: solo lo que cambió, sin precios, con la versión del pedido. */
+export function textoModificacion(c: { numero: number; canal: string; modalidad: string; mesa: string | null; revision: number; motivo: string; cambios: CambioComanda[] }, en: Date, ancho = 42) {
+  const out: string[] = [centro("*** MODIFICACIÓN DE COMANDA ***", ancho), linea(ancho, "=")];
+  out.push(`PEDIDO #${c.numero}  VERSIÓN ${c.revision}`.padEnd(ancho - 5) + horaEc(en));
+  out.push(`${ETQ_MOD[c.modalidad]} · ${ETQ_CANAL[c.canal]}`);
+  if (c.mesa) out.push(`MESA / SERVICIO: ${c.mesa}`);
+  out.push(linea(ancho));
+  const marca = { agregado: "+ AGREGAR", retirado: "- RETIRAR", modificado: "~ CAMBIAR" } as const;
+  for (const x of c.cambios) {
+    out.push(`${marca[x.tipo]}: ${x.descripcion}`);
+    if (x.antes) out.push(`    antes:   ${x.antes}`);
+    if (x.despues) out.push(`    ahora:   ${x.despues}`);
+  }
+  out.push(linea(ancho), `MOTIVO: ${c.motivo}`, linea(ancho, "="));
+  return out.join("\n");
+}
+
+/** Encola el aviso de modificación (uno por versión; un reintento no lo duplica). */
+export async function encolarModificacion(tx: Tx, comandaId: string, pedidoId: string, revision: number, texto: string) {
+  await q(`insert into trabajos_impresion(impresora_id, tipo, pedido_id, comanda_id, clave, contenido) values ('cocina','comanda',$1,$2,$3,$4)
+           on conflict (clave) do nothing`, [pedidoId, comandaId, `comanda:${comandaId}:v${revision}:original`, texto], tx);
+}
+
 export async function encolarCaja(tx: Tx, tipo: "ticket" | "precuenta" | "ride" | "cierre_caja", clave: string, contenido: string, pedidoId: string | null) {
   const r = await q1<{ id: string }>(`insert into trabajos_impresion(impresora_id, tipo, pedido_id, clave, contenido) values ('caja',$1,$2,$3,$4)
            on conflict (clave) do nothing returning id`, [tipo, pedidoId, clave, contenido], tx);
@@ -92,7 +117,7 @@ export async function reimprimir(tx: Tx, actor: Actor, trabajoId: string, motivo
   const n = await q1<{ n: number }>("select count(*)::int n from trabajos_impresion where clave like $1", [base.replace(/:original$/, ":copia:%")], tx);
   const copia = (n?.n ?? 0) + 1;
   let contenido = t.contenido.replace(/^\s*\*\*\* COPIA.*\n/, "");
-  if (t.tipo === "comanda" && t.comanda_id) {
+  if (t.tipo === "comanda" && t.comanda_id && !/:v\d+:/.test(t.clave)) {
     const c = await q1<{ contenido: ContenidoComanda; emitida_en: Date }>("select contenido, emitida_en from comandas where id=$1", [t.comanda_id], tx);
     contenido = textoComanda(c!.contenido, c!.emitida_en, 42, copia);
   } else contenido = `${" ".repeat(10)}*** COPIA ${copia} ***\n${contenido}`;

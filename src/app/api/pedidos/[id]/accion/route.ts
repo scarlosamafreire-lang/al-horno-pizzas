@@ -10,6 +10,8 @@ import { leerConfig } from "@/server/config";
 import { accionSaliente } from "@/server/canales/marketplaces";
 import { urlTracker } from "@/server/canales/whatsapp";
 import { q } from "@/server/db";
+import { editarPedido, confirmarModificacion } from "@/server/edicion";
+import { registrarDevolucion, reembolsarSaldo } from "@/server/devoluciones";
 
 type B = Record<string, unknown> & { accion: string; version?: number };
 
@@ -39,6 +41,31 @@ export const POST = ruta<B>(null, async ({ usuario, req, cuerpo: b }) => {
     case "tracker_nuevo": { const t = await transaccion((tx) => nuevoTracker(tx, usuario, id)); resultado = { url: urlTracker(t) }; break; }
     case "tracker_revocar": await transaccion((tx) => revocarTracker(tx, usuario, id)); break;
     case "recuperar": await transaccion((tx) => recuperarInsumo(tx, usuario, id, uuid(b.insumo_id), Number(b.cantidad), String(b.verificacion ?? ""))); break;
+    case "editar": {
+      if (!Array.isArray(b.items) || b.items.length > 40) throw falla("VALIDACION", "Líneas del pedido no válidas.");
+      const items = (b.items as Record<string, unknown>[]).map((i) => ({ item_id: i.item_id ? uuid(i.item_id) : null, producto_id: uuid(i.producto_id), tamano_id: i.tamano_id ? uuid(i.tamano_id) : null,
+        masa_id: i.masa_id ? uuid(i.masa_id) : null, extras: Array.isArray(i.extras) ? (i.extras as unknown[]).slice(0, 10).map(uuid) : [], cantidad: entero(i.cantidad), notas: texto(i.notas, 120) }));
+      resultado = await transaccion((tx) => editarPedido(tx, usuario, id, { items, motivo: String(b.motivo ?? "").slice(0, 200), version: v,
+        descuento_manual_centavos: b.descuento_manual_centavos == null ? null : entero(b.descuento_manual_centavos), notas: b.notas === undefined ? undefined : texto(b.notas, 200),
+        destino_retirados: b.destino_retirados === "recuperar" ? "recuperar" : "merma" }));
+      break;
+    }
+    case "confirmar_modificacion": await transaccion((tx) => confirmarModificacion(tx, usuario, id)); break;
+    case "devolucion": {
+      // mover dinero de vuelta al cliente es sensible: contraseña reciente
+      const r = b.reembolso as { metodo?: string; monto_centavos?: unknown; referencia?: unknown } | null | undefined;
+      if (r && Number(r.monto_centavos) > 0) exigirReautenticacion(usuario, "registrar un reembolso");
+      const lineas = b.lineas === "total" ? "total" as const : Array.isArray(b.lineas) ? (b.lineas as Record<string, unknown>[]).slice(0, 40).map((l) => ({ item_id: uuid(l.item_id), cantidad: entero(l.cantidad) })) : [];
+      resultado = await transaccion((tx) => registrarDevolucion(tx, usuario, id, { lineas, motivo: String(b.motivo ?? "").slice(0, 300),
+        destino_insumos: b.destino_insumos === "recuperado" ? "recuperado" : "merma",
+        reembolso: r && Number(r.monto_centavos) > 0 ? { metodo: r.metodo as never, monto_centavos: entero(r.monto_centavos), referencia: texto(r.referencia, 40) } : null,
+        sin_reembolso_motivo: texto(b.sin_reembolso_motivo, 200), clave_idempotencia: texto(b.clave_idempotencia, 80) }));
+      break;
+    }
+    case "reembolsar_saldo":
+      exigirReautenticacion(usuario, "registrar un reembolso");
+      resultado = await transaccion((tx) => reembolsarSaldo(tx, usuario, id, { metodo: b.metodo as never, monto_centavos: entero(b.monto_centavos), referencia: texto(b.referencia, 40), clave_idempotencia: texto(b.clave_idempotencia, 80) }));
+      break;
     default: throw falla("VALIDACION", "Acción desconocida.");
   }
   await transaccion((tx) => procesarCola(tx));

@@ -22,7 +22,15 @@ type Detalle = {
   impresion: { id: string; impresora_id: string; tipo: string; es_copia: boolean; copia_numero: number; estado: string; ultimo_error: string | null; creado_en: string }[];
   reservas: { nombre: string; unidad: string; cantidad: string; estado: string }[];
   consumo: { nombre: string; unidad: string; cantidad: string; costo: string }[];
+  versiones: { revision: number; en: string; actor: string; motivo: string; diferencia_centavos: string | number; cambios: { tipo: string; descripcion: string; antes?: string; despues?: string }[]; totales: { total_centavos?: number } }[];
+  devoluciones: { numero: number; tipo: string; motivo: string; destino_insumos: string; valor_centavos: string; reembolso_centavos: string; sin_reembolso_motivo: string | null; tratamiento_fiscal: string; creado_en: string; usuario: string; lineas: { descripcion: string; cantidad: number }[] | null }[];
+  reembolsos: { metodo: string; monto_centavos: string; referencia: string | null; motivo: string; en: string; usuario: string }[];
+  saldos: { total_centavos: number; cobrado_neto_centavos: number; devuelto_centavos: number; pendiente_centavos: number };
+  devolvible: Devolvible[] | null;
 };
+type ItemCompleto = Omit<Item, "extras"> & { producto_id: string; tamano_id: string | null; masa_id: string | null; extras: { extra_id: string; nombre: string }[] };
+const TRATAMIENTO: Record<string, string> = { sin_comprobante: "Sin comprobante", nota_credito: "Nota de crédito (simulada)", interno_consumidor_final: "Movimiento interno (factura a consumidor final)", plataforma: "Reembolso a cargo de la plataforma" };
+const EDITABLE = ["recibido", "pendiente_pago", "confirmado", "en_preparacion", "en_horno"];
 
 export function DetallePedido({ id, alCerrar }: { id: string | null; alCerrar: () => void }) {
   return (
@@ -37,7 +45,8 @@ function Contenido({ id }: { id: string }) {
   const ahora = useAhora();
   const puede = usePuede();
   const avisar = useAvisos();
-  const [forma, setForma] = useState<null | "cobrar" | "verificar" | "factura" | "cancelar" | "despachar" | "entregar" | "rechazar">(null);
+  const [forma, setForma] = useState<null | "cobrar" | "verificar" | "factura" | "cancelar" | "despachar" | "entregar" | "rechazar" | "editar" | "devolver" | "saldo">(null);
+  const limiteDev = useDatos<{ config: { devolucion_limite_caja_centavos?: number } }>(forma === "devolver" ? "/api/configuracion" : null).datos?.config.devolucion_limite_caja_centavos ?? null;
   if (error && !datos) return <ErrorCarga error={error} reintentar={recargar} />;
   if (!datos) return <Cargando />;
   const { pedido: p, items } = datos;
@@ -51,7 +60,11 @@ function Contenido({ id }: { id: string }) {
   };
   const externo = p.canal === "pedidosya" || p.canal === "ubereats";
   const cerrado = ["finalizado", "cancelado"].includes(p.estado);
-  const saldo = Number(p.total_centavos) - datos.pagos.filter((x) => x.estado === "confirmado").reduce((s, x) => s + Number(x.monto_centavos), 0);
+  // saldo neto de reembolsos y devoluciones: positivo = por cobrar; negativo = a favor del cliente
+  const saldo = datos.saldos?.pendiente_centavos ?? Number(p.total_centavos);
+  const aFavor = !externo && saldo < 0 && !["finalizado", "cancelado"].includes(p.estado) ? -saldo : 0;
+  const puedeEditar = !externo && EDITABLE.includes(p.estado) && !datos.devoluciones?.length && !facturaVigenteDe(datos.comprobantes)
+    && (p.comanda_emitida_en ? puede("pedidos.gestionar") : puede("pos.vender") || puede("pedidos.gestionar"));
   const cierre = ACCION_CIERRE[p.modalidad];
   const facturaVigente = datos.comprobantes.find((c) => c.cod_doc === "01" && !["devuelto", "no_autorizado", "anulado_nc"].includes(c.estado));
 
@@ -66,6 +79,7 @@ function Contenido({ id }: { id: string }) {
         <div className="text-right">
           <p className="cifra text-[2rem]">{usd(p.total_centavos)}</p>
           {saldo > 0 && !externo && p.estado !== "cancelado" && <p className="text-brasa font-semibold num">Saldo {usd(saldo)}</p>}
+          {aFavor > 0 && <p className="text-albahaca font-semibold num">A favor del cliente {usd(aFavor)}</p>}
           {datos.tiempo && ["en_preparacion", "en_horno"].includes(p.estado) && <div className="mt-2 w-48 ml-auto"><Cronometro tiempo={datos.tiempo} ahora={ahora} /><BarraCalor tiempo={datos.tiempo} ahora={ahora} /></div>}
         </div>
       </div>
@@ -127,7 +141,9 @@ function Contenido({ id }: { id: string }) {
             ? <Boton variante="primario" grande onClick={() => setForma("despachar")}>{cierre.texto}</Boton>
             : <Boton variante="primario" grande onClick={() => hacer(cierre.accion, {}, "Pedido cerrado.")}>{cierre.texto}</Boton>)}
           {p.estado === "en_camino" && (puede("despacho.operar") || puede("pedidos.gestionar")) && <Boton variante="primario" grande onClick={() => setForma("entregar")}>Confirmar entrega</Boton>}
-          {!externo && ["pendiente"].includes(p.estado_pago) && p.canal === "mostrador" && puede("pos.vender") && <Boton variante="primario" grande onClick={() => setForma("cobrar")}>Cobrar {usd(saldo)}</Boton>}
+          {!externo && ["pendiente"].includes(p.estado_pago) && saldo > 0 && (p.canal === "mostrador" || p.estado !== "pendiente_pago") && puede("pos.vender") && <Boton variante="primario" grande onClick={() => setForma("cobrar")}>{p.canal === "mostrador" ? "Cobrar" : "Cobrar diferencia"} {usd(saldo)}</Boton>}
+          {puedeEditar && <Boton variante="secundario" grande onClick={() => setForma("editar")}>Modificar pedido</Boton>}
+          {aFavor > 0 && puede("caja.reembolsar") && <Boton variante="secundario" onClick={() => setForma("saldo")}>Devolver saldo a favor</Boton>}
           {puede("pedidos.cancelar") && <Boton variante="peligro" onClick={() => setForma("cancelar")}>Cancelar pedido</Boton>}
         </section>
       )}
@@ -142,7 +158,9 @@ function Contenido({ id }: { id: string }) {
           if (r?.url) { await navigator.clipboard?.writeText(r.url).catch(() => {}); avisar("Enlace nuevo copiado. El anterior dejó de funcionar."); }
         }}>{p.tiene_tracker ? "Generar enlace nuevo de seguimiento" : "Crear enlace de seguimiento"}</Boton>}
         {p.tiene_tracker && puede("pedidos.gestionar") && <Boton variante="fantasma" onClick={() => hacer("tracker_revocar", {}, "Enlace de seguimiento desactivado.")}>Desactivar enlace</Boton>}
+        {p.estado === "finalizado" && datos.devolvible?.some((l) => l.disponible > 0) && puede("devoluciones.registrar") && <Boton variante="peligro" onClick={() => setForma("devolver")}>Registrar devolución</Boton>}
       </section>
+      {aFavor > 0 && <Nota tono="brasa">El cambio dejó {usd(aFavor)} a favor del cliente. Devuélvelo desde caja o aplícalo cuando el cliente lo indique; queda registrado en el turno.</Nota>}
 
       {datos.pagos.length > 0 && <Bloque titulo="Pagos">
         <table className="tabla"><tbody>{datos.pagos.map((x) => <tr key={x.id}><td>{hora(x.creado_en)}</td><td className="capitalize">{x.metodo}{x.banco ? ` · ${x.banco} ${x.referencia_bancaria}` : ""}</td><td>{x.estado}</td><td className="der">{usd(x.monto_centavos)}</td></tr>)}</tbody></table>
@@ -162,10 +180,36 @@ function Contenido({ id }: { id: string }) {
       {(datos.consumo.length > 0 || datos.reservas.length > 0) && <Bloque titulo={datos.consumo.length ? "Insumos consumidos (según la fórmula congelada)" : "Insumos reservados"}>
         <ul className="text-[14px] columns-1 sm:columns-2 gap-6">{(datos.consumo.length ? datos.consumo : datos.reservas).map((c, i) => <li key={i} className="flex justify-between gap-3 break-inside-avoid"><span>{c.nombre}</span><span className="num">{cantidad(c.cantidad, c.unidad)}{"costo" in c && c.costo != null ? ` · ${usd(Math.round(Number(c.costo)))}` : "estado" in c ? ` · ${c.estado}` : ""}</span></li>)}</ul>
       </Bloque>}
+      {datos.versiones?.length > 0 && <Bloque titulo="Versiones del pedido">
+        <ol className="text-[14px] flex flex-col gap-3">{datos.versiones.map((v) => (
+          <li key={v.revision}>
+            <p><span className="font-semibold">Versión {v.revision}</span> <span className="text-oregano num">· {fechaHora(v.en)} · {v.actor.replace(/^\w+:/, "")}</span>
+              {v.revision > 1 && Number(v.diferencia_centavos) !== 0 && <span className={`num ml-2 font-semibold ${Number(v.diferencia_centavos) > 0 ? "text-brasa" : "text-albahaca"}`}>{Number(v.diferencia_centavos) > 0 ? "+" : "−"}{usd(Math.abs(Number(v.diferencia_centavos)))}</span>}</p>
+            <p className="text-carbon-2">{v.motivo}</p>
+            {v.cambios?.length > 0 && <ul className="mt-1">{v.cambios.map((c, k) => <li key={k}><span className="font-semibold">{c.tipo === "agregado" ? "+ Agregado" : c.tipo === "retirado" ? "− Retirado" : "~ Cambiado"}:</span> {c.descripcion}{c.antes && c.despues ? ` (${c.antes} → ${c.despues})` : ""}</li>)}</ul>}
+          </li>))}</ol>
+      </Bloque>}
+      {datos.devoluciones?.length > 0 && <Bloque titulo="Devoluciones">
+        <ul className="text-[14px] flex flex-col gap-2">{datos.devoluciones.map((d) => (
+          <li key={d.numero}><span className="font-semibold">#{d.numero} {d.tipo}</span> <span className="num">{usd(d.valor_centavos)}</span> · reembolso <span className="num">{usd(d.reembolso_centavos)}</span>
+            <span className="block text-carbon-2">{(d.lineas ?? []).map((l) => `${l.cantidad}× ${l.descripcion}`).join(", ")} · {d.motivo}</span>
+            <span className="block text-oregano">{TRATAMIENTO[d.tratamiento_fiscal] ?? d.tratamiento_fiscal} · insumos: {d.destino_insumos === "recuperado" ? "recuperados" : "merma"} · {d.usuario} · {fechaHora(d.creado_en)}{d.sin_reembolso_motivo ? ` · ${d.sin_reembolso_motivo}` : ""}</span></li>))}</ul>
+      </Bloque>}
+      {datos.reembolsos?.length > 0 && <Bloque titulo="Reembolsos">
+        <table className="tabla"><tbody>{datos.reembolsos.map((r, i) => <tr key={i}><td>{hora(r.en)}</td><td className="capitalize">{r.metodo}{r.referencia ? ` · ${r.referencia}` : ""}</td><td>{r.motivo}</td><td className="der">{menos(r.monto_centavos)}</td></tr>)}</tbody></table>
+      </Bloque>}
       <Bloque titulo="Historial">
         <ol className="text-[14px] flex flex-col gap-1.5 border-l-2 border-linea pl-3">{datos.eventos.map((e, i) => <li key={i}><span className="num text-oregano">{hora(e.en)}</span> {e.detalle || e.tipo}{e.a && !e.detalle ? ` → ${e.a}` : ""} <span className="text-oregano">· {e.actor.replace(/^\w+:/, "")}</span></li>)}</ol>
       </Bloque>
 
+      {forma === "editar" && <FormaEditar items={items as ItemCompleto[]} enCocina={Boolean(p.comanda_emitida_en)} alCerrar={() => setForma(null)} alGuardar={async (d) => {
+        const r = await hacer("editar", d) as { diferencia_centavos?: number } | undefined;
+        const dif = r?.diferencia_centavos ?? 0;
+        avisar(dif > 0 ? `Pedido modificado: quedan ${usd(dif)} por cobrar.` : dif < 0 ? `Pedido modificado: ${usd(-dif)} a favor del cliente.` : "Pedido modificado.");
+      }} />}
+      {forma === "devolver" && datos.devolvible && <FormaDevolucion lineas={datos.devolvible} cobrado={datos.saldos.cobrado_neto_centavos} externo={externo} limite={puede("devoluciones.autorizar") ? null : limiteDev}
+        alCerrar={() => setForma(null)} alEnviar={async (d) => { const r = await hacer("devolucion", d) as { numero?: number } | undefined; if (r?.numero) avisar(`Devolución #${r.numero} registrada.`); }} />}
+      {forma === "saldo" && <FormaSaldo aFavor={aFavor} alCerrar={() => setForma(null)} alEnviar={(d) => hacer("reembolsar_saldo", d, "Saldo devuelto al cliente.")} />}
       {forma === "cobrar" && <FormaCobro saldo={saldo} alCerrar={() => setForma(null)} alCobrar={(d) => hacer("cobrar", d)} />}
       {forma === "verificar" && <FormaVerificar total={Number(p.total_centavos)} alCerrar={() => setForma(null)} alVerificar={(d) => hacer("verificar_transferencia", d, "Abono verificado. La comanda salió a cocina.")} alRechazar={(m) => hacer("rechazar_transferencia", { motivo: m }, "Aviso de transferencia rechazado.")} />}
       {forma === "factura" && <FormaFactura total={Number(p.total_centavos)} alCerrar={() => setForma(null)} alEmitir={async (c) => { const r = await hacer("factura", { comprador: c }); avisar(`Factura ${r?.envio?.estado === "autorizado_simulado" ? "firmada y aceptada por el simulador (sin validez tributaria)" : r?.envio?.estado === "autorizado" ? "autorizada por el SRI" : `en estado: ${COMPROBANTE[r?.envio?.estado ?? ""] ?? r?.envio?.estado}`}.`); }} />}
@@ -177,6 +221,8 @@ function Contenido({ id }: { id: string }) {
     </div>
   );
 }
+
+const facturaVigenteDe = (cs: Detalle["comprobantes"]) => cs.find((c) => c.cod_doc === "01" && !["devuelto", "no_autorizado", "anulado_nc"].includes(c.estado));
 
 function Bloque({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return <section className="border-t border-linea pt-3"><h3 className="font-semibold mb-2">{titulo}</h3>{children}</section>;
@@ -292,3 +338,130 @@ export function TicketPedido({ p, ahora, alAbrir, children }: { p: Record<string
 }
 
 export { MODALIDAD };
+
+// ───────────── AHP-004: modificación controlada, devoluciones y saldo a favor ─────────────
+type Catalogo = { productos: { id: string; nombre: string; usa_masa: boolean; admite_extras: boolean; activo: boolean; variantes: { tamano_id: string | null; tamano: string; precio_centavos: number }[] }[];
+  masas: { id: string; nombre: string; activa: boolean }[]; extras: { id: string; nombre: string; activo: boolean }[] };
+type LineaEd = { clave: string; item_id: string | null; producto_id: string; tamano_id: string | null; masa_id: string | null; extras: string[]; cantidad: number; notas: string; descripcion: string; admite_extras: boolean };
+
+function FormaEditar({ items, enCocina, alCerrar, alGuardar }: { items: ItemCompleto[]; enCocina: boolean; alCerrar: () => void; alGuardar: (d: Record<string, unknown>) => Promise<unknown> }) {
+  const cat = useDatos<Catalogo>("/api/catalogo").datos;
+  const [lineas, setLineas] = useState<LineaEd[]>(() => items.map((i) => ({ clave: i.id, item_id: i.id, producto_id: i.producto_id, tamano_id: i.tamano_id, masa_id: i.masa_id,
+    extras: (i.extras ?? []).map((e) => e.extra_id), cantidad: i.cantidad, notas: i.notas ?? "", descripcion: i.descripcion, admite_extras: (i.extras ?? []).length > 0 })));
+  const [nuevo, setNuevo] = useState(""), [motivo, setMotivo] = useState(""), [destino, setDestino] = useState<"merma" | "recuperar">("merma");
+  const cambia = (k: string, f: (l: LineaEd) => LineaEd) => setLineas((ls) => ls.map((l) => (l.clave === k ? f(l) : l)));
+  const agregar = () => {
+    const [pid, tid] = nuevo.split("|");
+    const p = cat?.productos.find((x) => x.id === pid);
+    if (!p) return;
+    const v = p.variantes.find((x) => (x.tamano_id ?? "") === tid);
+    setLineas((ls) => [...ls, { clave: claveUnica(), item_id: null, producto_id: p.id, tamano_id: v?.tamano_id ?? null, masa_id: p.usa_masa ? cat!.masas.find((m) => m.activa)?.id ?? null : null,
+      extras: [], cantidad: 1, notas: "", descripcion: `${p.nombre}${v && v.tamano_id ? ` ${v.tamano}` : ""}`, admite_extras: p.admite_extras }]);
+    setNuevo("");
+  };
+  const admite = (l: LineaEd) => l.admite_extras || Boolean(cat?.productos.find((p) => p.id === l.producto_id)?.admite_extras);
+  const quedan = lineas.filter((l) => l.cantidad > 0);
+  const retira = lineas.some((l) => l.item_id && l.cantidad < (items.find((i) => i.id === l.item_id)?.cantidad ?? 0));
+  return (
+    <Dialogo abierto alCerrar={alCerrar} titulo="Modificar pedido" ancho="max-w-2xl">
+      {enCocina && <Nota tono="brasa">La comanda ya está en cocina: el cambio sale como aviso en la pantalla y en la impresora de cocina, y el pedido no se puede marcar listo hasta que cocina lo confirme.</Nota>}
+      <ul className="flex flex-col divide-y divide-harina-2 mt-3" aria-label="Líneas del pedido">
+        {lineas.map((l) => (
+          <li key={l.clave} className={`py-3 flex flex-col gap-2 ${l.cantidad === 0 ? "opacity-60" : ""}`}>
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-semibold">{l.descripcion}{!l.item_id && <Insignia tono="ambar" className="ml-2">Nuevo</Insignia>}{l.cantidad === 0 && <span className="ml-2 text-pomodoro text-[14px]">Se retira</span>}</p>
+              <div className="flex items-center gap-1" role="group" aria-label={`Cantidad de ${l.descripcion}`}>
+                <Boton variante="secundario" aria-label="Quitar una" onClick={() => cambia(l.clave, (x) => ({ ...x, cantidad: Math.max(0, x.cantidad - 1) }))}>−</Boton>
+                <span className="num font-bold w-8 text-center" aria-live="polite">{l.cantidad}</span>
+                <Boton variante="secundario" aria-label="Agregar una" onClick={() => cambia(l.clave, (x) => ({ ...x, cantidad: Math.min(30, x.cantidad + 1) }))}>+</Boton>
+              </div>
+            </div>
+            {l.cantidad > 0 && admite(l) && cat && <fieldset className="flex flex-wrap gap-x-4 gap-y-1 text-[14px]"><legend className="sr-only">Extras</legend>
+              {cat.extras.filter((e) => e.activo || l.extras.includes(e.id)).map((e) => <label key={e.id} className="flex items-center gap-1.5"><input type="checkbox" className="size-4" checked={l.extras.includes(e.id)}
+                onChange={(ev) => cambia(l.clave, (x) => ({ ...x, extras: ev.target.checked ? [...x.extras, e.id] : x.extras.filter((y) => y !== e.id) }))} />{e.nombre}</label>)}
+            </fieldset>}
+            {l.cantidad > 0 && <input className="entrada text-[14px]" aria-label={`Nota para ${l.descripcion}`} placeholder="Nota para cocina (opcional)" value={l.notas} maxLength={120} onChange={(e) => cambia(l.clave, (x) => ({ ...x, notas: e.target.value }))} />}
+          </li>
+        ))}
+      </ul>
+      <div className="flex gap-2 items-end mt-3">
+        <Campo etiqueta="Agregar producto" className="flex-1">{(id) => <select id={id} className="entrada" value={nuevo} onChange={(e) => setNuevo(e.target.value)}>
+          <option value="">Selecciona</option>
+          {cat?.productos.filter((p) => p.activo).flatMap((p) => p.variantes.map((v) => <option key={`${p.id}|${v.tamano_id ?? ""}`} value={`${p.id}|${v.tamano_id ?? ""}`}>{p.nombre}{v.tamano_id ? ` ${v.tamano}` : ""} · {usd(v.precio_centavos)}</option>))}
+        </select>}</Campo>
+        <Boton variante="secundario" disabled={!nuevo} onClick={agregar}>Agregar</Boton>
+      </div>
+      {enCocina && retira && <Campo etiqueta="Lo que ya se preparó y se retira" className="mt-3">{(id) => <select id={id} className="entrada" value={destino} onChange={(e) => setDestino(e.target.value as typeof destino)}>
+        <option value="merma">Se desecha: queda como merma</option><option value="recuperar">Se recupera intacto (requiere permiso de inventario)</option></select>}</Campo>}
+      <Campo etiqueta="Motivo del cambio" className="mt-3">{(id) => <textarea id={id} className="entrada" value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={200} placeholder="Ej.: el cliente cambió de tamaño por teléfono" />}</Campo>
+      <p className="text-[14px] text-oregano mt-2">El total, los descuentos y el IVA se recalculan en el servidor. Si sube, queda saldo por cobrar; si baja, saldo a favor del cliente. El pedido original queda guardado en el historial de versiones.</p>
+      <div className="flex justify-end gap-2 mt-4"><Boton variante="fantasma" onClick={alCerrar}>Volver</Boton>
+        <Boton variante="primario" grande disabled={motivo.trim().length < 3 || quedan.length === 0} onClick={() => alGuardar({
+          items: quedan.map((l) => ({ item_id: l.item_id, producto_id: l.producto_id, tamano_id: l.tamano_id, masa_id: l.masa_id, extras: l.extras, cantidad: l.cantidad, notas: l.notas.trim() })),
+          motivo: motivo.trim(), destino_retirados: destino })}>Guardar cambio</Boton></div>
+    </Dialogo>
+  );
+}
+
+type Devolvible = { item_id: string; descripcion: string; cantidad: number; disponible: number; neto_centavos: number };
+function FormaDevolucion({ lineas, cobrado, externo, limite, alCerrar, alEnviar }: { lineas: Devolvible[]; cobrado: number; externo: boolean; limite: number | null; alCerrar: () => void; alEnviar: (d: Record<string, unknown>) => Promise<unknown> }) {
+  const [cant, setCant] = useState<Record<string, number>>({});
+  const [motivo, setMotivo] = useState(""), [destino, setDestino] = useState<"merma" | "recuperado">("merma");
+  const [metodo, setMetodo] = useState<"efectivo" | "transferencia" | "tarjeta">("efectivo"), [ref, setRef] = useState(""), [sinMotivo, setSinMotivo] = useState("");
+  const [clave] = useState(claveUnica);
+  const valor = lineas.reduce((s, l) => s + Math.round((l.neto_centavos * (cant[l.item_id] ?? 0)) / l.cantidad), 0);
+  const [monto, setMonto] = useState<number | null>(null);
+  const reembolso = externo ? 0 : monto ?? Math.min(valor, cobrado);
+  const elegidas = lineas.filter((l) => (cant[l.item_id] ?? 0) > 0);
+  return (
+    <Dialogo abierto alCerrar={alCerrar} titulo="Registrar devolución" ancho="max-w-2xl">
+      <Nota>Una devolución no regresa ingredientes al inventario: lo preparado queda como merma. Solo un producto intacto verificado (p. ej. una bebida sellada) puede reingresar.</Nota>
+      <ul className="flex flex-col divide-y divide-harina-2 mt-3" aria-label="Productos a devolver">
+        {lineas.map((l) => (
+          <li key={l.item_id} className="py-2 flex items-center justify-between gap-3">
+            <span>{l.descripcion} <span className="text-oregano text-[14px]">({l.disponible} de {l.cantidad} disponibles · {usd(Math.round(l.neto_centavos / l.cantidad))} c/u)</span></span>
+            <input type="number" min={0} max={l.disponible} disabled={!l.disponible} aria-label={`Unidades devueltas de ${l.descripcion}`} className="entrada num w-20"
+              value={cant[l.item_id] ?? 0} onChange={(e) => { setMonto(null); setCant({ ...cant, [l.item_id]: Math.max(0, Math.min(l.disponible, Math.floor(Number(e.target.value) || 0))) }); }} />
+          </li>))}
+      </ul>
+      <p className="mt-2 font-semibold num">Valor devuelto: {usd(valor)}</p>
+      {limite != null && valor > limite && <p className="text-[14px] text-brasa">Este monto supera lo que caja puede autorizar: lo registra administración o la propietaria.</p>}
+      <Campo etiqueta="Motivo" className="mt-3">{(id) => <textarea id={id} className="entrada" value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={300} placeholder="Ej.: pizza llegó fría" />}</Campo>
+      <Campo etiqueta="Destino de los insumos" className="mt-3">{(id) => <select id={id} className="entrada" value={destino} onChange={(e) => setDestino(e.target.value as typeof destino)}>
+        <option value="merma">Merma: se desecha</option><option value="recuperado">Recuperado intacto (requiere permiso de inventario)</option></select>}</Campo>
+      {externo ? <Nota tono="brasa">Pedido de plataforma: el reembolso al cliente lo hace la plataforma y se refleja en su liquidación.</Nota> : <>
+        <h4 className="font-semibold mt-4 mb-2">Reembolso al cliente</h4>
+        <div role="radiogroup" aria-label="Forma de reembolso" className="grid grid-cols-3 gap-2 mb-3">
+          {(["efectivo", "tarjeta", "transferencia"] as const).map((m) => <button key={m} role="radio" aria-checked={metodo === m} onClick={() => setMetodo(m)} className={`min-h-12 rounded-lg border font-semibold capitalize ${metodo === m ? "bg-albahaca text-white border-albahaca" : "bg-papel border-linea"}`}>{m}</button>)}
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Campo etiqueta="Monto a reembolsar (USD)" ayuda={`Máximo ${usd(Math.min(valor, cobrado))}: lo cobrado y no devuelto.`}>{(id) => <EntradaDolares id={id} centavos={reembolso} alCambiar={setMonto} />}</Campo>
+          {metodo !== "efectivo" && <Campo etiqueta="Referencia (transferencia o anulación)">{(id) => <input id={id} className="entrada num" value={ref} onChange={(e) => setRef(e.target.value)} />}</Campo>}
+        </div>
+        {reembolso < valor && <Campo etiqueta="Por qué se reembolsa menos" className="mt-3">{(id) => <input id={id} className="entrada" value={sinMotivo} onChange={(e) => setSinMotivo(e.target.value)} maxLength={200} placeholder="Ej.: se repuso la pizza" />}</Campo>}
+      </>}
+      <div className="flex justify-end gap-2 mt-4"><Boton variante="fantasma" onClick={alCerrar}>Volver</Boton>
+        <Boton variante="peligro" grande disabled={!elegidas.length || motivo.trim().length < 5 || reembolso > Math.min(valor, cobrado)} onClick={() => alEnviar({
+          lineas: elegidas.map((l) => ({ item_id: l.item_id, cantidad: cant[l.item_id] })), motivo: motivo.trim(), destino_insumos: destino,
+          reembolso: reembolso > 0 ? { metodo, monto_centavos: reembolso, referencia: ref.trim() || null } : null, sin_reembolso_motivo: sinMotivo.trim() || null, clave_idempotencia: clave })}>Registrar devolución</Boton></div>
+    </Dialogo>
+  );
+}
+
+function FormaSaldo({ aFavor, alCerrar, alEnviar }: { aFavor: number; alCerrar: () => void; alEnviar: (d: Record<string, unknown>) => Promise<unknown> }) {
+  const [metodo, setMetodo] = useState<"efectivo" | "transferencia" | "tarjeta">("efectivo"), [ref, setRef] = useState(""), [monto, setMonto] = useState<number | null>(aFavor);
+  const [clave] = useState(claveUnica);
+  return (
+    <Dialogo abierto alCerrar={alCerrar} titulo={`Devolver saldo a favor ${usd(aFavor)}`}>
+      <div role="radiogroup" aria-label="Forma de devolución" className="grid grid-cols-3 gap-2 mb-3">
+        {(["efectivo", "tarjeta", "transferencia"] as const).map((m) => <button key={m} role="radio" aria-checked={metodo === m} onClick={() => setMetodo(m)} className={`min-h-12 rounded-lg border font-semibold capitalize ${metodo === m ? "bg-albahaca text-white border-albahaca" : "bg-papel border-linea"}`}>{m}</button>)}
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Campo etiqueta="Monto (USD)">{(id) => <EntradaDolares id={id} centavos={monto} alCambiar={setMonto} />}</Campo>
+        {metodo !== "efectivo" && <Campo etiqueta="Referencia">{(id) => <input id={id} className="entrada num" value={ref} onChange={(e) => setRef(e.target.value)} />}</Campo>}
+      </div>
+      <div className="flex justify-end gap-2 mt-4"><Boton variante="fantasma" onClick={alCerrar}>Volver</Boton>
+        <Boton variante="primario" disabled={!monto || monto > aFavor} onClick={() => alEnviar({ metodo, monto_centavos: monto, referencia: ref.trim() || null, clave_idempotencia: clave })}>Devolver {usd(monto ?? 0)}</Boton></div>
+    </Dialogo>
+  );
+}

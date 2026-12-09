@@ -19,7 +19,9 @@ export const GET = ruta(["caja.turno", "caja.verificar_transferencias"], async (
 export const POST = ruta(null, async ({ usuario, cuerpo: b }) => {
   switch (b.accion) {
     case "abrir": return transaccion((tx) => abrirTurno(tx, usuario, entero(b.fondo_centavos)));
-    case "cerrar": return transaccion((tx) => cerrarTurno(tx, usuario, { efectivo_contado_centavos: entero(b.efectivo_contado_centavos), observaciones: String(b.observaciones ?? "") }));
+    case "cerrar": return transaccion((tx) => cerrarTurno(tx, usuario, { efectivo_contado_centavos: entero(b.efectivo_contado_centavos), observaciones: String(b.observaciones ?? ""),
+      denominaciones: b.denominaciones && typeof b.denominaciones === "object" ? Object.fromEntries(Object.entries(b.denominaciones as Record<string, unknown>).slice(0, 20).map(([k, v]) => [k, entero(v)])) : null,
+      tarjeta_lote_centavos: b.tarjeta_lote_centavos == null || b.tarjeta_lote_centavos === "" ? null : entero(b.tarjeta_lote_centavos) }));
     case "retiro": case "ingreso": await transaccion((tx) => movimientoManual(tx, usuario, { tipo: b.accion as never, monto_centavos: entero(b.monto_centavos), concepto: String(b.concepto ?? "") })); return { ok: true };
     case "reembolso": exigirReautenticacion(usuario, "registrar un reembolso"); await transaccion((tx) => reembolsar(tx, usuario, uuid(b.pago_id), String(b.motivo ?? ""))); return { ok: true };
     default: throw falla("VALIDACION", "Acción desconocida.");

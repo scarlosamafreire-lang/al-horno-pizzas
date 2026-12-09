@@ -71,6 +71,11 @@ export function traducirError(e: unknown): unknown {
     mesa_servir: "Para servir en el local se requiere mesa o referencia de servicio.",
     domicilio_direccion: "Un pedido a domicilio requiere dirección de entrega.",
     liquidacion_pedidos_pedido_id_key: "Un pedido ya fue incluido en otra liquidación.",
+    devolucion_excede_vendido: "Se devolverían más unidades de las vendidas en esa línea.",
+    reembolso_excede_pago: "El reembolso supera lo que se cobró con ese pago.",
+    reembolso_pago_no_confirmado: "Solo se reembolsa un pago confirmado.",
+    devoluciones_clave_idempotencia_key: "Solicitud repetida.",
+    revision_cocina_valida: "Versión de cocina no válida.",
   };
   if (err?.constraint && mensajes[err.constraint]) return new ErrorDominio("CONFLICTO", mensajes[err.constraint], { restriccion: err.constraint });
   if (err?.code === "23505") return new ErrorDominio("CONFLICTO", "Registro duplicado.", { restriccion: err.constraint });

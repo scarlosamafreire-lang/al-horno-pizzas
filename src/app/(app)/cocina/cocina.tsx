@@ -9,7 +9,15 @@ import { Boton, BarraCalor, Cargando, Cronometro, ErrorCarga, Icono, InsigniaCan
 import { DetallePedido } from "@/components/pedido";
 
 type P = { id: string; numero: number; canal: string; modalidad: string; estado: string; version: number; mesa: string | null; hora_pactada: string | null; referencia_retiro: string | null; id_externo: string | null; tiempo: Tiempo; impresion_problemas: number;
-  items: { cantidad: number; descripcion: string; extras: { nombre: string }[]; notas: string }[] };
+  items: { cantidad: number; descripcion: string; extras: { nombre: string }[]; notas: string }[];
+  modificacion: { revision: number; motivo: string; cambios: { tipo: "agregado" | "retirado" | "modificado"; descripcion: string; antes?: string; despues?: string }[] } | null };
+
+// Cambios pedidos después de emitir la comanda: tres marcas inconfundibles también sin color (signo + palabra)
+const MARCA_CAMBIO: Record<string, { signo: string; texto: string; clase: string }> = {
+  agregado: { signo: "+", texto: "Agregar", clase: "bg-albahaca text-white" },
+  retirado: { signo: "−", texto: "Retirar", clase: "bg-tomate text-white" },
+  modificado: { signo: "~", texto: "Cambiar", clase: "bg-brasa-viva text-carbon" },
+};
 
 const ICONO_MOD: Record<string, string> = { para_llevar: "bolsa", servir: "mesa", retirar: "mano", domicilio: "moto" };
 
@@ -35,6 +43,11 @@ export function Cocina() {
   const mover = async (p: P, accion: "en_horno" | "listo") => {
     await api(`/api/pedidos/${p.id}/accion`, { accion, version: p.version });
     if (accion === "listo") avisar(`#${p.numero} listo para ${MODALIDAD[p.modalidad].toLowerCase()}.`);
+    await recargar();
+  };
+  const enterado = async (p: P) => {
+    await api(`/api/pedidos/${p.id}/accion`, { accion: "confirmar_modificacion" });
+    avisar(`Cambio del #${p.numero} confirmado.`);
     await recargar();
   };
   if (error && !datos) return <ErrorCarga error={error} reintentar={recargar} />;
@@ -97,6 +110,20 @@ export function Cocina() {
                 <ol aria-label="Estado" className="grid grid-cols-3 gap-1 text-[12px] font-semibold">
                   {[["Preparación", true], ["Horno", horno], ["Listo", false]].map(([t, on], i) => <li key={i} className={`rounded-full text-center py-1 ${on ? (i === 1 ? "bg-brasa-viva text-carbon" : "bg-carbon text-papel") : "bg-harina-2 text-oregano"}`} aria-current={(i === 0 && !horno) || (i === 1 && horno) ? "step" : undefined}>{t as string}</li>)}
                 </ol>
+                {p.modificacion && (
+                  <section role="alert" aria-label={`Pedido ${p.numero} modificado`} className="rounded-[12px] border-[3px] border-carbon bg-papel p-3 flex flex-col gap-2">
+                    <p className="condensada uppercase font-bold text-[18px] flex items-center gap-2"><Icono nombre="alerta" tam={20} className="text-tomate" />Pedido modificado</p>
+                    <ul className={`flex flex-col gap-1.5 ${alta ? "text-[20px]" : "text-[16px]"}`}>
+                      {p.modificacion.cambios.map((c, k) => {
+                        const m = MARCA_CAMBIO[c.tipo] ?? MARCA_CAMBIO.modificado;
+                        return <li key={k} className="flex items-start gap-2"><span className={`num shrink-0 rounded-[8px] px-2 py-0.5 font-bold text-[0.8em] ${m.clase}`}>{m.signo} {m.texto}</span>
+                          <span>{c.descripcion}{c.antes && c.despues ? <span className="block text-[0.85em] text-carbon-2">{c.antes} → {c.despues}</span> : null}</span></li>;
+                      })}
+                    </ul>
+                    {p.modificacion.motivo && <p className="text-[14px] text-carbon-2">Motivo: {p.modificacion.motivo}</p>}
+                    <Boton variante="primario" grande onClick={() => enterado(p)}><Icono nombre="ok" />Enterado</Boton>
+                  </section>
+                )}
                 {(p.hora_pactada || p.referencia_retiro || p.id_externo) && <p className="text-[14px] font-semibold">{[p.hora_pactada && `Para las ${hora(p.hora_pactada)}`, p.referencia_retiro && `Retira ${p.referencia_retiro}`, p.id_externo && `${CANAL[p.canal]} ${p.id_externo}`].filter(Boolean).join(" · ")}</p>}
                 <ul className={`flex flex-col gap-2 leading-snug ${alta ? "text-[22px]" : "text-[18px]"}`}>
                   {p.items.map((i, k) => <li key={k}><span className="num font-bold">{i.cantidad}×</span> {i.descripcion}
@@ -107,7 +134,7 @@ export function Cocina() {
                 {p.impresion_problemas > 0 && <p className="rounded-[10px] bg-tomate-claro text-tomate-2 px-3 py-2 text-[14px] font-semibold flex items-center gap-2"><Icono nombre="impresora" tam={18} />La comanda impresa falló: revisa Impresoras</p>}
                 <div className="grid grid-cols-2 gap-2 mt-auto">
                   {p.estado === "en_preparacion" ? <Boton variante="brasa" grande onClick={() => mover(p, "en_horno")}><Icono nombre="horno" />Al horno</Boton> : <span className="flex items-center justify-center gap-1.5 rounded-[10px] bg-brasa-claro font-semibold text-[#7a2f12] min-h-14"><Icono nombre="llama" />En horno</span>}
-                  <Boton variante="listo" grande onClick={() => mover(p, "listo")}><Icono nombre="ok" />Listo</Boton>
+                  <Boton variante="listo" grande disabled={Boolean(p.modificacion)} title={p.modificacion ? "Confirma primero el cambio del pedido" : undefined} onClick={() => mover(p, "listo")}><Icono nombre="ok" />Listo</Boton>
                 </div>
               </article>
             );
