@@ -142,3 +142,11 @@ Todos se conservan en el remoto, sin cambios:
 - **Plan gratuito de Render:** el servicio se suspende sin tráfico. La primera petición tras la suspensión tarda de 30 a 60 s. El ensayo local no mide ese arranque en frío.
 - **Ensayo no idéntico a Render:** no reproduce la red de Render ni su PostgreSQL gestionado. La versión de PostgreSQL (16), los roles y las variables sí son iguales.
 - **No es producción:** facturación SRI simulada, integraciones apagadas y datos ficticios. Esta versión no está lista para producción comercial.
+
+## Estado del despliegue en Render (verificado el 2026-12-19)
+
+- La API de Render muestra activo el despliegue `dep-dccpg75g1s2s73fcshi0`, con el commit **`4d37398`**, terminado el 2026-12-09 a las 18:05 UTC. Se publicó con «último commit», no con `50f992f`.
+- `4d37398` solo añade documentación y el verificador sobre `50f992f`. El código de la aplicación es idéntico: `git diff 50f992f 4d37398` no muestra cambios en `src`, `db`, `package.json`, `package-lock.json`, `render.yaml` ni en los scripts de arranque. Por eso no se volvió a desplegar.
+- Despliegue anterior, para revertir: `7d66f88`, la v0.2, ahora desactivado. El ensayo demostró que la v0.2 funciona sobre el esquema 005.
+- Auditoría pública posterior: **13 de 13**, con «versión servida: v0.3» (`/api/reportes` y `/api/datos` responden 401 sin sesión). Evidencia: `docs/resultados/ahp004-1/render-publico-despues.json`.
+- Los registros de arranque de ese despliegue ya no están disponibles en Render. La conservación de datos y credenciales en Render se comprobará con la auditoría autenticada, que sigue pendiente de `AHP_CLAVE_PRUEBA`.

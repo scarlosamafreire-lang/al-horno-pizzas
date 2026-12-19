@@ -1,0 +1,68 @@
+{
+ "fecha": "2026-12-19T20:20:48.117Z",
+ "url": "https://al-horno-previa-mnnp.onrender.com",
+ "correctas": 13,
+ "fallas": 0,
+ "filas": [
+  {
+   "comprobacion": "X-Robots-Tag noindex en todas las páginas",
+   "resultado": "correcto",
+   "detalle": "noindex, nofollow, noarchive"
+  },
+  {
+   "comprobacion": "Content-Security-Policy con nonce",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "robots.txt prohíbe rastrear todo",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "meta robots noindex",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "el ingreso no muestra contraseñas ni accesos de demostración",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "HSTS",
+   "resultado": "correcto"
+  },
+  {
+   "comprobacion": "http:// redirige a https://",
+   "resultado": "correcto",
+   "detalle": "301"
+  },
+  {
+   "comprobacion": "webhook whatsapp desactivado (423)",
+   "resultado": "correcto",
+   "detalle": "423"
+  },
+  {
+   "comprobacion": "webhook pedidosya desactivado (423)",
+   "resultado": "correcto",
+   "detalle": "423"
+  },
+  {
+   "comprobacion": "webhook ubereats desactivado (423)",
+   "resultado": "correcto",
+   "detalle": "423"
+  },
+  {
+   "comprobacion": "API sin sesión → 401",
+   "resultado": "correcto",
+   "detalle": "401"
+  },
+  {
+   "comprobacion": "v0.3: reportes y carga de datos exigen sesión",
+   "resultado": "correcto",
+   "detalle": "401/401"
+  },
+  {
+   "comprobacion": "la contraseña del manual NO sirve en la previsualización",
+   "resultado": "correcto",
+   "detalle": "401"
+  }
+ ]
+}
