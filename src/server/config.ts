@@ -19,7 +19,7 @@ export type ConfigNegocio = {
 export const CONFIG_POR_DEFECTO: ConfigNegocio = {
   nombre_comercial: "Al Horno Pizzas",
   tiempo_preparacion_min: 10,
-  tiempo_preparacion_max: 20,
+  tiempo_preparacion_max: 25,
   capacidad_pedidos_simultaneos: 6,
   minutos_extra_por_carga: 5,
   reserva_minutos: 30,

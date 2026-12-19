@@ -5,10 +5,10 @@
 import { useEffect, useState } from "react";
 import { api, useDatos, useAhora, useEstadoVivo } from "@/lib/cliente";
 import { CANAL, MODALIDAD, hora } from "@/lib/etiquetas";
-import { Boton, BarraCalor, Cargando, Cronometro, ErrorCarga, Icono, InsigniaCanal, Vacio, useAvisos, type Tiempo } from "@/components/ui";
+import { Boton, BarraCalor, Cargando, Cronometro, HorasPedido, ErrorCarga, Icono, InsigniaCanal, Vacio, useAvisos, type Tiempo } from "@/components/ui";
 import { DetallePedido } from "@/components/pedido";
 
-type P = { id: string; numero: number; canal: string; modalidad: string; estado: string; version: number; mesa: string | null; hora_pactada: string | null; referencia_retiro: string | null; id_externo: string | null; tiempo: Tiempo; impresion_problemas: number;
+type P = { creado_en: string; comanda_emitida_en: string | null; horno_en: string | null; id: string; numero: number; canal: string; modalidad: string; estado: string; version: number; mesa: string | null; hora_pactada: string | null; referencia_retiro: string | null; id_externo: string | null; tiempo: Tiempo; impresion_problemas: number;
   items: { cantidad: number; descripcion: string; extras: { nombre: string }[]; notas: string }[];
   modificacion: { revision: number; motivo: string; cambios: { tipo: "agregado" | "retirado" | "modificado"; descripcion: string; antes?: string; despues?: string }[] } | null };
 
@@ -130,7 +130,7 @@ export function Cocina() {
                     {i.extras?.length > 0 && <span className="block text-[0.85em] text-carbon-2">+ {i.extras.map((x) => x.nombre).join(", ")}</span>}
                     {i.notas && <span className="block text-[0.85em] font-semibold text-brasa">⚑ {i.notas}</span>}</li>)}
                 </ul>
-                <div className="flex flex-col gap-1.5"><Cronometro tiempo={p.tiempo} ahora={ahora} /><BarraCalor tiempo={p.tiempo} ahora={ahora} /></div>
+                <div className="flex flex-col gap-1.5"><HorasPedido creado={p.creado_en} preparacion={p.comanda_emitida_en} horno={p.horno_en} /><Cronometro tiempo={p.tiempo} ahora={ahora} /><BarraCalor tiempo={p.tiempo} ahora={ahora} /></div>
                 {p.impresion_problemas > 0 && <p className="rounded-[10px] bg-tomate-claro text-tomate-2 px-3 py-2 text-[14px] font-semibold flex items-center gap-2"><Icono nombre="impresora" tam={18} />La comanda impresa falló: revisa Impresoras</p>}
                 <div className="grid grid-cols-2 gap-2 mt-auto">
                   {p.estado === "en_preparacion" ? <Boton variante="brasa" grande onClick={() => mover(p, "en_horno")}><Icono nombre="horno" />Al horno</Boton> : <span className="flex items-center justify-center gap-1.5 rounded-[10px] bg-brasa-claro font-semibold text-[#7a2f12] min-h-14"><Icono nombre="llama" />En horno</span>}

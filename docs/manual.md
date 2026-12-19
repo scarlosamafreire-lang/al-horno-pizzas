@@ -41,7 +41,7 @@ Contraseña común **solo para el equipo local del desarrollador**: `PruebaLocal
 |---|---|---|---|
 | propietaria@demo.alhorno.test | Propietaria | Panel | Todo: recetas, usuarios, configuración, configuración fiscal |
 | admin@demo.alhorno.test | Administración | Panel | Todo salvo recetas (salvo delegación), usuarios, configuración fiscal y general |
-| caja@demo.alhorno.test | Caja | Caja | Vender, cobrar, turnos, verificar transferencias, aceptar plataformas, despachar, facturar, clientes |
+| caja@demo.alhorno.test | Caja | Caja | Vender, cobrar, turnos, verificar transferencias, aceptar plataformas, despachar, facturar, clientes. También la pantalla de **Cocina** (confirmar cambios de pedido, «Al horno», «Listo») y las mermas: en Al Horno cocina no tiene pantalla, solo la impresora de comandas |
 | cocina@demo.alhorno.test | Cocina | Cocina | KDS, mermas, consultar recetas e inventario, reimprimir comanda |
 | despacho@demo.alhorno.test | Despacho | Despacho | Entregar, servir, retirar, despachar y confirmar entrega |
 | consulta@demo.alhorno.test | Consulta | Panel | Solo lectura de panel, pedidos, inventario, recetas, finanzas, clientes y auditoría |
@@ -57,7 +57,7 @@ Capturas actuales (rediseño Fuego & Masa) en `docs/capturas-ahp003/despues/`. L
 | Caja | Cola en vivo agrupada (necesitan a caja, en cocina, listos), filtros por canal/modalidad/estado, turno, arqueo, ingresos/retiros | `03-caja.png`, `32-telefono-caja.png` |
 | Ficha del pedido | Estados independientes, cobro, verificación de transferencia, factura, ticket/precuenta, enlace de seguimiento, impresión, consumo e historial | `20-ficha-pedido.png` |
 | Pedidos | En curso, hoy e historial con búsqueda por número | `04-pedidos.png` |
-| Cocina (KDS) | Comandas con número grande, modalidad y canal destacados, cronómetro 10–20 min, Al horno / Listo | `05-cocina.png`, `30-tablet-cocina.png` |
+| Cocina (KDS) | Comandas con número grande, modalidad y canal destacados, cronómetro 10–25 min (configurable), horas de creación, preparación y horno, Al horno / Listo | `05-cocina.png`, `30-tablet-cocina.png` |
 | Despacho | Cuatro columnas por modalidad con su cierre propio; domicilio exige evidencia | `06-despacho.png` |
 | Tracker | Tablero interno por etapa; enlace público por pedido | `07-tracker.png`, `33-telefono-tracker-publico.png` |
 | Canales | Estado de integraciones, simulador de WhatsApp con bandeja humana, simulador de plataformas y contingencia manual, mapeo, eventos recibidos | `08-canales.png`, `22-…`, `23-…` |

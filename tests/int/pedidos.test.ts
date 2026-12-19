@@ -43,7 +43,7 @@ describe("consumo exacto por fórmula", () => {
     expect(k.length).toBeGreaterThan(5);
     const p = await q1<{ estado: string; comanda_emitida_en: Date; eta_min: number; eta_max: number }>("select * from pedidos where id=$1", [r1.id]);
     expect(p!.estado).toBe("en_preparacion");
-    expect([p!.eta_min, p!.eta_max]).toEqual([10, 20]);
+    expect([p!.eta_min, p!.eta_max]).toEqual([10, 25]);
   });
 
   it("para servir no consume caja (empaque según modalidad) y exige mesa", async () => {

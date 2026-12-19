@@ -23,7 +23,7 @@ export async function listaPedidos(f: FiltroPedidos) {
   if (f.buscar && /^\d{1,9}$/.test(f.buscar)) add("p.numero = ?", Number(f.buscar));
   const filas = await q<Record<string, unknown> & { id: string; comanda_emitida_en: Date | null; eta_min: number | null; eta_max: number | null; estado: string }>(
     `select p.id, p.numero, p.canal, p.modalidad, p.estado, p.estado_pago, p.estado_fiscal, p.cierre, p.mesa, p.referencia_retiro, p.hora_pactada, p.nombre_cliente,
-            p.id_externo, p.ingreso_manual, p.mapeo_incompleto, p.total_centavos, p.creado_en, p.comanda_emitida_en, p.eta_min, p.eta_max, p.listo_en, p.reserva_expira_en, p.version, p.repartidor,
+            p.id_externo, p.ingreso_manual, p.mapeo_incompleto, p.total_centavos, p.creado_en, p.comanda_emitida_en, p.horno_en, p.eta_min, p.eta_max, p.listo_en, p.reserva_expira_en, p.version, p.repartidor,
             (select count(*) from trabajos_impresion t where t.pedido_id = p.id and t.estado in ('error','incierto'))::int impresion_problemas,
             (select count(*) from trabajos_impresion t where t.pedido_id = p.id and t.estado = 'pendiente')::int impresion_pendiente,
             exists (select 1 from pedido_eventos e where e.pedido_id = p.id and e.tipo in ('alerta_stock','alerta_mapeo')) alerta,

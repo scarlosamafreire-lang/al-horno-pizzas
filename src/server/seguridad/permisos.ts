@@ -23,7 +23,10 @@ export const MATRIZ: Record<Rol, readonly Permiso[]> = {
   administracion: TODOS.filter((p) => !["recetas.gestionar", "usuarios.gestionar", "facturacion.configurar", "configuracion.gestionar"].includes(p)),
   caja: ["pos.vender", "pedidos.ver", "pedidos.gestionar", "pedidos.cancelar", "caja.turno", "caja.verificar_transferencias",
     "despacho.operar", "facturacion.emitir", "clientes.ver", "clientes.gestionar", "inventario.ver", "impresion.ver", "impresion.reimprimir", "canales.simular",
-    "devoluciones.registrar"],
+    "devoluciones.registrar",
+    // Al Horno: cocina no tiene pantalla, solo la impresora de comandas. Caja lleva la pantalla de Cocina (confirma los
+    // cambios de pedido, marca «Al horno» y «Listo») y registra las mermas.
+    "cocina.operar", "inventario.mermas"],
   cocina: ["pedidos.ver", "cocina.operar", "inventario.ver", "inventario.mermas", "recetas.ver", "impresion.ver", "impresion.reimprimir"],
   despacho: ["pedidos.ver", "despacho.operar"],
   consulta: ["panel.ver", "pedidos.ver", "inventario.ver", "recetas.ver", "finanzas.ver", "clientes.ver", "auditoria.ver", "reportes.ver"],

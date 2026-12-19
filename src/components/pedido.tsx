@@ -5,13 +5,13 @@ import { useState } from "react";
 import { api, useDatos, useAhora, claveUnica } from "@/lib/cliente";
 import { ACCION_CIERRE, CANAL, COMPROBANTE, IMPRESION, MODALIDAD, cantidad, fechaHora, hora, hoyEc, menos, usd } from "@/lib/etiquetas";
 import { usePuede } from "./marco";
-import { Boton, Campo, Cronometro, BarraCalor, Dialogo, EntradaDolares, Insignia, InsigniaCanal, InsigniaEstado, InsigniaFiscal, InsigniaModalidad, InsigniaPago, Nota, Cargando, ErrorCarga, useAvisos, type Tiempo } from "./ui";
+import { Boton, Campo, Cronometro, HorasPedido, BarraCalor, Dialogo, EntradaDolares, Insignia, InsigniaCanal, InsigniaEstado, InsigniaFiscal, InsigniaModalidad, InsigniaPago, Nota, Cargando, ErrorCarga, useAvisos, type Tiempo } from "./ui";
 
 type Item = { id: string; cantidad: number; descripcion: string; extras: { nombre: string }[]; notas: string; total_centavos: string };
 type Pedido = Record<string, unknown> & {
   id: string; numero: number; canal: string; modalidad: string; estado: string; estado_pago: string; estado_fiscal: string; version: number; total_centavos: string; subtotal_centavos: string;
   descuento_centavos: string; envio_centavos: string; mesa: string | null; nombre_cliente: string | null; cliente_nombre: string | null; cliente_telefono: string | null; direccion_entrega: string | null;
-  referencia_entrega: string | null; referencia_retiro: string | null; hora_pactada: string | null; id_externo: string | null; notas: string | null; comanda_emitida_en: string | null;
+  referencia_entrega: string | null; referencia_retiro: string | null; hora_pactada: string | null; id_externo: string | null; notas: string | null; comanda_emitida_en: string | null; horno_en: string | null; creado_en: string;
   repartidor: string | null; evidencia_entrega: string | null; tiene_tracker: boolean; mapeo_incompleto: boolean; ingreso_manual: boolean; reserva_expira_en: string | null; motivo_cancelacion: string | null;
 };
 type Detalle = {
@@ -121,7 +121,8 @@ function Contenido({ id }: { id: string }) {
           {p.repartidor && <p>Repartidor: {p.repartidor}</p>}
           {p.evidencia_entrega && <p>Evidencia: {p.evidencia_entrega}</p>}
           {p.notas && <p className="text-brasa">Nota: {p.notas}</p>}
-          <p className="text-oregano">Comanda: {p.comanda_emitida_en ? hora(p.comanda_emitida_en) : "sin emitir"}</p>
+          <HorasPedido creado={p.creado_en} preparacion={p.comanda_emitida_en} horno={p.horno_en} />
+          {!p.comanda_emitida_en && <p className="text-oregano">Comanda sin emitir</p>}
         </div>
       </section>
 
@@ -329,6 +330,7 @@ export function TicketPedido({ p, ahora, alAbrir, children }: { p: Record<string
       </div>
       {p.resumen && <p className="text-[15px] leading-snug">{p.resumen}</p>}
       {(p.hora_pactada || p.referencia_retiro || p.id_externo) && <p className="text-[13px] text-carbon-2">{[p.hora_pactada && `Para las ${hora(p.hora_pactada)}`, p.referencia_retiro && `Retira ${p.referencia_retiro}`, p.id_externo && `${CANAL[p.canal]} ${p.id_externo}`].filter(Boolean).join(" · ")}</p>}
+      <HorasPedido creado={p.creado_en as string | null} preparacion={p.comanda_emitida_en as string | null} horno={p.horno_en as string | null} />
       {p.tiempo && ["en_preparacion", "en_horno"].includes(p.estado) && <div><Cronometro tiempo={p.tiempo} ahora={ahora} /><BarraCalor tiempo={p.tiempo} ahora={ahora} /></div>}
       <div className="flex flex-wrap gap-1"><InsigniaEstado estado={p.estado} />{p.estado_pago && <InsigniaPago estado={p.estado_pago} />}
         {(p.impresion_problemas ?? 0) > 0 && <Insignia tono="pomodoro">Impresión con error</Insignia>}{p.alerta && <Insignia tono="pomodoro">Revisar</Insignia>}</div>

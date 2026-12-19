@@ -2,7 +2,7 @@
 // Componentes de interfaz compartidos. Cada botón ejecuta una acción real; mientras trabaja se bloquea
 // (evita dobles cobros o dobles comandas por doble toque) y los errores del servidor se muestran tal cual.
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
-import { CANAL, MODALIDAD, ESTADO, PAGO, FISCAL } from "@/lib/etiquetas";
+import { CANAL, MODALIDAD, ESTADO, PAGO, FISCAL, hora } from "@/lib/etiquetas";
 
 type Tono = "neutro" | "albahaca" | "brasa" | "ambar" | "pomodoro" | "cielo" | "carbon";
 const TONOS: Record<Tono, string> = {
@@ -224,6 +224,17 @@ export function BarraCalor({ tiempo, ahora, activo = true }: { tiempo: Tiempo; a
     </div>
   );
 }
+/** Horas del pedido: creación, paso a preparación (comanda emitida) y entrada al horno. Solo muestra las que ya ocurrieron. */
+export function HorasPedido({ creado, preparacion, horno, className = "" }: { creado?: string | null; preparacion?: string | null; horno?: string | null; className?: string }) {
+  const marcas = ([["Creado", creado], ["Preparación", preparacion], ["Horno", horno]] as const).filter(([, v]) => v);
+  if (!marcas.length) return null;
+  return (
+    <p className={`text-[13px] text-carbon-2 flex flex-wrap gap-x-3 gap-y-0.5 ${className}`} aria-label="Horas del pedido">
+      {marcas.map(([t, v]) => <span key={t}>{t} <time className="num font-semibold text-carbon" dateTime={String(v)}>{hora(v)}</time></span>)}
+    </p>
+  );
+}
+
 export function Cronometro({ tiempo, ahora }: { tiempo: Tiempo; ahora: number }) {
   if (!tiempo) return null;
   const s = Math.max(0, Math.floor((ahora - new Date(tiempo.desde).getTime()) / 1000));
