@@ -102,6 +102,27 @@ describe("AHP-004 §8 importación", () => {
     expect(dup.filas[0].problemas.join(" ")).toMatch(/Ya existe el lote/);
   });
 
+  it("ingredientes adicionales: precio por tamaño (los 4 de la carta), actualización sin duplicar y validaciones", async () => {
+    const tamanos = await q<{ codigo: string; porciones: number; diametro_cm: number }>("select codigo, porciones, diametro_cm from tamanos order by orden");
+    expect(tamanos.map((t) => `${t.codigo}:${t.porciones}:${t.diametro_cm}`)).toEqual(["P:4:16", "PQ:8:27", "M:12:37", "F:16:46"]);
+    const csv = "origen;codigo;nombre;tamano;precio_usd\n" + [["P", "0,35"], ["PQ", "0,75"], ["M", "1,50"], ["F", "2,00"]].map(([t, p]) => `demo;EX-IMP-JAM;Jamón importado;${t};${p}`).join("\n");
+    const v = await vistaPrevia(admin, "extras", csv);
+    expect(v.puede_confirmar, JSON.stringify(v.filas.flatMap((f) => f.problemas))).toBe(true);
+    expect(await cuenta("select count(*) n from extras where codigo='EX-IMP-JAM'")).toBe(0); // la vista previa no guarda
+    expect(await tx((t) => confirmar(t, admin, "extras", csv, v.sha256))).toMatchObject({ extras_creados: 1 });
+    const precios = await q<{ codigo: string; precio_centavos: string }>("select t.codigo, ep.precio_centavos from extra_precios ep join extras e on e.id=ep.extra_id join tamanos t on t.id=ep.tamano_id where e.codigo='EX-IMP-JAM' order by t.orden");
+    expect(precios.map((p) => `${p.codigo}=${p.precio_centavos}`)).toEqual(["P=35", "PQ=75", "M=150", "F=200"]);
+    const cambio = csv.replace("demo;EX-IMP-JAM;Jamón importado;F;2,00", "demo;EX-IMP-JAM;Jamón importado;F;2,25");
+    const v2 = await vistaPrevia(admin, "extras", cambio);
+    expect(v2.filas.every((f) => f.accion === "actualizar")).toBe(true);
+    expect(await tx((t) => confirmar(t, admin, "extras", cambio, v2.sha256))).toMatchObject({ extras_actualizados: 1 });
+    expect(await cuenta("select count(*) n from extras where codigo='EX-IMP-JAM'")).toBe(1);
+    expect(await cuenta("select count(*) n from extra_precios ep join extras e on e.id=ep.extra_id where e.codigo='EX-IMP-JAM' and ep.precio_centavos=225")).toBe(1);
+    const mal = await vistaPrevia(admin, "extras", "origen;codigo;nombre;tamano;precio_usd\ndemo;EX-IMP-X;Malo;XL;1\ndemo;EX-IMP-X;Malo;M;-1\ndemo;EX-IMP-X;Malo;M;1");
+    expect(mal.puede_confirmar).toBe(false);
+    expect(mal.filas.flatMap((f) => f.problemas).join(" ")).toMatch(/Tamaño «XL» no existe[\s\S]*Precio/);
+  });
+
   it("usuarios: contraseña temporal que se muestra una vez, cambio obligatorio y solo correos ficticios en demostración", async () => {
     const real = await vistaPrevia(admin, "usuarios", "origen;email;nombre;rol\ndemo;persona@gmail.com;Alguien;caja");
     expect(real.filas[0].problemas.join(" ")).toMatch(/ficticios/);

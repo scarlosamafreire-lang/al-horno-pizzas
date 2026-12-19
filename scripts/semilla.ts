@@ -53,7 +53,8 @@ export async function sembrar(opciones: { conPedidos?: boolean } = {}) {
     const cat = async (n: string, t: string, o: number) => (await ins(tx, "insert into categorias(nombre,tipo,orden) values ($1,$2,$3) returning id", [n, t, o])).id;
     const cPizza = await cat("Pizzas", "pizza", 1), cComp = await cat("Complementos", "complemento", 2), cBeb = await cat("Bebidas", "bebida", 3);
     const T: Record<string, string> = {};
-    for (const [c, n, p, o] of [["P", "Personal", 4, 1], ["M", "Mediana", 6, 2], ["F", "Familiar", 8, 3]] as const) T[c] = (await ins(tx, "insert into tamanos(codigo,nombre,porciones,orden) values ($1,$2,$3,$4) returning id", [c, n, p, o])).id;
+    // Tamaños de la carta de Al Horno (docs/menu-al-horno.md): porciones y diámetro reales.
+    for (const [c, n, p, d, o] of [["P", "Personal", 4, 16, 1], ["PQ", "Pequeña", 8, 27, 2], ["M", "Mediana", 12, 37, 3], ["F", "Familiar", 16, 46, 4]] as const) T[c] = (await ins(tx, "insert into tamanos(codigo,nombre,porciones,diametro_cm,orden) values ($1,$2,$3,$4,$5) returning id", [c, n, p, d, o])).id;
     const M: Record<string, string> = {};
     for (const [c, n] of [["TRAD", "Tradicional"], ["DELG", "Delgada"]]) M[c] = (await ins(tx, "insert into masas(codigo,nombre) values ($1,$2) returning id", [c, n])).id;
 
@@ -81,6 +82,7 @@ export async function sembrar(opciones: { conPedidos?: boolean } = {}) {
       ["GAS", "Gaseosa 500 ml", "und", "bebida", 24, 96, 55, "240"],
       ["H2O", "Agua embotellada 500 ml", "und", "bebida", 24, 72, 25, "365"],
       ["CJP", "Caja pizza personal", "und", "empaque", 30, 150, 18, null],
+      ["CJQ", "Caja pizza pequeña", "und", "empaque", 30, 150, 21, null],
       ["CJM", "Caja pizza mediana", "und", "empaque", 30, 150, 24, null],
       ["CJF", "Caja pizza familiar", "und", "empaque", 30, 150, 32, null],
       ["BOL", "Bolsa de entrega", "und", "empaque", 30, 200, 6, null],
@@ -103,15 +105,15 @@ export async function sembrar(opciones: { conPedidos?: boolean } = {}) {
     P.H2O = await prod("BB-AGUA500", "Agua 500 ml", "Sin gas.", cBeb, false, false, false, 2);
     // PRECIOS DE DEMOSTRACIÓN (no son precios comerciales de Al Horno)
     const precios: [string, string | null, number][] = [
-      ["MARG", "P", 650], ["MARG", "M", 1050], ["MARG", "F", 1450], ["PEPP", "P", 750], ["PEPP", "M", 1200], ["PEPP", "F", 1650],
-      ["HAWA", "P", 750], ["HAWA", "M", 1200], ["HAWA", "F", 1650], ["VEGE", "P", 700], ["VEGE", "M", 1150], ["VEGE", "F", 1550],
+      ["MARG", "P", 650], ["MARG", "PQ", 850], ["MARG", "M", 1050], ["MARG", "F", 1450], ["PEPP", "P", 750], ["PEPP", "PQ", 950], ["PEPP", "M", 1200], ["PEPP", "F", 1650],
+      ["HAWA", "P", 750], ["HAWA", "PQ", 950], ["HAWA", "M", 1200], ["HAWA", "F", 1650], ["VEGE", "P", 700], ["VEGE", "PQ", 900], ["VEGE", "M", 1150], ["VEGE", "F", 1550],
       ["PAN", null, 350], ["GAS", null, 150], ["H2O", null, 100],
     ];
     for (const [p, t, c] of precios) await tx.query("insert into precios(producto_id,tamano_id,precio_centavos) values ($1,$2,$3)", [P[p], t ? T[t] : null, c]);
     const E: Record<string, string> = {};
     for (const [c, n] of [["EX-QUESO", "Queso extra"], ["EX-PEPP", "Pepperoni extra"], ["EX-CHAMP", "Champiñones extra"]]) E[c] = (await ins(tx, "insert into extras(codigo,nombre) values ($1,$2) returning id", [c, n])).id;
-    for (const [e, p, m, f] of [["EX-QUESO", 100, 150, 200], ["EX-PEPP", 120, 180, 240], ["EX-CHAMP", 80, 120, 160]] as const)
-      for (const [t, v] of [["P", p], ["M", m], ["F", f]] as const) await tx.query("insert into extra_precios values ($1,$2,$3)", [E[e], T[t], v]);
+    for (const [e, p, q, m, f] of [["EX-QUESO", 100, 125, 150, 200], ["EX-PEPP", 120, 150, 180, 240], ["EX-CHAMP", 80, 100, 120, 160]] as const)
+      for (const [t, v] of [["P", p], ["PQ", q], ["M", m], ["F", f]] as const) await tx.query("insert into extra_precios values ($1,$2,$3)", [E[e], T[t], v]);
 
     // Recetas (fórmulas de EJEMPLO para pruebas; las reales las configura la propietaria)
     const receta = async (nombre: string, clase: string, o: { producto?: string; masa?: string; extra?: string; tamano?: string; modalidad?: string }, comps: [string, number, number?][], rend = 1, unidad = "und") => {
@@ -128,24 +130,24 @@ export async function sembrar(opciones: { conPedidos?: boolean } = {}) {
     const SUB: Record<string, string> = {};
     SUB.MASA = await receta("Masa base (subreceta demo)", "subreceta", {}, [["HAR", 600], ["AGU", 360], ["LEV", 10], ["SAL", 12], ["ACE", 18]], 1000, "g");
     SUB.SALSA = await receta("Salsa de tomate base (subreceta demo)", "subreceta", {}, [["TOM", 1000, 3], ["ORE", 5], ["SAL", 6], ["AJO", 10], ["ACE", 20]], 1000, "g");
-    const gramos = { TRAD: { P: 150, M: 250, F: 380 }, DELG: { P: 110, M: 180, F: 280 } } as const;
-    for (const m of ["TRAD", "DELG"] as const) for (const t of ["P", "M", "F"] as const) await receta(`Masa ${m} ${t}`, "masa", { masa: M[m], tamano: T[t] }, [["SUB:MASA", gramos[m][t]]]);
-    const esc = { P: 0.6, M: 1, F: 1.5 } as const;
+    const gramos = { TRAD: { P: 150, PQ: 200, M: 250, F: 380 }, DELG: { P: 110, PQ: 145, M: 180, F: 280 } } as const;
+    for (const m of ["TRAD", "DELG"] as const) for (const t of ["P", "PQ", "M", "F"] as const) await receta(`Masa ${m} ${t}`, "masa", { masa: M[m], tamano: T[t] }, [["SUB:MASA", gramos[m][t]]]);
+    const esc = { P: 0.6, PQ: 0.8, M: 1, F: 1.5 } as const;
     const pizzas: Record<string, [string, number][]> = {
       MARG: [["SUB:SALSA", 80], ["QUE", 150], ["ORE", 1]],
       PEPP: [["SUB:SALSA", 80], ["QUE", 140], ["PEP", 60]],
       HAWA: [["SUB:SALSA", 80], ["QUE", 140], ["JAM", 70], ["PIN", 60]],
       VEGE: [["SUB:SALSA", 80], ["QUE", 120], ["CHA", 50], ["PIM", 30], ["CEB", 30]],
     };
-    for (const [p, comps] of Object.entries(pizzas)) for (const t of ["P", "M", "F"] as const)
+    for (const [p, comps] of Object.entries(pizzas)) for (const t of ["P", "PQ", "M", "F"] as const)
       await receta(`${p} ${t}`, "producto", { producto: P[p], tamano: T[t] }, comps.map(([k, c]) => [k, Math.round(c * esc[t] * 10) / 10]));
     await receta("Pan de ajo", "producto", { producto: P.PAN }, [["BAG", 1], ["MAN", 20], ["AJO", 5]]);
     await receta("Gaseosa", "producto", { producto: P.GAS }, [["GAS", 1]]);
     await receta("Agua", "producto", { producto: P.H2O }, [["H2O", 1]]);
     const extrasRec: Record<string, [string, number]> = { "EX-QUESO": ["QUE", 60], "EX-PEPP": ["PEP", 40], "EX-CHAMP": ["CHA", 40] };
-    for (const [e, [k, c]] of Object.entries(extrasRec)) for (const t of ["P", "M", "F"] as const) await receta(`${e} ${t}`, "extra", { extra: E[e], tamano: T[t] }, [[k, Math.round(c * esc[t])]]);
-    for (const t of ["P", "M", "F"] as const) for (const mod of ["para_llevar", "retirar", "domicilio"]) {
-      const caja = { P: "CJP", M: "CJM", F: "CJF" }[t];
+    for (const [e, [k, c]] of Object.entries(extrasRec)) for (const t of ["P", "PQ", "M", "F"] as const) await receta(`${e} ${t}`, "extra", { extra: E[e], tamano: T[t] }, [[k, Math.round(c * esc[t])]]);
+    for (const t of ["P", "PQ", "M", "F"] as const) for (const mod of ["para_llevar", "retirar", "domicilio"]) {
+      const caja = { P: "CJP", PQ: "CJQ", M: "CJM", F: "CJF" }[t];
       await receta(`Empaque ${t} ${mod}`, "empaque", { tamano: T[t], modalidad: mod }, mod === "domicilio" ? [[caja, 1], ["BOL", 1]] : [[caja, 1]]);
     }
 

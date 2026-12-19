@@ -23,7 +23,7 @@ import { guardarProveedor } from "./compras";
 import { libroXlsx } from "@/lib/exportar/xlsx";
 import { leerXlsx, filasACsv, XlsxInvalido } from "@/lib/exportar/xlsx-leer";
 
-export type TipoImportacion = "menu" | "insumos" | "recetas" | "inventario_inicial" | "proveedores" | "comisiones" | "usuarios";
+export type TipoImportacion = "menu" | "extras" | "insumos" | "recetas" | "inventario_inicial" | "proveedores" | "comisiones" | "usuarios";
 type Col = { clave: string; titulo: string; ayuda: string; requerida?: boolean; lista?: string[] };
 export type FilaPrevia = { fila: number; accion: "crear" | "actualizar" | "sin_cambios" | "error"; clave: string; resumen: string; problemas: string[] };
 type Ctx = { tx?: PoolClient; actor: Actor };
@@ -182,6 +182,49 @@ const SPECS: Record<TipoImportacion, Spec> = {
         if (g.id) actualizados++; else creados++;
       }
       return { productos_creados: creados, productos_actualizados: actualizados, categorias_creadas: categorias };
+    },
+  },
+
+  extras: {
+    titulo: "Ingredientes adicionales", descripcion: "Ingredientes que se agregan a una pizza, con su precio con IVA por tamaño. Un ingrediente existente actualiza su nombre y sus precios; su receta se configura en Recetas.",
+    permisos: ["menu.gestionar"],
+    columnas: [ORIGEN, { clave: "codigo", titulo: "Código", ayuda: "Identifica el ingrediente (ej. EX-JAMON).", requerida: true }, { clave: "nombre", titulo: "Nombre", ayuda: "Nombre en la comanda y en el menú.", requerida: true },
+      { clave: "tamano", titulo: "Tamaño", ayuda: "Código del tamaño (P, PQ, M, F…).", requerida: true }, { clave: "precio_usd", titulo: "Precio con IVA (USD)", ayuda: "Ej. 0,75. Puede ser 0.", requerida: true }],
+    ejemplo: [{ origen: "demo", codigo: "EX-JAMON", nombre: "Jamón", tamano: "M", precio_usd: "1,50" }],
+    async preparar(filas, { tx }) {
+      const tam = new Map((await q<{ id: string; codigo: string }>("select id, codigo from tamanos", [], tx)).map((x) => [x.codigo.toUpperCase(), x.id]));
+      const exist = new Map((await q<{ id: string; codigo: string }>("select id, codigo from extras", [], tx)).map((x) => [x.codigo, x.id]));
+      const grupo = new Map<string, { id: string | null; codigo: string; nombre: string; precios: { tamano_id: string; precio_centavos: number; tam: string }[] }>();
+      const previa: FilaPrevia[] = filas.map((f, i) => {
+        const p: string[] = [], codigo = (f.codigo ?? "").trim().toUpperCase(), nombre = (f.nombre ?? "").trim(), t = (f.tamano ?? "").trim().toUpperCase();
+        if (!CODIGO.test(codigo)) p.push("Código: 2 a 25 letras mayúsculas, números o guiones.");
+        if (nombre.length < 2) p.push("Falta el nombre.");
+        if (!tam.has(t)) p.push(`Tamaño «${t || "(vacío)"}» no existe (${[...tam.keys()].join(", ")}).`);
+        const c = (f.precio_usd ?? "").trim() === "0" ? 0 : aCentavos(f.precio_usd ?? "");
+        if (c == null || c < 0) p.push("Precio con IVA de 0 o más, hasta 2 decimales.");
+        const g = grupo.get(codigo);
+        if (g && g.nombre !== nombre) p.push(`El código ${codigo} aparece con otro nombre («${g.nombre}»).`);
+        if (g?.precios.some((x) => x.tam === t)) p.push(`${codigo} repite el tamaño ${t}.`);
+        if (!p.length) {
+          const x = g ?? { id: exist.get(codigo) ?? null, codigo, nombre, precios: [] };
+          x.precios.push({ tamano_id: tam.get(t)!, precio_centavos: c!, tam: t }); grupo.set(codigo, x);
+        }
+        return { fila: i + 2, clave: `${codigo}·${t}`, problemas: p, accion: p.length ? "error" : exist.has(codigo) ? "actualizar" : "crear", resumen: `${nombre} ${t} · $${f.precio_usd}` };
+      });
+      return { previa, plan: [...grupo.values()] };
+    },
+    async aplicar(tx, actor, plan) {
+      exigir(actor, "menu.gestionar");
+      let creados = 0, actualizados = 0;
+      for (const g of plan as { id: string | null; codigo: string; nombre: string; precios: { tamano_id: string; precio_centavos: number }[] }[]) {
+        const id = (await q1<{ id: string }>(`insert into extras(codigo, nombre, activo) values ($1,$2,true)
+          on conflict (codigo) do update set nombre = excluded.nombre, activo = true returning id`, [g.codigo, g.nombre.slice(0, 80)], tx))!.id;
+        for (const pr of g.precios) await q(`insert into extra_precios(extra_id, tamano_id, precio_centavos) values ($1,$2,$3)
+          on conflict (extra_id, tamano_id) do update set precio_centavos = excluded.precio_centavos`, [id, pr.tamano_id, pr.precio_centavos], tx);
+        await auditar(tx, actor, g.id ? "menu.extra_actualizado" : "menu.extra_creado", "extra", id, { codigo: g.codigo, precios: g.precios });
+        if (g.id) actualizados++; else creados++;
+      }
+      return { extras_creados: creados, extras_actualizados: actualizados };
     },
   },
 
