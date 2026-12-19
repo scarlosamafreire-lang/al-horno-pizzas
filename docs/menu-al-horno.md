@@ -38,11 +38,4 @@ Precios en Personal / Pequeña / Mediana / Familiar.
 | Clásicas | Vegetariana | Pomodoro, mozzarella, cebolla, pimientos, champiñones, aceitunas y tomate | 3,50 / 7,00 / 14,00 / 18,00 |
 | Clásicas | Margarita | Pomodoro, mozzarella suizo, tomate, aceitunas verdes y orégano | 3,00 / 6,00 / 12,00 / 16,00 |
 
-## Diferencias con el sistema actual (v0.3)
-
-| La carta pide | El sistema hoy | Qué hace falta |
-|---|---|---|
-| 4 tamaños: Personal (4), Pequeña (8), Mediana (12) y Familiar (16), con su diámetro | 3 tamaños de demostración: Personal (4), Mediana (6) y Familiar (8). Sin diámetro y sin pantalla para gestionarlos | Gestión de tamaños y migración de los existentes sin alterar pedidos anteriores |
-| «Crea tu pizza» con 2 ingredientes incluidos a elección | No existe el concepto de ingredientes incluidos a elección | Una selección obligatoria de 2 ingredientes, sin cargo, que descuente inventario y salga en la comanda |
-| 16 ingredientes adicionales, con precio según el tamaño | Los extras tienen precio por tamaño, pero solo hay 3 de demostración y no se pueden cargar por archivo | Cargar los 16 y añadir la plantilla de extras |
-| Recetas de cada pizza por tamaño | Recetas ficticias | Gramos por tamaño de cada ingrediente, que debe dar cocina. Sin ellos no hay costo ni disponibilidad reales |
+Los mismos datos, en tabla: `docs/menu-al-horno.csv` (separador «;», ábrelo en Excel).
