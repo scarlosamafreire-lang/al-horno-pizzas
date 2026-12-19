@@ -141,7 +141,7 @@ export function Pos() {
             );
           })}
         </div>
-        <p className="text-[13px] text-oregano mt-4">Menú, precios e ilustraciones de demostración: no son los del negocio ni fotos reales de los productos.</p>
+        <p className="text-[13px] text-oregano mt-4">Las ilustraciones son de referencia, no fotos reales de los productos.</p>
       </div>
       <aside aria-label="Pedido en curso" className="hidden lg:block sticky top-6 self-start max-h-[calc(100dvh-3rem)] overflow-y-auto pr-1">{carrito}</aside>
       <div className="vidrio lg:hidden fixed bottom-14 md:bottom-0 inset-x-0 md:left-56 z-10 p-3 border-t border-linea">
