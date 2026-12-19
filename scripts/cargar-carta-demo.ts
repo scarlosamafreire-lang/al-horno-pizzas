@@ -5,7 +5,7 @@
 //   AHP_CARGAR_CARTA=si npx tsx scripts/cargar-carta-demo.ts                                  (servidor local)
 //   AHP_CARGAR_CARTA=si AHP_URL=https://… AHP_CLAVE_DEMO=… npx tsx scripts/cargar-carta-demo.ts   (previsualización)
 //
-// Nombres, ingredientes, tamaños y precios: los de la carta (los marcados «por confirmar» lo dicen en la descripción).
+// Nombres, ingredientes, tamaños y precios: los de la carta, confirmados por Presidencia.
 // Recetas, gramos, costos de insumos y existencias: de DEMOSTRACIÓN, para que la demo pueda vender. No son las fórmulas ni
 // los costos del negocio: los define la propietaria con cocina antes de operar.
 // Compuertas: AHP_CARGAR_CARTA=si; el servidor debe declararse ambiente de demostración; cuentas @demo.alhorno.test.
@@ -49,15 +49,14 @@ const INSUMOS: [string, string, "g" | "und", "ingrediente" | "empaque", number, 
   ["PICO", "Pico de gallo", "g", "ingrediente", 300, 4], ["NACHO", "Nachos", "g", "ingrediente", 300, 10],
   ["CJQ", "Caja pizza pequeña", "und", "empaque", 30, 0.21],
 ];
-const PC = " (por confirmar)";
 // [código, nombre, categoría, descripción, precios P/PQ/M/F, receta de demostración para la Mediana (gramos)]
 const CARTA: [string, string, string, string, [string, string, string, string], [string, number][]][] = [
   ["PZ-CREA", "Crea tu pizza", "Crea tu pizza", "Incluye queso mozzarella y 2 ingredientes a elección (anótalos en la nota para cocina): jamón, salame, pepperoni, tocino, cheddar, carne, pollo, chorizo, aceitunas, salsa BBQ, maíz dulce, piña, champiñones, pimiento, cebolla o tomate. Ingrediente adicional según el tamaño.", ["3,00", "6,00", "12,00", "16,00"], [["TOM", 80], ["QUE", 150]]],
   ["PZ-AMER", "Americana", "Fusión", "Pomodoro, mozzarella suizo, jamón, pepperoni y tocino.", ["3,25", "6,50", "13,50", "17,50"], [["TOM", 80], ["QUE", 140], ["JAM", 50], ["PEP", 40], ["TOC", 40]]],
   ["PZ-HAWA", "Hawaiana", "Fusión", "Pomodoro, mozzarella suizo, jamón y piña.", ["3,00", "6,00", "12,00", "16,00"], [["TOM", 80], ["QUE", 140], ["JAM", 70], ["PIN", 60]]],
-  ["PZ-MEXI", "Mexicana", "Fusión", "Pomodoro, mozzarella suizo, chili con carne, pico de gallo y nachos." + PC, ["3,50", "7,00", "14,00", "18,00"], [["TOM", 80], ["QUE", 130], ["CHILI", 80], ["PICO", 50], ["NACHO", 30]]],
-  ["PZ-FUGA", "Fugazza", "Fusión", "Pomodoro, mozzarella suizo, tomate, cebolla y orégano." + PC, ["3,00", "6,00", "12,00", "16,00"], [["TOM", 80], ["QUE", 140], ["TOMF", 50], ["CEB", 50], ["ORE", 1]]],
-  ["PZ-POLLOBBQ", "Pollo BBQ", "Especiales", "Pomodoro, mozzarella, cebolla, pollo, champiñones y salsa BBQ. Precio de la Pequeña por confirmar.", ["3,25", "6,50", "13,50", "17,50"], [["TOM", 60], ["QUE", 140], ["CEB", 30], ["POLLO", 80], ["CHA", 40], ["BBQ", 40]]],
+  ["PZ-MEXI", "Mexicana", "Fusión", "Pomodoro, mozzarella suizo, chili con carne, pico de gallo y nachos.", ["3,50", "7,00", "14,00", "18,00"], [["TOM", 80], ["QUE", 130], ["CHILI", 80], ["PICO", 50], ["NACHO", 30]]],
+  ["PZ-FUGA", "Fugazza", "Fusión", "Pomodoro, mozzarella suizo, tomate, cebolla y orégano.", ["3,00", "6,00", "12,00", "16,00"], [["TOM", 80], ["QUE", 140], ["TOMF", 50], ["CEB", 50], ["ORE", 1]]],
+  ["PZ-POLLOBBQ", "Pollo BBQ", "Especiales", "Pomodoro, mozzarella, cebolla, pollo, champiñones y salsa BBQ.", ["3,25", "6,50", "13,50", "17,50"], [["TOM", 60], ["QUE", 140], ["CEB", 30], ["POLLO", 80], ["CHA", 40], ["BBQ", 40]]],
   ["PZ-CARNEBBQ", "Carne BBQ", "Especiales", "Pomodoro, mozzarella, cebolla, carne de res, tocino y salsa BBQ.", ["3,25", "6,50", "13,50", "17,50"], [["TOM", 60], ["QUE", 140], ["CEB", 30], ["CARNE", 80], ["TOC", 40], ["BBQ", 40]]],
   ["PZ-CAMP", "Campestre", "Especiales", "Pomodoro, mozzarella suizo, champiñones, chorizo, pimientos y maíz dulce.", ["3,25", "6,50", "13,50", "17,50"], [["TOM", 80], ["QUE", 130], ["CHA", 40], ["CHOR", 50], ["PIM", 30], ["MAIZ", 40]]],
   ["PZ-SUPR", "Suprema", "Especiales", "Pomodoro, mozzarella, jamón, chorizo, tocino ahumado, cebolla, champiñón, pimientos y topping de queso cheddar.", ["3,75", "7,50", "15,00", "20,00"], [["TOM", 80], ["QUE", 140], ["JAM", 40], ["CHOR", 40], ["TOC", 40], ["CEB", 25], ["CHA", 30], ["PIM", 25], ["CHED", 40]]],

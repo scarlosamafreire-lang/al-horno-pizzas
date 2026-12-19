@@ -2,7 +2,7 @@
 
 Fuente: fotos de la carta impresa enviadas por Presidencia el 2026-12-19. Presidencia confirmó que esta es la información que debe tener el menú del sistema. Precios en USD.
 
-**Por confirmar** con el negocio: los datos marcados con **(?)**, porque en la foto están borrosos; si los precios incluyen IVA; y si hay bebidas o complementos (no aparecen en la carta).
+Presidencia confirmó también la Mexicana, la Fugazza y el precio de la Pequeña de la Pollo BBQ (2026-12-19). **Por confirmar** con el negocio: si los precios incluyen IVA y si hay bebidas o complementos (no aparecen en la carta).
 
 ## Tamaños
 
@@ -27,9 +27,9 @@ Precios en Personal / Pequeña / Mediana / Familiar.
 |---|---|---|---|
 | Fusión | Americana | Pomodoro, mozzarella suizo, jamón, pepperoni y tocino | 3,25 / 6,50 / 13,50 / 17,50 |
 | Fusión | Hawaiana | Pomodoro, mozzarella suizo, jamón y piña | 3,00 / 6,00 / 12,00 / 16,00 |
-| Fusión | Mexicana | Pomodoro, mozzarella suizo, chili con carne, pico de gallo y nachos **(?)** | 3,50 / 7,00 / 14,00 / 18,00 **(?)** |
-| Fusión | Fugazza **(?)** | Pomodoro, mozzarella suizo, tomate, cebolla y orégano **(?)** | 3,00 / 6,00 / 12,00 / 16,00 **(?)** |
-| Especiales | Pollo BBQ | Pomodoro, mozzarella, cebolla, pollo, champiñones y salsa BBQ | 3,25 / 6,50 **(?)** / 13,50 / 17,50 |
+| Fusión | Mexicana | Pomodoro, mozzarella suizo, chili con carne, pico de gallo y nachos | 3,50 / 7,00 / 14,00 / 18,00 |
+| Fusión | Fugazza | Pomodoro, mozzarella suizo, tomate, cebolla y orégano | 3,00 / 6,00 / 12,00 / 16,00 |
+| Especiales | Pollo BBQ | Pomodoro, mozzarella, cebolla, pollo, champiñones y salsa BBQ | 3,25 / 6,50 / 13,50 / 17,50 |
 | Especiales | Carne BBQ | Pomodoro, mozzarella, cebolla, carne de res, tocino y salsa BBQ | 3,25 / 6,50 / 13,50 / 17,50 |
 | Especiales | Campestre | Pomodoro, mozzarella suizo, champiñones, chorizo, pimientos y maíz dulce | 3,25 / 6,50 / 13,50 / 17,50 |
 | Especiales | Suprema | Pomodoro, mozzarella, jamón, chorizo, tocino ahumado, cebolla, champiñón, pimientos y topping de queso cheddar | 3,75 / 7,50 / 15,00 / 20,00 |

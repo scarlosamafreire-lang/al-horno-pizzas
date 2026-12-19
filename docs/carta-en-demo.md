@@ -6,7 +6,7 @@ URL: https://al-horno-previa-mnnp.onrender.com. Código desplegado: `ad3d5e2`, e
 
 - **Menú de la carta** (`docs/menu-al-horno.md`) en sus categorías: Crea tu pizza, Fusión, Especiales y Clásicas.
   - Son 13 pizzas en 4 tamaños: Personal (4 porciones, 16 cm), Pequeña (8, 27 cm), Mediana (12, 37 cm) y Familiar (16, 46 cm). Los precios son los de la carta.
-  - La Mexicana, la Fugazza y el precio de la Pequeña de la Pollo BBQ dicen «por confirmar» en su descripción.
+  - Presidencia confirmó todos los nombres, ingredientes y precios.
 - **16 ingredientes adicionales** con el precio de la carta: $0,35, $0,75, $1,50 o $2,00, según el tamaño.
 - **«Crea tu pizza»:** los 2 ingredientes incluidos se escriben en la nota para cocina. El sistema todavía no los descuenta del inventario; los ingredientes adicionales sí se descuentan.
 - **Caja tiene la pantalla de Cocina**, porque cocina solo tiene la impresora de comandas. Desde ahí confirma los cambios de pedido, marca «Al horno» y «Listo» y registra las mermas.
