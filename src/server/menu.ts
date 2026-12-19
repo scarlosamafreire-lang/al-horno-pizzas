@@ -7,10 +7,13 @@ import { existenciasLibres, unidadesPosibles } from "./inventario";
 import { formulaUnidad, costoConsumo, type CacheRecetas } from "./recetas";
 import type { Actor } from "./seguridad/permisos";
 
+/** Pizzas primero (es una pizzería), luego combos, complementos y bebidas; dentro de cada tipo, el orden configurado. */
+export const ORDEN_CATEGORIAS = "case c.tipo when 'pizza' then 0 when 'combo' then 1 when 'complemento' then 2 else 3 end, c.orden";
+
 export async function catalogoConDisponibilidad(tx?: Tx) {
   const productos = await q<{ id: string; codigo: string; nombre: string; descripcion: string; categoria: string; categoria_tipo: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; iva_codigo: string }>(
     `select p.id, p.codigo, p.nombre, p.descripcion, c.nombre categoria, c.tipo categoria_tipo, p.usa_tamano, p.usa_masa, p.admite_extras, p.activo, p.iva_codigo
-     from productos p join categorias c on c.id=p.categoria_id order by c.orden, p.orden, p.nombre`, [], tx);
+     from productos p join categorias c on c.id=p.categoria_id order by ${ORDEN_CATEGORIAS}, p.orden, p.nombre`, [], tx);
   const precios = await q<{ producto_id: string; tamano_id: string | null; precio_centavos: string }>("select producto_id, tamano_id, precio_centavos from precios", [], tx);
   const tamanos = await q<{ id: string; codigo: string; nombre: string; porciones: number }>("select * from tamanos order by orden", [], tx);
   const masas = await q<{ id: string; codigo: string; nombre: string; activa: boolean }>("select * from masas order by codigo", [], tx);
