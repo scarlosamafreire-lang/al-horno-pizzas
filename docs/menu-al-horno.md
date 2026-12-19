@@ -1,8 +1,8 @@
 # Menú real de Al Horno Pizzas
 
-Fuente: fotos de la carta impresa enviadas por Presidencia el 2026-12-19. Presidencia confirmó que esta es la información que debe tener el menú del sistema. Precios en USD.
+Fuente: fotos de la carta impresa enviadas por Presidencia el 2026-12-19. Presidencia confirmó que esta es la información que debe tener el menú del sistema. Precios en USD, con IVA incluido.
 
-Presidencia confirmó también la Mexicana, la Fugazza y el precio de la Pequeña de la Pollo BBQ (2026-12-19). **Por confirmar** con el negocio: si los precios incluyen IVA y si hay bebidas o complementos (no aparecen en la carta).
+Presidencia confirmó también la Mexicana, la Fugazza y el precio de la Pequeña de la Pollo BBQ (2026-12-19). **Los precios incluyen IVA** (confirmado por Presidencia el 2026-12-19). El menú de bebidas se definirá más adelante.
 
 ## Tamaños
 

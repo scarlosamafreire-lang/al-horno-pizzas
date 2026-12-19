@@ -5,7 +5,7 @@ URL: https://al-horno-previa-mnnp.onrender.com. Código desplegado: `ad3d5e2`, e
 ## Qué tiene la demo
 
 - **Menú de la carta** (`docs/menu-al-horno.md`) en sus categorías: Crea tu pizza, Fusión, Especiales y Clásicas.
-  - Son 13 pizzas en 4 tamaños: Personal (4 porciones, 16 cm), Pequeña (8, 27 cm), Mediana (12, 37 cm) y Familiar (16, 46 cm). Los precios son los de la carta.
+  - Son 13 pizzas en 4 tamaños: Personal (4 porciones, 16 cm), Pequeña (8, 27 cm), Mediana (12, 37 cm) y Familiar (16, 46 cm). Los precios son los de la carta, con IVA incluido.
   - Presidencia confirmó todos los nombres, ingredientes y precios.
 - **16 ingredientes adicionales** con el precio de la carta: $0,35, $0,75, $1,50 o $2,00, según el tamaño.
 - **«Crea tu pizza»:** los 2 ingredientes incluidos se escriben en la nota para cocina. El sistema todavía no los descuenta del inventario; los ingredientes adicionales sí se descuentan.
@@ -18,7 +18,7 @@ URL: https://al-horno-previa-mnnp.onrender.com. Código desplegado: `ad3d5e2`, e
 - Las recetas y los gramos de cada pizza, ingrediente, masa y empaque son ficticios. Sirven para que la demo pueda vender y descontar inventario.
 - Los costos de los insumos y las existencias también son ficticios.
 - Las fórmulas reales las define la propietaria con cocina.
-- Los complementos (Pan de ajo) y las bebidas (gaseosa y agua) son de demostración: la carta no los incluye.
+- Los complementos (Pan de ajo) y las bebidas (gaseosa y agua) son de demostración: el menú de bebidas se definirá más adelante.
 - La Pepperoni de demostración quedó desactivada, no borrada, porque no está en la carta.
 - El extra «Queso extra» de demostración sigue activo.
 
