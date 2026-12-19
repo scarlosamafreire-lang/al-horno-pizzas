@@ -82,8 +82,16 @@ async function cabeceras() {
   const v03 = rep === 401 && dat === 401;
   console.log(`· versión servida: ${v03 ? "v0.3 (AHP-004)" : rep === 404 ? "v0.2 (anterior a AHP-004)" : "indeterminada"} — /api/reportes ${rep}, /api/datos ${dat}`);
   if (v03) anota("v0.3: reportes y carga de datos exigen sesión", true, `${rep}/${dat}`);
-  const malo = (await fetch(BASE + "/api/sesion", { method: "POST", headers: { ...H, origin: BASE }, body: JSON.stringify({ email: "caja@demo.alhorno.test", clave: "PruebaLocal-2026" }) })).status;
-  anota("la contraseña del manual NO sirve en la previsualización", malo !== 200, String(malo));
+  // Cada intento fallido suma al contador de la cuenta, que se bloquea 15 min al quinto fallo, y solo un ingreso
+  // correcto lo pone a cero. Sin la clave real no se puede compensar: el intento se omite para no bloquear «caja».
+  if (CLAVE) {
+    const intento = (clave: string) => fetch(BASE + "/api/sesion", { method: "POST", headers: { ...H, origin: BASE }, body: JSON.stringify({ email: "caja@demo.alhorno.test", clave }) });
+    const malo = (await intento("PruebaLocal-2026")).status;
+    const bueno = (await intento(CLAVE)).status; // pone a cero el contador de fallos
+    anota("la contraseña del manual NO sirve en la previsualización", malo === 401, `${malo}; ingreso correcto después: ${bueno}`);
+  } else {
+    anota("la contraseña del manual NO sirve en la previsualización", null, "se omite sin AHP_CLAVE_PRUEBA para no sumar fallos a la cuenta de caja");
+  }
 }
 
 async function secciones(b: Browser) {
