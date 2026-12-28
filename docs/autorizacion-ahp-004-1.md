@@ -150,3 +150,24 @@ Todos se conservan en el remoto, sin cambios:
 - Despliegue anterior, para revertir: `7d66f88`, la v0.2, ahora desactivado. El ensayo demostró que la v0.2 funciona sobre el esquema 005.
 - Auditoría pública posterior: **13 de 13**, con «versión servida: v0.3» (`/api/reportes` y `/api/datos` responden 401 sin sesión). Evidencia: `docs/resultados/ahp004-1/render-publico-despues.json`.
 - Los registros de arranque de ese despliegue ya no están disponibles en Render. La conservación de datos y credenciales en Render se comprobará con la auditoría autenticada, que sigue pendiente de `AHP_CLAVE_PRUEBA`.
+
+## Auditoría autenticada en Render (disposición 6), 2026-12-28
+
+- **Clave:** la contraseña de las cuentas ficticias (`AHP_CLAVE_DEMO`) se leyó de Render con la clave de API de la sesión. Se pasó al verificador como `AHP_CLAVE_PRUEBA` solo durante la ejecución y no quedó guardada en el repositorio, en la configuración del entorno ni en la evidencia (se comprobó buscándola en los archivos).
+- **Resultado: 39 de 39 comprobaciones correctas** contra https://al-horno-previa-mnnp.onrender.com, con el código `ad3d5e2` y la carta real cargada. Cubre:
+  - las 21 secciones con los 6 roles (caja ve ahora 11 secciones, Cocina incluida);
+  - los 18 reportes con exportación a Excel y PDF;
+  - la edición de pedidos con versiones y saldo;
+  - el inventario, que solo descuenta lo agregado;
+  - Cocina: «Listo» bloqueado hasta «Enterado»;
+  - las devoluciones con tope e idempotencia;
+  - la conciliación de caja;
+  - el circuito completo y el Tracker;
+  - la factura solo simulada y las integraciones apagadas.
+- **Evidencia:** `docs/resultados/auditoria-render/render-autenticado.json` y 36 capturas en `docs/capturas/auditoria-render/`.
+- **Incidencias durante la auditoría:**
+  1. El primer intento se agotó en 30 segundos mientras el servicio gratuito arrancaba en frío.
+  2. Faltó mozzarella vigente, porque las ventas de prueba de la carta la consumieron: el sistema bloqueó la venta, como debe. Se repusieron existencias de demostración y el cargador ahora descuenta lo reservado.
+  3. El verificador tenía una carrera tras pulsar «Enterado» que solo se nota con la latencia de Render. Ahora espera a que desaparezca el aviso.
+
+  Ninguna de las tres fue un fallo de la aplicación.

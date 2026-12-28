@@ -95,12 +95,13 @@ const MASA_PQ: Record<string, number> = { Tradicional: 200, Delgada: 145 }; // g
   paso(`insumos de la carta: ${await importar("insumos", csv("origen;codigo;nombre;unidad;tipo;stock_minimo;costo_usd", INSUMOS.map(([c, n, u, t, m, k]) => ["demo", c, n, u, t, m, String(k).replace(".", ",")])))}`);
 
   // 2. Existencias de demostración: repone lo que no tenga lotes vigentes suficientes
-  const inv = await prop<{ insumos: { id: string; codigo: string; unidad: string; costo_promedio: string | null }[]; lotes: { insumo_id: string; disponible: string; caduca_en: string | null }[] }>("/api/inventario");
+  const inv = await prop<{ insumos: { id: string; codigo: string; unidad: string; costo_promedio: string | null; libre: string | null }[]; lotes: { insumo_id: string; disponible: string; caduca_en: string | null }[] }>("/api/inventario");
   const hoy = new Date().toISOString().slice(0, 10);
   const caduca = new Date(Date.now() + 45 * 86_400_000).toISOString().slice(0, 10);
   let repuestos = 0;
   for (const i of inv.insumos) {
-    const vig = inv.lotes.filter((l) => l.insumo_id === i.id && (!l.caduca_en || String(l.caduca_en).slice(0, 10) > hoy)).reduce((s, l) => s + Number(l.disponible), 0);
+    const vigentes = inv.lotes.filter((l) => l.insumo_id === i.id && (!l.caduca_en || String(l.caduca_en).slice(0, 10) > hoy)).reduce((s, l) => s + Number(l.disponible), 0);
+    const vig = Math.min(vigentes, Number(i.libre ?? vigentes)); // descuenta lo reservado por pedidos en curso
     const objetivo = i.unidad === "und" ? 150 : 20000;
     if (vig >= objetivo / 2) continue;
     await prop("/api/inventario", { accion: "ajuste", insumo_id: i.id, cantidad: objetivo, sentido: "entrada", motivo: "Existencias de demostración para la carta (ficticias)", caduca_en: i.unidad === "und" ? null : caduca });

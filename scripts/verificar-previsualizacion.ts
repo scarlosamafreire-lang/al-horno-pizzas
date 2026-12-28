@@ -248,8 +248,12 @@ async function ahp004(b: Browser) {
   const aviso = await tarjeta.getByRole("alert").filter({ hasText: /Pedido modificado/i }).waitFor({ timeout: 15_000 }).then(() => true, () => false);
   anota("KDS: aviso «Pedido modificado» visible en cocina", aviso);
   await captura(p, "previa-1440-cocina-modificacion");
-  if (aviso) await tarjeta.getByRole("button", { name: "Enterado" }).click();
-  await tarjeta.getByRole("button", { name: "Listo" }).waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
+  // «Listo» ya está visible antes de confirmar: hay que esperar a que la confirmación se guarde, es decir, a que el aviso
+  // desaparezca de la tarjeta. Si no, con la latencia de Render el navegador se cerraba antes de enviar «Enterado».
+  if (aviso) {
+    await tarjeta.getByRole("button", { name: "Enterado" }).click();
+    await tarjeta.getByRole("alert").filter({ hasText: /Pedido modificado/i }).waitFor({ state: "detached", timeout: 20_000 }).catch(() => {});
+  }
   await ctx.close();
   await ok(cocina, "post", `/api/pedidos/${r.id}/accion`, { accion: "listo" });
   anota("cocina: tras «Enterado» el pedido pasa a listo", true);
