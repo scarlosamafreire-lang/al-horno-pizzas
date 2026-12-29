@@ -60,7 +60,7 @@ const INSUMOS: [string, string, "g" | "und", "ingrediente" | "empaque", number, 
 ];
 // [código, nombre, categoría, descripción, precios P/PQ/M/F, receta de demostración para la Mediana (gramos)]
 const CARTA: [string, string, string, string, [string, string, string, string], [string, number][]][] = [
-  ["PZ-CREA", "Crea tu pizza", "Crea tu pizza", "Incluye queso mozzarella y 2 ingredientes a elección (anótalos en la nota para cocina): jamón, salame, pepperoni, tocino, cheddar, carne, pollo, chorizo, aceitunas, salsa BBQ, maíz dulce, piña, champiñones, pimiento, cebolla o tomate. Ingrediente adicional según el tamaño.", ["3,00", "6,00", "12,00", "16,00"], [["TOM", 80], ["QUE", 150]]],
+  ["PZ-CREA", "Crea tu pizza", "Crea tu pizza", "Incluye queso mozzarella y 2 ingredientes a elección (jamón, salame, pepperoni, tocino, cheddar, carne, pollo, chorizo, aceitunas, salsa BBQ, maíz dulce, piña, champiñones, pimiento, cebolla o tomate). Cada ingrediente adicional se cobra según el tamaño.", ["3,00", "6,00", "12,00", "16,00"], [["TOM", 80], ["QUE", 150]]],
   ["PZ-AMER", "Americana", "Fusión", "Pomodoro, mozzarella suizo, jamón, pepperoni y tocino.", ["3,25", "6,50", "13,50", "17,50"], [["TOM", 80], ["QUE", 140], ["JAM", 50], ["PEP", 40], ["TOC", 40]]],
   ["PZ-HAWA", "Hawaiana", "Fusión", "Pomodoro, mozzarella suizo, jamón y piña.", ["3,00", "6,00", "12,00", "16,00"], [["TOM", 80], ["QUE", 140], ["JAM", 70], ["PIN", 60]]],
   ["PZ-MEXI", "Mexicana", "Fusión", "Pomodoro, mozzarella suizo, chili con carne, pico de gallo y nachos.", ["3,50", "7,00", "14,00", "18,00"], [["TOM", 80], ["QUE", 130], ["CHILI", 80], ["PICO", 50], ["NACHO", 30]]],
@@ -123,8 +123,8 @@ const MASA_PQ: Record<string, number> = { Tradicional: 200, Delgada: 145 }; // g
   paso(`existencias de demostración repuestas en ${repuestos} insumo(s)`);
 
   // 3. Menú de la carta en los 4 tamaños
-  paso(`menú: ${await importar("menu", csv("origen;codigo;nombre;categoria;tipo_categoria;descripcion;tamano;precio_usd;usa_masa;admite_extras",
-    CARTA.flatMap(([c, n, cat, d]) => TAM.map((t) => { const pr = LISTA.pizzas[c]?.[t]; if (!pr) throw new Error(`Contífico no tiene precio de ${c} ${t}.`); return ["demo", c, n, cat, "pizza", d, t, usdTxt(pr.precio_centavos), "si", "si"]; }))))}`);
+  paso(`menú: ${await importar("menu", csv("origen;codigo;nombre;categoria;tipo_categoria;descripcion;tamano;precio_usd;usa_masa;admite_extras;ingredientes_incluidos",
+    CARTA.flatMap(([c, n, cat, d]) => TAM.map((t) => { const pr = LISTA.pizzas[c]?.[t]; if (!pr) throw new Error(`Contífico no tiene precio de ${c} ${t}.`); return ["demo", c, n, cat, "pizza", d, t, usdTxt(pr.precio_centavos), "si", "si", c === "PZ-CREA" ? 2 : 0]; }))))}`);
 
   // 3b. Bebidas, complementos, cajas cobradas y domicilio de Contífico (producto de precio único; código auxiliar = código Contífico)
   paso(`bebidas, complementos, cajas y domicilio: ${await importar("menu", csv("origen;codigo;nombre;categoria;tipo_categoria;descripcion;tamano;precio_usd;usa_masa;admite_extras;codigo_auxiliar;unidad;iva;mostrar_pos;sin_inventario",
@@ -132,7 +132,8 @@ const MASA_PQ: Record<string, number> = { Tradicional: 200, Delgada: 145 }; // g
       o.codigo_contifico, o.tipo_categoria === "bebida" ? "botella" : o.sin_inventario ? "servicio" : "unidad", o.iva, "si", o.sin_inventario ? "si" : "no"])))}`);
 
   // 4. Ingredientes adicionales con el precio de Contífico por tamaño
-  paso(`ingredientes adicionales: ${await importar("extras", csv("origen;codigo;nombre;tamano;precio_usd", EXTRAS.flatMap(([c, n]) => TAM.map((t) => ["demo", c, n, t, PRECIO_EXTRA[t]]))))}`);
+  paso(`ingredientes adicionales: ${await importar("extras", csv("origen;codigo;nombre;tamano;precio_usd;activo", [...EXTRAS.flatMap(([c, n]) => TAM.map((t) => ["demo", c, n, t, PRECIO_EXTRA[t], "si"])),
+    ...TAM.map((t) => ["demo", "EX-QUESO", "Queso extra", t, PRECIO_EXTRA[t], "no"])]))}`); // «Queso extra» es de demostración: no está en la carta
 
   // 5. Recetas de demostración de las pizzas (entran como borrador por la carga de datos y se aprueban abajo)
   paso(`recetas de las pizzas (borrador): ${await importar("recetas", csv("origen;producto_codigo;tamano;insumo_codigo;cantidad;merma_pct",

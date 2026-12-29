@@ -88,12 +88,12 @@ export async function crearFactura(tx: Tx, actor: Actor, pedidoId: string, compr
   const vigente = await q1<{ id: string }>("select id from comprobantes where pedido_id=$1 and cod_doc='01' and estado not in ('devuelto','no_autorizado','anulado_nc')", [pedidoId], tx);
   if (vigente) throw falla("CONFLICTO", "El pedido ya tiene una factura vigente (reimprime su RIDE, no emitas otra).");
   const comp = validarComprador(comprador, Number(p.total_centavos));
-  const items = await q<{ descripcion: string; cantidad: number; total_centavos: string; iva_codigo: string; codigo: string; extras: { nombre: string }[] }>(
+  const items = await q<{ descripcion: string; cantidad: number; total_centavos: string; iva_codigo: string; codigo: string; extras: { nombre: string; incluido?: boolean }[] }>(
     "select i.descripcion, i.cantidad, i.total_centavos, i.iva_codigo, pr.codigo, i.extras from pedido_items i join productos pr on pr.id = i.producto_id where i.pedido_id=$1 order by i.id", [pedidoId], tx);
   if (!items.length) throw falla("ESTADO", "El pedido no tiene líneas facturables.");
   const descuentos: number[] = share(Number(p.descuento_centavos), items.map((i) => Number(i.total_centavos)));
   const lineas = items.map((i, k) => ({
-    code: i.codigo, description: [i.descripcion, ...(i.extras ?? []).map((e) => `+${e.nombre}`)].join(" ").slice(0, 300),
+    code: i.codigo, description: [i.descripcion, ...(i.extras ?? []).filter((e) => !e.incluido).map((e) => `+${e.nombre}`)].join(" ").slice(0, 300),
     quantity: i.cantidad, gross: Number(i.total_centavos) / 100, discount: descuentos[k] / 100, ivaCode: i.iva_codigo,
   }));
   if (Number(p.envio_centavos) > 0) lineas.push({ code: "SRV-ENVIO", description: "Servicio de entrega a domicilio", quantity: 1, gross: Number(p.envio_centavos) / 100, discount: 0, ivaCode: cfg.iva_envio });

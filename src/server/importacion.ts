@@ -137,13 +137,14 @@ const SPECS: Record<TipoImportacion, Spec> = {
       { clave: "codigo_auxiliar", titulo: "Código auxiliar", ayuda: "Opcional: el código en Contífico u otro sistema." }, { clave: "unidad", titulo: "Unidad", ayuda: "Opcional: unidad, porción, botella… Vacío = unidad." },
       { clave: "iva", titulo: "IVA", ayuda: "Opcional: 15, 0, 5, 8, 13, no objeto o exento. Vacío = 15.", lista: ["15", "0", "5", "8", "13", "no objeto", "exento"] },
       { clave: "mostrar_pos", titulo: "Se muestra en Vender", ayuda: "Opcional: si / no. Vacío = si.", lista: ["si", "no"] },
-      { clave: "sin_inventario", titulo: "No descuenta inventario", ayuda: "Opcional: si para servicios o cargos (domicilio, caja cobrada). Vacío = no.", lista: ["si", "no"] }],
+      { clave: "sin_inventario", titulo: "No descuenta inventario", ayuda: "Opcional: si para servicios o cargos (domicilio, caja cobrada). Vacío = no.", lista: ["si", "no"] },
+      { clave: "ingredientes_incluidos", titulo: "Ingredientes incluidos", ayuda: "Opcional: cuántos ingredientes a elección incluye el precio (0 a 4). Vacío = 0." }],
     ejemplo: [{ origen: "demo", codigo: "PZ-MARG", nombre: "Margarita", categoria: "Pizzas", tipo_categoria: "pizza", descripcion: "Salsa de tomate, mozzarella y albahaca", tamano: "M", precio_usd: "10,50", usa_masa: "si", admite_extras: "si" }],
     async preparar(filas, { tx }) {
       const tam = new Map((await q<{ id: string; codigo: string }>("select id, codigo from tamanos", [], tx)).map((x) => [x.codigo.toUpperCase(), x.id]));
       const prods = new Map((await q<{ id: string; codigo: string; nombre: string }>("select id, codigo, nombre from productos", [], tx)).map((x) => [x.codigo, x]));
       const cats = new Map((await q<{ id: string; nombre: string; tipo: string }>("select id, nombre, tipo from categorias", [], tx)).map((x) => [x.nombre.toLowerCase(), x]));
-      const grupo = new Map<string, { codigo: string; nombre: string; descripcion: string; categoria: string; tipo: string; usa_masa: boolean; admite_extras: boolean; codigo_auxiliar: string | null; unidad: string; iva_codigo: string; mostrar_pos: boolean; sin_inventario: boolean; precios: { tamano_id: string | null; precio_centavos: number; tam: string }[]; filas: number[] }>();
+      const grupo = new Map<string, { codigo: string; nombre: string; descripcion: string; categoria: string; tipo: string; usa_masa: boolean; admite_extras: boolean; codigo_auxiliar: string | null; unidad: string; iva_codigo: string; mostrar_pos: boolean; sin_inventario: boolean; ingredientes_incluidos: number; precios: { tamano_id: string | null; precio_centavos: number; tam: string }[]; filas: number[] }>();
       const problemasPorFila = new Map<number, string[]>();
       filas.forEach((f, i) => {
         const n = i + 2, p: string[] = [], codigo = (f.codigo ?? "").trim().toUpperCase();
@@ -162,6 +163,8 @@ const SPECS: Record<TipoImportacion, Spec> = {
         if (!iva) p.push("IVA: 15, 0, 5, 8, 13, no objeto o exento.");
         const mp = (f.mostrar_pos ?? "").trim() === "" ? true : siNo(f.mostrar_pos); if (mp == null) p.push("Se muestra en Vender: si o no.");
         const si_ = (f.sin_inventario ?? "").trim() === "" ? false : siNo(f.sin_inventario); if (si_ == null) p.push("No descuenta inventario: si o no.");
+        const inclTxt = (f.ingredientes_incluidos ?? "").trim(), incl = inclTxt === "" ? 0 : Number(inclTxt);
+        if (!Number.isInteger(incl) || incl < 0 || incl > 4) p.push("Ingredientes incluidos: de 0 a 4.");
         const aux = (f.codigo_auxiliar ?? "").trim() || null; if (aux && aux.length > 40) p.push("Código auxiliar: hasta 40 caracteres.");
         const g = grupo.get(codigo);
         if (g) {
@@ -171,7 +174,7 @@ const SPECS: Record<TipoImportacion, Spec> = {
         }
         problemasPorFila.set(n, p);
         if (!p.length) {
-          const x = g ?? { codigo, nombre: f.nombre.trim(), descripcion: (f.descripcion ?? "").trim(), categoria: f.categoria.trim(), tipo: f.tipo_categoria, usa_masa: um!, admite_extras: ae!, codigo_auxiliar: aux, unidad: ((f.unidad ?? "").trim().toLowerCase() || "unidad").slice(0, 30), iva_codigo: iva!, mostrar_pos: mp!, sin_inventario: si_!, precios: [], filas: [] };
+          const x = g ?? { codigo, nombre: f.nombre.trim(), descripcion: (f.descripcion ?? "").trim(), categoria: f.categoria.trim(), tipo: f.tipo_categoria, usa_masa: um!, admite_extras: ae!, codigo_auxiliar: aux, unidad: ((f.unidad ?? "").trim().toLowerCase() || "unidad").slice(0, 30), iva_codigo: iva!, mostrar_pos: mp!, sin_inventario: si_!, ingredientes_incluidos: incl, precios: [], filas: [] };
           x.precios.push({ tamano_id: t ? tam.get(t)! : null, precio_centavos: c!, tam: t || "ÚNICO" }); x.filas.push(n);
           grupo.set(codigo, x);
         }
@@ -185,10 +188,10 @@ const SPECS: Record<TipoImportacion, Spec> = {
     },
     async aplicar(tx, actor, plan) {
       let creados = 0, actualizados = 0, categorias = 0;
-      for (const g of plan as { id: string | null; codigo: string; nombre: string; descripcion: string; categoria: string; categoria_id: string | null; tipo: string; usa_masa: boolean; admite_extras: boolean; codigo_auxiliar: string | null; unidad: string; iva_codigo: string; mostrar_pos: boolean; sin_inventario: boolean; precios: { tamano_id: string | null; precio_centavos: number }[] }[]) {
+      for (const g of plan as { id: string | null; codigo: string; nombre: string; descripcion: string; categoria: string; categoria_id: string | null; tipo: string; usa_masa: boolean; admite_extras: boolean; codigo_auxiliar: string | null; unidad: string; iva_codigo: string; mostrar_pos: boolean; sin_inventario: boolean; ingredientes_incluidos: number; precios: { tamano_id: string | null; precio_centavos: number }[] }[]) {
         let cat = g.categoria_id ?? (await q1<{ id: string }>("select id from categorias where lower(nombre)=lower($1)", [g.categoria], tx))?.id;
         if (!cat) { cat = (await q1<{ id: string }>("insert into categorias(nombre, tipo, orden) values ($1,$2,(select coalesce(max(orden),0)+1 from categorias)) returning id", [g.categoria.slice(0, 60), g.tipo], tx))!.id; categorias++; }
-        await guardarProducto(tx, actor, { id: g.id ?? undefined, codigo: g.codigo, nombre: g.nombre, descripcion: g.descripcion, categoria_id: cat, usa_tamano: g.precios.some((x) => x.tamano_id), usa_masa: g.usa_masa, admite_extras: g.admite_extras, activo: true, codigo_auxiliar: g.codigo_auxiliar, unidad: g.unidad, iva_codigo: g.iva_codigo, mostrar_pos: g.mostrar_pos, sin_inventario: g.sin_inventario,
+        await guardarProducto(tx, actor, { id: g.id ?? undefined, codigo: g.codigo, nombre: g.nombre, descripcion: g.descripcion, categoria_id: cat, usa_tamano: g.precios.some((x) => x.tamano_id), usa_masa: g.usa_masa, admite_extras: g.admite_extras, activo: true, codigo_auxiliar: g.codigo_auxiliar, unidad: g.unidad, iva_codigo: g.iva_codigo, mostrar_pos: g.mostrar_pos, sin_inventario: g.sin_inventario, ingredientes_incluidos: g.ingredientes_incluidos,
           precios: g.precios.map((x) => ({ tamano_id: x.tamano_id, precio_centavos: x.precio_centavos })) });
         if (g.id) actualizados++; else creados++;
       }
@@ -200,12 +203,13 @@ const SPECS: Record<TipoImportacion, Spec> = {
     titulo: "Ingredientes adicionales", descripcion: "Ingredientes que se agregan a una pizza, con su precio con IVA por tamaño. Un ingrediente existente actualiza su nombre y sus precios; su receta se configura en Recetas.",
     permisos: ["menu.gestionar"],
     columnas: [ORIGEN, { clave: "codigo", titulo: "Código", ayuda: "Identifica el ingrediente (ej. EX-JAMON).", requerida: true }, { clave: "nombre", titulo: "Nombre", ayuda: "Nombre en la comanda y en el menú.", requerida: true },
-      { clave: "tamano", titulo: "Tamaño", ayuda: "Código del tamaño (P, PQ, M, F…).", requerida: true }, { clave: "precio_usd", titulo: "Precio con IVA (USD)", ayuda: "Ej. 0,75. Puede ser 0.", requerida: true }],
+      { clave: "tamano", titulo: "Tamaño", ayuda: "Código del tamaño (P, PQ, M, F…).", requerida: true }, { clave: "precio_usd", titulo: "Precio con IVA (USD)", ayuda: "Ej. 0,75. Puede ser 0.", requerida: true },
+      { clave: "activo", titulo: "Activo", ayuda: "Opcional: no para retirarlo de la venta (no se borra). Vacío = si.", lista: ["si", "no"] }],
     ejemplo: [{ origen: "demo", codigo: "EX-JAMON", nombre: "Jamón", tamano: "M", precio_usd: "1,50" }],
     async preparar(filas, { tx }) {
       const tam = new Map((await q<{ id: string; codigo: string }>("select id, codigo from tamanos", [], tx)).map((x) => [x.codigo.toUpperCase(), x.id]));
       const exist = new Map((await q<{ id: string; codigo: string }>("select id, codigo from extras", [], tx)).map((x) => [x.codigo, x.id]));
-      const grupo = new Map<string, { id: string | null; codigo: string; nombre: string; precios: { tamano_id: string; precio_centavos: number; tam: string }[] }>();
+      const grupo = new Map<string, { id: string | null; codigo: string; nombre: string; activo: boolean; precios: { tamano_id: string; precio_centavos: number; tam: string }[] }>();
       const previa: FilaPrevia[] = filas.map((f, i) => {
         const p: string[] = [], codigo = (f.codigo ?? "").trim().toUpperCase(), nombre = (f.nombre ?? "").trim(), t = (f.tamano ?? "").trim().toUpperCase();
         if (!CODIGO.test(codigo)) p.push("Código: 2 a 25 letras mayúsculas, números o guiones.");
@@ -213,11 +217,12 @@ const SPECS: Record<TipoImportacion, Spec> = {
         if (!tam.has(t)) p.push(`Tamaño «${t || "(vacío)"}» no existe (${[...tam.keys()].join(", ")}).`);
         const c = (f.precio_usd ?? "").trim() === "0" ? 0 : aCentavos(f.precio_usd ?? "");
         if (c == null || c < 0) p.push("Precio con IVA de 0 o más, hasta 2 decimales.");
+        const act = (f.activo ?? "").trim() === "" ? true : siNo(f.activo); if (act == null) p.push("Activo: si o no.");
         const g = grupo.get(codigo);
         if (g && g.nombre !== nombre) p.push(`El código ${codigo} aparece con otro nombre («${g.nombre}»).`);
         if (g?.precios.some((x) => x.tam === t)) p.push(`${codigo} repite el tamaño ${t}.`);
         if (!p.length) {
-          const x = g ?? { id: exist.get(codigo) ?? null, codigo, nombre, precios: [] };
+          const x = g ?? { id: exist.get(codigo) ?? null, codigo, nombre, activo: act!, precios: [] };
           x.precios.push({ tamano_id: tam.get(t)!, precio_centavos: c!, tam: t }); grupo.set(codigo, x);
         }
         return { fila: i + 2, clave: `${codigo}·${t}`, problemas: p, accion: p.length ? "error" : exist.has(codigo) ? "actualizar" : "crear", resumen: `${nombre} ${t} · $${f.precio_usd}` };
@@ -227,12 +232,12 @@ const SPECS: Record<TipoImportacion, Spec> = {
     async aplicar(tx, actor, plan) {
       exigir(actor, "menu.gestionar");
       let creados = 0, actualizados = 0;
-      for (const g of plan as { id: string | null; codigo: string; nombre: string; precios: { tamano_id: string; precio_centavos: number }[] }[]) {
-        const id = (await q1<{ id: string }>(`insert into extras(codigo, nombre, activo) values ($1,$2,true)
-          on conflict (codigo) do update set nombre = excluded.nombre, activo = true returning id`, [g.codigo, g.nombre.slice(0, 80)], tx))!.id;
+      for (const g of plan as { id: string | null; codigo: string; nombre: string; activo: boolean; precios: { tamano_id: string; precio_centavos: number }[] }[]) {
+        const id = (await q1<{ id: string }>(`insert into extras(codigo, nombre, activo) values ($1,$2,$3)
+          on conflict (codigo) do update set nombre = excluded.nombre, activo = excluded.activo returning id`, [g.codigo, g.nombre.slice(0, 80), g.activo], tx))!.id;
         for (const pr of g.precios) await q(`insert into extra_precios(extra_id, tamano_id, precio_centavos) values ($1,$2,$3)
           on conflict (extra_id, tamano_id) do update set precio_centavos = excluded.precio_centavos`, [id, pr.tamano_id, pr.precio_centavos], tx);
-        await auditar(tx, actor, g.id ? "menu.extra_actualizado" : "menu.extra_creado", "extra", id, { codigo: g.codigo, precios: g.precios });
+        await auditar(tx, actor, g.id ? "menu.extra_actualizado" : "menu.extra_creado", "extra", id, { codigo: g.codigo, precios: g.precios, activo: g.activo });
         if (g.id) actualizados++; else creados++;
       }
       return { extras_creados: creados, extras_actualizados: actualizados };

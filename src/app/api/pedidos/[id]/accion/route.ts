@@ -50,7 +50,7 @@ export const POST = ruta<B>(null, async ({ usuario, req, cuerpo: b }) => {
     case "editar": {
       if (!Array.isArray(b.items) || b.items.length > 40) throw falla("VALIDACION", "Líneas del pedido no válidas.");
       const items = (b.items as Record<string, unknown>[]).map((i) => ({ item_id: i.item_id ? uuid(i.item_id) : null, producto_id: uuid(i.producto_id), tamano_id: i.tamano_id ? uuid(i.tamano_id) : null,
-        masa_id: i.masa_id ? uuid(i.masa_id) : null, extras: Array.isArray(i.extras) ? (i.extras as unknown[]).slice(0, 10).map(uuid) : [], cantidad: entero(i.cantidad), notas: texto(i.notas, 120) }));
+        masa_id: i.masa_id ? uuid(i.masa_id) : null, extras: Array.isArray(i.extras) ? (i.extras as unknown[]).slice(0, 10).map(uuid) : [], incluidos: Array.isArray(i.incluidos) ? (i.incluidos as unknown[]).slice(0, 4).map(uuid) : [], cantidad: entero(i.cantidad), notas: texto(i.notas, 120) }));
       resultado = await transaccion((tx) => editarPedido(tx, usuario, id, { items, motivo: String(b.motivo ?? "").slice(0, 200), version: v,
         descuento_manual_centavos: b.descuento_manual_centavos == null ? null : entero(b.descuento_manual_centavos), notas: b.notas === undefined ? undefined : texto(b.notas, 200),
         destino_retirados: b.destino_retirados === "recuperar" ? "recuperar" : "merma" }));

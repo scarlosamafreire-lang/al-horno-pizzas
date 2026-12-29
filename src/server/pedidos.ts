@@ -20,12 +20,12 @@ export const ETIQUETA_CANAL: Record<Canal, string> = { mostrador: "Mostrador", w
 export const ETIQUETA_MODALIDAD: Record<Modalidad, string> = { para_llevar: "Para llevar", servir: "Para servir", retirar: "Para retirar", domicilio: "A domicilio" };
 export const CIERRE_DE: Record<Modalidad, string> = { para_llevar: "entregado_mostrador", servir: "servido", retirar: "retirado", domicilio: "entregado_domicilio" };
 
-export type ItemEntrada = { producto_id: string; tamano_id?: string | null; masa_id?: string | null; extras?: string[]; cantidad: number; notas?: string; codigo_externo?: string | null };
+export type ItemEntrada = { producto_id: string; tamano_id?: string | null; masa_id?: string | null; extras?: string[]; incluidos?: string[]; cantidad: number; notas?: string; codigo_externo?: string | null };
 
 export type LineaCotizada = {
   producto_id: string; tamano_id: string | null; masa_id: string | null; cantidad: number; descripcion: string; notas: string;
   precio_unitario_centavos: number; total_centavos: number; iva_codigo: string; codigo_externo: string | null;
-  extras: { extra_id: string; codigo: string; nombre: string; precio_centavos: number }[];
+  extras: { extra_id: string; codigo: string; nombre: string; precio_centavos: number; incluido?: boolean }[];
   formula: { insumo_id: string; cantidad: number }[]; versiones: string[]; faltantes: string[]; costo_centavos: number | null;
 };
 
@@ -38,7 +38,11 @@ export async function cotizar(tx: Tx, items: ItemEntrada[], modalidad: Modalidad
   for (const it of items) {
     const cantidad = Number(it.cantidad);
     if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 50) throw falla("VALIDACION", "Cantidad no válida (1 a 50).");
-    const p = await q1<{ id: string; nombre: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; iva_codigo: string }>("select * from productos where id=$1", [it.producto_id], tx);
+    // identificadores con formato válido: un valor mal formado es un error de validación, no un error interno
+    const esUuid = (x: unknown) => typeof x === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+    if (![...(it.extras ?? []), ...(it.incluidos ?? [])].every(esUuid)) throw falla("VALIDACION", "Ingrediente o extra con formato no válido.");
+    if (!esUuid(it.producto_id) || (it.tamano_id != null && !esUuid(it.tamano_id)) || (it.masa_id != null && !esUuid(it.masa_id))) throw falla("VALIDACION", "Producto, tamaño o masa con formato no válido.");
+    const p = await q1<{ id: string; nombre: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; iva_codigo: string; ingredientes_incluidos: number }>("select * from productos where id=$1", [it.producto_id], tx);
     if (!p || !p.activo) throw falla("VALIDACION", "Producto no disponible.");
     const tamanoId = p.usa_tamano ? it.tamano_id ?? null : null;
     if (p.usa_tamano && !tamanoId) throw falla("VALIDACION", `Elige el tamaño de ${p.nombre}.`);
@@ -56,6 +60,17 @@ export async function cotizar(tx: Tx, items: ItemEntrada[], modalidad: Modalidad
     if (extrasIds.length && !p.admite_extras) throw falla("VALIDACION", `${p.nombre} no admite extras.`);
     if (extrasIds.length > 8) throw falla("VALIDACION", "Máximo 8 extras por pizza.");
     const extras: LineaCotizada["extras"] = [];
+    // ingredientes incluidos en el precio («Crea tu pizza: 2 ingredientes a elección»): exactamente los que indica el producto
+    const incluidosIds = [...new Set(it.incluidos ?? [])];
+    const n = Number(p.ingredientes_incluidos ?? 0);
+    if (n > 0 && incluidosIds.length !== n) throw falla("VALIDACION", `${p.nombre}: elige ${n} ingrediente${n === 1 ? "" : "s"} incluido${n === 1 ? "" : "s"} (distintos).`);
+    if (n === 0 && incluidosIds.length) throw falla("VALIDACION", `${p.nombre} no tiene ingredientes incluidos.`);
+    for (const eid of incluidosIds) {
+      const e = await q1<{ id: string; codigo: string; nombre: string; activo: boolean; precio_centavos: string | null }>(
+        "select e.*, ep.precio_centavos from extras e left join extra_precios ep on ep.extra_id = e.id and ep.tamano_id = $2 where e.id=$1", [eid, tamanoId], tx);
+      if (!e || !e.activo || e.precio_centavos == null) throw falla("VALIDACION", "Ingrediente no disponible para ese tamaño.");
+      extras.push({ extra_id: e.id, codigo: e.codigo, nombre: e.nombre, precio_centavos: 0, incluido: true });
+    }
     for (const eid of extrasIds) {
       const e = await q1<{ id: string; codigo: string; nombre: string; activo: boolean; precio_centavos: string | null }>(
         "select e.*, ep.precio_centavos from extras e left join extra_precios ep on ep.extra_id = e.id and ep.tamano_id = $2 where e.id=$1", [eid, tamanoId], tx);
@@ -63,10 +78,11 @@ export async function cotizar(tx: Tx, items: ItemEntrada[], modalidad: Modalidad
       extras.push({ extra_id: e.id, codigo: e.codigo, nombre: e.nombre, precio_centavos: Number(e.precio_centavos) });
     }
     const unit = Number(precio.precio_centavos) + extras.reduce((t, e) => t + e.precio_centavos, 0);
-    const f = await formulaUnidad(tx, { producto_id: p.id, tamano_id: tamanoId, masa_id: masaId, extras: extrasIds, modalidad }, cache);
+    const f = await formulaUnidad(tx, { producto_id: p.id, tamano_id: tamanoId, masa_id: masaId, extras: [...incluidosIds, ...extrasIds], modalidad }, cache);
     const consumoLinea: Consumo = new Map([...f.consumo].map(([k, v]) => [k, r3(v * cantidad)]));
     const costoUnidad = await costoConsumo(tx, f.consumo);
-    const descripcion = [p.nombre, tam?.nombre, masaNombre && `masa ${masaNombre.toLowerCase()}`].filter(Boolean).join(" · ");
+    const conIncluidos = extras.filter((e) => e.incluido).map((e) => e.nombre.toLowerCase());
+    const descripcion = [p.nombre, tam?.nombre, masaNombre && `masa ${masaNombre.toLowerCase()}`, conIncluidos.length && `con ${conIncluidos.length > 1 ? `${conIncluidos.slice(0, -1).join(", ")} y ${conIncluidos.at(-1)}` : conIncluidos[0]}`].filter(Boolean).join(" · ");
     lineas.push({
       producto_id: p.id, tamano_id: tamanoId, masa_id: masaId, cantidad, descripcion, notas: (it.notas ?? "").trim().slice(0, 200),
       precio_unitario_centavos: unit, total_centavos: unit * cantidad, iva_codigo: p.iva_codigo, codigo_externo: it.codigo_externo ?? null,
@@ -259,7 +275,7 @@ export async function emitirComanda(tx: PoolClient, actor: Actor, pedidoId: stri
   if (p.estado !== "confirmado") throw falla("ESTADO", "Solo se libera a cocina un pedido confirmado.");
   if (p.canal === "whatsapp" && p.estado_pago !== "pagado") throw falla("ESTADO", "Pedido por WhatsApp: caja debe verificar el abono bancario antes de emitir la comanda.");
   if (p.mapeo_incompleto) throw falla("ESTADO", "Mapeo de productos incompleto.");
-  const items = await q<{ id: string; cantidad: number; descripcion: string; extras: { nombre: string }[]; notas: string; formula: { insumo_id: string; cantidad: number }[] }>(
+  const items = await q<{ id: string; cantidad: number; descripcion: string; extras: { nombre: string; incluido?: boolean }[]; notas: string; formula: { insumo_id: string; cantidad: number }[] }>(
     "select id, cantidad, descripcion, extras, notas, formula from pedido_items where pedido_id=$1 order by id", [pedidoId], tx);
   // reserva vencida (pago tardío) o pedido externo sin reserva: se vuelve a reservar con la fórmula congelada
   const activas = await q1<{ n: string }>("select count(*) n from reservas where pedido_id=$1 and estado='activa'", [pedidoId], tx);
@@ -272,7 +288,7 @@ export async function emitirComanda(tx: PoolClient, actor: Actor, pedidoId: stri
   const eta = await calcularEta(tx);
   const contenido = {
     numero: p.numero, canal: p.canal, modalidad: p.modalidad, mesa: p.mesa, referencia_retiro: p.referencia_retiro, hora_pactada: p.hora_pactada,
-    id_externo: p.id_externo, notas: p.notas, items: items.map((i) => ({ cantidad: i.cantidad, descripcion: i.descripcion, extras: (i.extras ?? []).map((x) => x.nombre), notas: i.notas })),
+    id_externo: p.id_externo, notas: p.notas, items: items.map((i) => ({ cantidad: i.cantidad, descripcion: i.descripcion, extras: (i.extras ?? []).filter((x) => !x.incluido).map((x) => x.nombre), notas: i.notas })),
   };
   const com = await q1<{ id: string; emitida_en: Date }>("insert into comandas(pedido_id, numero, emitida_por, contenido) values ($1,$2,$3,$4) returning id, emitida_en", [pedidoId, p.numero, actor.usuarioId, JSON.stringify(contenido)], tx);
   await cambiarEstado(tx, p, "en_preparacion", actor, ", comanda_emitida_en = $3, eta_min = $4, eta_max = $5, reserva_expira_en = null", [com!.emitida_en, eta.min, eta.max],

@@ -8,7 +8,7 @@ import { Boton, Campo, Cargando, Dialogo, Encabezado, EntradaDolares, ErrorCarga
 import { usePuede } from "@/components/marco";
 
 type Variante = { tamano_id: string | null; tamano: string; precio_centavos: number; formula_pendiente: boolean; disponibles: number; costo_centavos: number | null };
-type Producto = { id: string; codigo: string; nombre: string; descripcion: string; categoria: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; variantes: Variante[]; disponible: boolean; iva_codigo: string; codigo_auxiliar: string | null; codigo_barras: string | null; unidad: string; mostrar_pos: boolean; sin_inventario: boolean };
+type Producto = { id: string; codigo: string; nombre: string; descripcion: string; categoria: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; variantes: Variante[]; disponible: boolean; iva_codigo: string; codigo_auxiliar: string | null; codigo_barras: string | null; unidad: string; mostrar_pos: boolean; sin_inventario: boolean; ingredientes_incluidos: number };
 type Datos = { productos: Producto[]; tamanos: { id: string; nombre: string }[]; categorias: { id: string; nombre: string }[]; extras: { id: string; nombre: string; activo: boolean; precios: { tamano_id: string; precio_centavos: number }[] }[] };
 
 const IVA: Record<string, string> = { "4": "IVA 15 %", "0": "IVA 0 %", "5": "IVA 5 %", "8": "IVA 8 %", "10": "IVA 13 %", "6": "No objeto de IVA", "7": "Exento de IVA" };
@@ -30,7 +30,7 @@ export function Menu() {
         <thead><tr><th>Producto</th><th>Tamaño</th><th className="der">Precio</th><th className="der">Costo receta</th><th className="der">Margen</th><th className="der">Se pueden hacer</th><th>Estado</th><th></th></tr></thead>
         <tbody>{g.productos.flatMap((p) => p.variantes.map((v, i) => { const m = v.costo_centavos == null ? null : (v.precio_centavos - v.costo_centavos) / v.precio_centavos; return (
           <tr key={`${p.id}-${v.tamano_id}`} className={!p.activo ? "opacity-60" : ""}>
-            {i === 0 && <td rowSpan={p.variantes.length} className="align-top"><span className="font-semibold">{p.nombre}</span><span className="block num text-[12px] text-oregano">{p.codigo}{p.codigo_auxiliar ? ` · aux. ${p.codigo_auxiliar}` : ""}{p.iva_codigo !== "4" ? ` · ${IVA[p.iva_codigo] ?? "IVA " + p.iva_codigo}` : ""}{!p.mostrar_pos ? " · oculto en Vender" : ""}{p.sin_inventario ? " · servicio o cargo" : ""}</span></td>}
+            {i === 0 && <td rowSpan={p.variantes.length} className="align-top"><span className="font-semibold">{p.nombre}</span><span className="block num text-[12px] text-oregano">{p.codigo}{p.codigo_auxiliar ? ` · aux. ${p.codigo_auxiliar}` : ""}{p.iva_codigo !== "4" ? ` · ${IVA[p.iva_codigo] ?? "IVA " + p.iva_codigo}` : ""}{!p.mostrar_pos ? " · oculto en Vender" : ""}{p.sin_inventario ? " · servicio o cargo" : ""}{p.ingredientes_incluidos ? ` · ${p.ingredientes_incluidos} ingredientes incluidos` : ""}</span></td>}
             <td>{v.tamano}</td><td className="der">{usd(v.precio_centavos)}</td><td className="der">{v.costo_centavos == null ? "—" : usd(v.costo_centavos)}</td>
             <td className={`der ${m != null && m < 0.6 ? "text-pomodoro font-semibold" : ""}`}>{m == null ? "—" : `${Math.round(m * 100)} %`}</td>
             <td className="der">{v.formula_pendiente ? "—" : v.disponibles}</td>
@@ -45,7 +45,7 @@ export function Menu() {
 function FormaProducto({ p, datos, alCerrar, alListo }: { p: Producto | null; datos: Datos; alCerrar: () => void; alListo: () => Promise<void> }) {
   const [d, setD] = useState({ codigo: p?.codigo ?? "", nombre: p?.nombre ?? "", descripcion: p?.descripcion ?? "", categoria_id: datos.categorias.find((c) => c.nombre === p?.categoria)?.id ?? datos.categorias[0]?.id ?? "",
     usa_tamano: p?.usa_tamano ?? true, usa_masa: p?.usa_masa ?? true, admite_extras: p?.admite_extras ?? true, activo: p?.activo ?? true,
-    codigo_auxiliar: p?.codigo_auxiliar ?? "", codigo_barras: p?.codigo_barras ?? "", unidad: p?.unidad ?? "unidad", iva_codigo: p?.iva_codigo ?? "4", mostrar_pos: p?.mostrar_pos ?? true, sin_inventario: p?.sin_inventario ?? false });
+    codigo_auxiliar: p?.codigo_auxiliar ?? "", codigo_barras: p?.codigo_barras ?? "", unidad: p?.unidad ?? "unidad", iva_codigo: p?.iva_codigo ?? "4", mostrar_pos: p?.mostrar_pos ?? true, sin_inventario: p?.sin_inventario ?? false, ingredientes_incluidos: p?.ingredientes_incluidos ?? 0 });
   const [precios, setPrecios] = useState<Record<string, number | null>>(() => Object.fromEntries((p?.variantes ?? []).map((v) => [v.tamano_id ?? "unico", v.precio_centavos])));
   const claves = d.usa_tamano ? datos.tamanos.map((t) => ({ k: t.id, t: t.nombre })) : [{ k: "unico", t: "Precio único" }];
   const marcar = (k: "usa_tamano" | "usa_masa" | "admite_extras" | "activo" | "mostrar_pos" | "sin_inventario", t: string) => <label className="flex items-center gap-2 min-h-11"><input type="checkbox" className="size-5" checked={d[k]} onChange={(e) => setD({ ...d, [k]: e.target.checked })} />{t}</label>;
@@ -59,6 +59,7 @@ function FormaProducto({ p, datos, alCerrar, alListo }: { p: Producto | null; da
         <Campo etiqueta="Código auxiliar" ayuda="El código del producto en Contífico u otro sistema.">{(id) => <input id={id} className="entrada num" value={d.codigo_auxiliar} onChange={(e) => setD({ ...d, codigo_auxiliar: e.target.value })} />}</Campo>
         <Campo etiqueta="Código de barras">{(id) => <input id={id} className="entrada num" inputMode="numeric" value={d.codigo_barras} onChange={(e) => setD({ ...d, codigo_barras: e.target.value })} />}</Campo>
         <Campo etiqueta="Unidad">{(id) => <select id={id} className="entrada" value={d.unidad} onChange={(e) => setD({ ...d, unidad: e.target.value })}>{UNIDADES.map((u) => <option key={u} value={u}>{u}</option>)}{!UNIDADES.includes(d.unidad) && <option value={d.unidad}>{d.unidad}</option>}</select>}</Campo>
+        <Campo etiqueta="Ingredientes incluidos a elegir" ayuda="Ej.: «Crea tu pizza» incluye 2. 0 = ninguno.">{(id) => <select id={id} className="entrada" value={d.ingredientes_incluidos} onChange={(e) => setD({ ...d, ingredientes_incluidos: Number(e.target.value) })}>{[0, 1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}</select>}</Campo>
         <Campo etiqueta="IVA">{(id) => <select id={id} className="entrada" value={d.iva_codigo} onChange={(e) => setD({ ...d, iva_codigo: e.target.value })}>{Object.entries(IVA).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>}</Campo>
       </div>
       <div className="grid grid-cols-2 gap-x-3 mt-2">{marcar("usa_tamano", "Se vende por tamaños")}{marcar("usa_masa", "Elige masa")}{marcar("admite_extras", "Admite extras")}{marcar("activo", "A la venta")}{marcar("mostrar_pos", "Se muestra en Vender")}{marcar("sin_inventario", "No descuenta inventario (servicio o cargo)")}</div>

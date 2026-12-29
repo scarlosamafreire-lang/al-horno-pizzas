@@ -9,7 +9,7 @@ import { Boton, BarraCalor, Cargando, Cronometro, HorasPedido, ErrorCarga, Icono
 import { DetallePedido } from "@/components/pedido";
 
 type P = { creado_en: string; comanda_emitida_en: string | null; horno_en: string | null; id: string; numero: number; canal: string; modalidad: string; estado: string; version: number; mesa: string | null; hora_pactada: string | null; referencia_retiro: string | null; id_externo: string | null; tiempo: Tiempo; impresion_problemas: number;
-  items: { cantidad: number; descripcion: string; extras: { nombre: string }[]; notas: string }[];
+  items: { cantidad: number; descripcion: string; extras: { nombre: string; incluido?: boolean }[]; notas: string }[];
   modificacion: { revision: number; motivo: string; cambios: { tipo: "agregado" | "retirado" | "modificado"; descripcion: string; antes?: string; despues?: string }[] } | null };
 
 // Cambios pedidos después de emitir la comanda: tres marcas inconfundibles también sin color (signo + palabra)
@@ -127,7 +127,7 @@ export function Cocina() {
                 {(p.hora_pactada || p.referencia_retiro || p.id_externo) && <p className="text-[14px] font-semibold">{[p.hora_pactada && `Para las ${hora(p.hora_pactada)}`, p.referencia_retiro && `Retira ${p.referencia_retiro}`, p.id_externo && `${CANAL[p.canal]} ${p.id_externo}`].filter(Boolean).join(" · ")}</p>}
                 <ul className={`flex flex-col gap-2 leading-snug ${alta ? "text-[22px]" : "text-[18px]"}`}>
                   {p.items.map((i, k) => <li key={k}><span className="num font-bold">{i.cantidad}×</span> {i.descripcion}
-                    {i.extras?.length > 0 && <span className="block text-[0.85em] text-carbon-2">+ {i.extras.map((x) => x.nombre).join(", ")}</span>}
+                    {i.extras?.some((x) => !x.incluido) && <span className="block text-[0.85em] text-carbon-2">+ {i.extras.filter((x) => !x.incluido).map((x) => x.nombre).join(", ")}</span>}
                     {i.notas && <span className="block text-[0.85em] font-semibold text-brasa">⚑ {i.notas}</span>}</li>)}
                 </ul>
                 <div className="flex flex-col gap-1.5"><HorasPedido creado={p.creado_en} preparacion={p.comanda_emitida_en} horno={p.horno_en} /><Cronometro tiempo={p.tiempo} ahora={ahora} /><BarraCalor tiempo={p.tiempo} ahora={ahora} /></div>

@@ -31,16 +31,16 @@ export type EntradaEdicion = {
 export const ESTADOS_EDITABLES = ["recibido", "pendiente_pago", "confirmado", "en_preparacion", "en_horno"];
 
 type FilaItem = { id: string; producto_id: string; tamano_id: string | null; masa_id: string | null; cantidad: number; descripcion: string; notas: string; precio_unitario_centavos: string;
-  total_centavos: string; extras: { extra_id: string; codigo: string; nombre: string; precio_centavos: number }[]; formula: { insumo_id: string; cantidad: number; versiones?: string[] }[];
+  total_centavos: string; extras: { extra_id: string; codigo: string; nombre: string; precio_centavos: number; incluido?: boolean }[]; formula: { insumo_id: string; cantidad: number; versiones?: string[] }[];
   costo_centavos: string | null; iva_codigo: string; codigo_externo: string | null };
 type LineaNueva = { item_id: string | null; producto_id: string; tamano_id: string | null; masa_id: string | null; cantidad: number; descripcion: string; notas: string;
   precio_unitario_centavos: number; total_centavos: number; extras: FilaItem["extras"]; formula: { insumo_id: string; cantidad: number; versiones?: string[] }[];
   costo_centavos: number | null; iva_codigo: string; codigo_externo: string | null };
 
-const firma = (x: { producto_id: string; tamano_id: string | null; masa_id: string | null; extras: { extra_id: string }[] | string[] }) =>
-  [x.producto_id, x.tamano_id ?? "", x.masa_id ?? "", [...x.extras.map((e) => (typeof e === "string" ? e : e.extra_id))].sort().join(",")].join("|");
-const texto = (l: { cantidad: number; descripcion: string; extras: { nombre: string }[]; notas: string }) =>
-  `${l.cantidad}× ${l.descripcion}${l.extras.length ? ` + ${l.extras.map((e) => e.nombre).join(", ")}` : ""}${l.notas ? ` («${l.notas}»)` : ""}`;
+const firma = (x: { producto_id: string; tamano_id: string | null; masa_id: string | null; extras: { extra_id: string; incluido?: boolean }[] | string[]; incluidos?: string[] }) =>
+  [x.producto_id, x.tamano_id ?? "", x.masa_id ?? "", [...x.extras.map((e) => (typeof e === "string" ? e : `${e.incluido ? "i:" : ""}${e.extra_id}`)), ...(x.incluidos ?? []).map((i) => `i:${i}`)].sort().join(",")].join("|");
+const texto = (l: { cantidad: number; descripcion: string; extras: { nombre: string; incluido?: boolean }[]; notas: string }) =>
+  `${l.cantidad}× ${l.descripcion}${l.extras.some((e) => !e.incluido) ? ` + ${l.extras.filter((e) => !e.incluido).map((e) => e.nombre).join(", ")}` : ""}${l.notas ? ` («${l.notas}»)` : ""}`;
 const consumoDe = (ls: { formula: { insumo_id: string; cantidad: number }[] }[]): Consumo => {
   const c: Consumo = new Map();
   for (const l of ls) for (const f of l.formula) c.set(f.insumo_id, r3((c.get(f.insumo_id) ?? 0) + Number(f.cantidad)));
@@ -97,7 +97,7 @@ export async function editarPedido(tx: PoolClient, actor: Actor, pedidoId: strin
     if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 50) throw falla("VALIDACION", "Cantidad no válida (1 a 50).");
     const a = it.item_id ? porId.get(it.item_id)! : null;
     const notas = (it.notas ?? "").trim().slice(0, 200);
-    if (a && firma(a) === firma({ producto_id: it.producto_id, tamano_id: it.tamano_id ?? null, masa_id: it.masa_id ?? null, extras: it.extras ?? [] })) {
+    if (a && firma(a) === firma({ producto_id: it.producto_id, tamano_id: it.tamano_id ?? null, masa_id: it.masa_id ?? null, extras: it.extras ?? [], incluidos: it.incluidos ?? [] })) {
       // misma combinación: conserva precio y fórmula congelados; solo escala por la cantidad
       const f = cantidad / a.cantidad;
       nuevas[idx] = { item_id: a.id, producto_id: a.producto_id, tamano_id: a.tamano_id, masa_id: a.masa_id, cantidad, descripcion: a.descripcion, notas,

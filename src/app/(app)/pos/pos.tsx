@@ -10,9 +10,9 @@ import { IlustracionProducto, IconoCategoria } from "@/components/ilustracion";
 import { DetallePedido } from "@/components/pedido";
 
 type Variante = { tamano_id: string | null; tamano: string; precio_centavos: number; disponibles: number; formula_pendiente: boolean };
-type Producto = { id: string; nombre: string; descripcion: string; categoria: string; categoria_tipo: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; mostrar_pos?: boolean; variantes: Variante[]; disponible: boolean };
+type Producto = { id: string; nombre: string; descripcion: string; categoria: string; categoria_tipo: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; mostrar_pos?: boolean; ingredientes_incluidos?: number; variantes: Variante[]; disponible: boolean };
 type Catalogo = { productos: Producto[]; masas: { id: string; nombre: string; activa: boolean }[]; extras: { id: string; nombre: string; activo: boolean; precios: { tamano_id: string; precio_centavos: number }[] }[]; categorias: { id: string; nombre: string }[] };
-type Linea = { clave: string; producto: Producto; variante: Variante; masa_id: string | null; masa: string | null; extras: { id: string; nombre: string; precio: number }[]; cantidad: number; notas: string };
+type Linea = { clave: string; producto: Producto; variante: Variante; masa_id: string | null; masa: string | null; extras: { id: string; nombre: string; precio: number }[]; incluidos: { id: string; nombre: string }[]; cantidad: number; notas: string };
 
 const MODALIDADES = ["para_llevar", "servir", "retirar", "domicilio"] as const;
 
@@ -48,7 +48,7 @@ export function Pos() {
       referencia_entrega: modalidad === "domicilio" ? referencia : null, referencia_retiro: modalidad === "retirar" ? (referencia || nombre) : null,
       hora_pactada: modalidad === "retirar" && horaPactada ? new Date(`${hoy.toISOString().slice(0, 10)}T${horaPactada}:00-05:00`).toISOString() : null,
       notas, promocion_codigo: cupon || null, clave_idempotencia: clave,
-      items: lineas.map((l) => ({ producto_id: l.producto.id, tamano_id: l.variante.tamano_id, masa_id: l.masa_id, extras: l.extras.map((e) => e.id), cantidad: l.cantidad, notas: l.notas })),
+      items: lineas.map((l) => ({ producto_id: l.producto.id, tamano_id: l.variante.tamano_id, masa_id: l.masa_id, extras: l.extras.map((e) => e.id), incluidos: l.incluidos.map((e) => e.id), cantidad: l.cantidad, notas: l.notas })),
     });
     r.advertencias?.forEach((a) => avisar(a, "error"));
     avisar(canal === "mostrador" ? `Pedido #${r.numero} creado y enviado a cocina.` : `Pedido #${r.numero} creado: queda esperando la transferencia.`);
@@ -89,7 +89,7 @@ export function Pos() {
               <li key={l.clave} className="py-2">
                 <div className="flex justify-between gap-2"><span className="font-semibold">{l.producto.nombre}{l.producto.usa_tamano ? ` ${l.variante.tamano.toLowerCase()}` : ""}</span>
                   <span className="num">{usd(l.cantidad * (l.variante.precio_centavos + l.extras.reduce((a, e) => a + e.precio, 0)))}</span></div>
-                {(l.masa || l.extras.length > 0 || l.notas) && <p className="text-[13px] text-carbon-2">{[l.masa, ...l.extras.map((e) => `+ ${e.nombre}`), l.notas && `“${l.notas}”`].filter(Boolean).join(" · ")}</p>}
+                {(l.masa || l.extras.length > 0 || l.incluidos.length > 0 || l.notas) && <p className="text-[13px] text-carbon-2">{[l.masa, l.incluidos.length > 0 && `con ${l.incluidos.map((e) => e.nombre.toLowerCase()).join(" y ")}`, ...l.extras.map((e) => `+ ${e.nombre}`), l.notas && `“${l.notas}”`].filter(Boolean).join(" · ")}</p>}
                 <div className="flex items-center gap-2 mt-1">
                   <button aria-label={`Quitar una ${l.producto.nombre}`} className="size-10 rounded-full border border-linea text-lg hover:border-carbon" onClick={() => setLineas((ls) => ls.flatMap((x) => x.clave !== l.clave ? [x] : x.cantidad > 1 ? [{ ...x, cantidad: x.cantidad - 1 }] : []))}>−</button>
                   <span className="num w-6 text-center font-bold" aria-live="polite">{l.cantidad}</span>
@@ -166,6 +166,8 @@ function Configurador({ producto: p, catalogo, alCerrar, alAgregar }: { producto
   const masas = catalogo.masas.filter((m) => m.activa);
   const [masa, setMasa] = useState(masas[0]?.id ?? null);
   const [extras, setExtras] = useState<string[]>([]);
+  const [incluidos, setIncluidos] = useState<string[]>([]);
+  const nIncluidos = p.ingredientes_incluidos ?? 0;
   const [cantidad, setCantidad] = useState(1);
   const [notas, setNotas] = useState("");
   const extrasDisp = catalogo.extras.filter((e) => e.activo && e.precios.some((x) => x.tamano_id === v.tamano_id));
@@ -176,22 +178,27 @@ function Configurador({ producto: p, catalogo, alCerrar, alAgregar }: { producto
       <div className="flex items-center gap-4 -mt-2 mb-4"><IlustracionProducto tipo={p.categoria_tipo} nombre={p.nombre} descripcion={p.descripcion} tam={84} />{p.descripcion && <p className="text-oregano">{p.descripcion}<span className="block text-[12px] mt-1">Ilustración de demostración</span></p>}</div>
       {p.usa_tamano && <fieldset className="mb-4"><legend className="font-semibold mb-2">Tamaño</legend>
         <div className="grid grid-cols-3 gap-2">{variantes.map((x) => (
-          <button key={x.tamano_id} aria-pressed={v === x} disabled={x.disponibles < 1} onClick={() => { setV(x); setExtras([]); }}
+          <button key={x.tamano_id} aria-pressed={v === x} disabled={x.disponibles < 1} onClick={() => { setV(x); setExtras([]); setIncluidos([]); }}
             className={`rounded-[12px] border p-2.5 text-left disabled:opacity-40 ${v === x ? "border-carbon bg-carbon text-papel" : "border-linea hover:border-carbon"}`}>
             <span className="block font-semibold">{x.tamano}</span><span className="num">{usd(x.precio_centavos)}</span>
             <span className={`block text-[12px] ${v === x ? "text-masa" : "text-oregano"}`}>{x.formula_pendiente ? "Sin receta" : x.disponibles < 1 ? "Agotado" : `Alcanza para ${x.disponibles}`}</span>
           </button>))}</div></fieldset>}
       {p.usa_masa && masas.length > 1 && <fieldset className="mb-4"><legend className="font-semibold mb-2">Masa</legend>
         <div className="flex gap-2">{masas.map((m) => <button key={m.id} aria-pressed={masa === m.id} onClick={() => setMasa(m.id)} className={`min-h-11 px-4 rounded-full border ${masa === m.id ? "border-carbon bg-carbon text-papel font-semibold" : "border-linea hover:border-carbon"}`}>{m.nombre}</button>)}</div></fieldset>}
-      {p.admite_extras && extrasDisp.length > 0 && <fieldset className="mb-4"><legend className="font-semibold mb-2">Extras</legend>
+      {nIncluidos > 0 && <fieldset className="mb-4"><legend className="font-semibold mb-1">Elige {nIncluidos} ingrediente{nIncluidos === 1 ? "" : "s"} (incluidos en el precio)</legend>
+        <p className="text-[13px] text-oregano mb-2">{incluidos.length} de {nIncluidos} elegidos{incluidos.length >= nIncluidos ? " · para más, usa los ingredientes adicionales de abajo" : ""}</p>
+        <div className="flex flex-wrap gap-2">{extrasDisp.map((e) => { const on = incluidos.includes(e.id); const lleno = !on && incluidos.length >= nIncluidos; return (
+          <button key={e.id} aria-pressed={on} disabled={lleno} onClick={() => setIncluidos((x) => on ? x.filter((y) => y !== e.id) : [...x, e.id])}
+            className={`min-h-11 px-3 rounded-full border disabled:opacity-40 ${on ? "border-albahaca bg-albahaca-claro font-semibold text-albahaca-2" : "border-linea hover:border-carbon"}`}>{e.nombre}</button>); })}</div></fieldset>}
+      {p.admite_extras && extrasDisp.length > 0 && <fieldset className="mb-4"><legend className="font-semibold mb-2">{nIncluidos > 0 ? "Ingredientes adicionales" : "Extras"}</legend>
         <div className="flex flex-wrap gap-2">{extrasDisp.map((e) => { const on = extras.includes(e.id); return (
           <button key={e.id} aria-pressed={on} onClick={() => setExtras((x) => on ? x.filter((y) => y !== e.id) : [...x, e.id])} className={`min-h-11 px-3 rounded-full border ${on ? "border-brasa bg-brasa-claro font-semibold text-[#7a2f12]" : "border-linea hover:border-carbon"}`}>{e.nombre} <span className="num">+{usd(precioExtra(e.id))}</span></button>); })}</div></fieldset>}
       <Campo etiqueta="Indicación para cocina" className="mb-4">{(id) => <input id={id} className="entrada" value={notas} onChange={(e) => setNotas(e.target.value)} maxLength={200} placeholder="Ej.: bien cocida, sin orégano" />}</Campo>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2"><button aria-label="Menos" className="size-11 rounded-lg border border-linea text-xl" onClick={() => setCantidad((c) => Math.max(1, c - 1))}>−</button>
           <span className="num text-xl font-bold w-8 text-center">{cantidad}</span><button aria-label="Más" className="size-11 rounded-lg border border-linea text-xl" onClick={() => setCantidad((c) => Math.min(50, c + 1))}>+</button></div>
-        <Boton variante="primario" grande disabled={v.disponibles < 1} onClick={() => alAgregar({ clave: claveUnica(), producto: p, variante: v, masa_id: p.usa_masa ? masa : null, masa: p.usa_masa && masas.length > 1 ? masas.find((m) => m.id === masa)?.nombre ?? null : null,
-          extras: extras.map((id) => ({ id, nombre: catalogo.extras.find((e) => e.id === id)!.nombre, precio: precioExtra(id) })), cantidad, notas })}>Agregar · {usd(total)}</Boton>
+        <Boton variante="primario" grande disabled={v.disponibles < 1 || incluidos.length !== nIncluidos} onClick={() => alAgregar({ clave: claveUnica(), producto: p, variante: v, masa_id: p.usa_masa ? masa : null, masa: p.usa_masa && masas.length > 1 ? masas.find((m) => m.id === masa)?.nombre ?? null : null,
+          extras: extras.map((id) => ({ id, nombre: catalogo.extras.find((e) => e.id === id)!.nombre, precio: precioExtra(id) })), incluidos: incluidos.map((id) => ({ id, nombre: catalogo.extras.find((e) => e.id === id)!.nombre })), cantidad, notas })}>{incluidos.length !== nIncluidos ? `Elige ${nIncluidos - incluidos.length} ingrediente${nIncluidos - incluidos.length === 1 ? "" : "s"} más` : `Agregar · ${usd(total)}`}</Boton>
       </div>
     </Dialogo>
   );

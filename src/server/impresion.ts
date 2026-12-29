@@ -56,7 +56,7 @@ export function textoTicket(p: { numero: number; canal: string; modalidad: strin
   const fila = (izq: string, der: string) => izq.slice(0, ancho - der.length - 1).padEnd(ancho - der.length) + der;
   for (const it of p.items) {
     out.push(fila(`${it.cantidad} ${it.descripcion}`, usd(it.total_centavos)));
-    for (const e of it.extras) out.push(`   + ${e.nombre}`);
+    for (const e of it.extras) if (!(e as { incluido?: boolean }).incluido) out.push(`   + ${e.nombre}`);
   }
   out.push(linea(ancho), fila("Subtotal", usd(p.subtotal_centavos)));
   if (p.descuento_centavos) out.push(fila("Descuento", `-${usd(p.descuento_centavos)}`));

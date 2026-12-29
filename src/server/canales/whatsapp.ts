@@ -31,7 +31,7 @@ export function validarFirmaMeta(cuerpo: string, firma: string | null, secreto: 
 
 async function menuDisponible(tx: Tx) {
   const prods = await q<{ id: string; nombre: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; categoria: string }>(
-    "select p.id, p.nombre, p.usa_tamano, p.usa_masa, p.admite_extras, c.nombre categoria from productos p join categorias c on c.id=p.categoria_id where p.activo order by c.orden, p.orden", [], tx);
+    "select p.id, p.nombre, p.usa_tamano, p.usa_masa, p.admite_extras, c.nombre categoria from productos p join categorias c on c.id=p.categoria_id where p.activo and p.ingredientes_incluidos = 0 order by c.orden, p.orden", [], tx);
   const libres = await existenciasLibres(tx);
   const masa = await q1<{ id: string }>("select id from masas where activa order by codigo limit 1", [], tx);
   const out = [];

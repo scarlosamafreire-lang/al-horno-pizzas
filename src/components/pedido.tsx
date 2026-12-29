@@ -8,7 +8,7 @@ import { usePuede } from "./marco";
 import { BuscadorCliente, type ClienteBuscado } from "./buscador-cliente";
 import { Boton, Campo, Cronometro, HorasPedido, BarraCalor, Dialogo, EntradaDolares, Insignia, InsigniaCanal, InsigniaEstado, InsigniaFiscal, InsigniaModalidad, InsigniaPago, Nota, Cargando, ErrorCarga, useAvisos, type Tiempo } from "./ui";
 
-type Item = { id: string; cantidad: number; descripcion: string; extras: { nombre: string }[]; notas: string; total_centavos: string };
+type Item = { id: string; cantidad: number; descripcion: string; extras: { nombre: string; incluido?: boolean }[]; notas: string; total_centavos: string };
 type Pedido = Record<string, unknown> & {
   id: string; numero: number; canal: string; modalidad: string; estado: string; estado_pago: string; estado_fiscal: string; version: number; total_centavos: string; subtotal_centavos: string;
   descuento_centavos: string; envio_centavos: string; mesa: string | null; nombre_cliente: string | null; cliente_nombre: string | null; cliente_telefono: string | null; direccion_entrega: string | null;
@@ -29,7 +29,7 @@ type Detalle = {
   saldos: { total_centavos: number; cobrado_neto_centavos: number; devuelto_centavos: number; pendiente_centavos: number };
   devolvible: Devolvible[] | null;
 };
-type ItemCompleto = Omit<Item, "extras"> & { producto_id: string; tamano_id: string | null; masa_id: string | null; extras: { extra_id: string; nombre: string }[] };
+type ItemCompleto = Omit<Item, "extras"> & { producto_id: string; tamano_id: string | null; masa_id: string | null; extras: { extra_id: string; nombre: string; incluido?: boolean }[] };
 const TRATAMIENTO: Record<string, string> = { sin_comprobante: "Sin comprobante", nota_credito: "Nota de crédito (simulada)", interno_consumidor_final: "Movimiento interno (factura a consumidor final)", plataforma: "Reembolso a cargo de la plataforma" };
 const EDITABLE = ["recibido", "pendiente_pago", "confirmado", "en_preparacion", "en_horno"];
 
@@ -97,7 +97,7 @@ function Contenido({ id }: { id: string }) {
             {items.map((i) => (
               <li key={i.id} className="py-2 flex justify-between gap-3">
                 <div><span className="num font-bold">{i.cantidad}×</span> {i.descripcion}
-                  {i.extras?.length > 0 && <p className="text-[14px] text-carbon-2">Con {i.extras.map((x) => x.nombre).join(", ")}</p>}
+                  {i.extras?.some((x) => !x.incluido) && <p className="text-[14px] text-carbon-2">+ {i.extras.filter((x) => !x.incluido).map((x) => x.nombre).join(", ")}</p>}
                   {i.notas && <p className="text-[14px] text-brasa">Nota: {i.notas}</p>}
                 </div>
                 <span className="num">{usd(i.total_centavos)}</span>
@@ -355,14 +355,14 @@ export function TicketPedido({ p, ahora, alAbrir, children }: { p: Record<string
 export { MODALIDAD };
 
 // ───────────── AHP-004: modificación controlada, devoluciones y saldo a favor ─────────────
-type Catalogo = { productos: { id: string; nombre: string; usa_masa: boolean; admite_extras: boolean; activo: boolean; variantes: { tamano_id: string | null; tamano: string; precio_centavos: number }[] }[];
+type Catalogo = { productos: { id: string; nombre: string; usa_masa: boolean; admite_extras: boolean; activo: boolean; ingredientes_incluidos?: number; variantes: { tamano_id: string | null; tamano: string; precio_centavos: number }[] }[];
   masas: { id: string; nombre: string; activa: boolean }[]; extras: { id: string; nombre: string; activo: boolean }[] };
-type LineaEd = { clave: string; item_id: string | null; producto_id: string; tamano_id: string | null; masa_id: string | null; extras: string[]; cantidad: number; notas: string; descripcion: string; admite_extras: boolean };
+type LineaEd = { clave: string; item_id: string | null; producto_id: string; tamano_id: string | null; masa_id: string | null; extras: string[]; incluidos: string[]; cantidad: number; notas: string; descripcion: string; admite_extras: boolean };
 
 function FormaEditar({ items, enCocina, alCerrar, alGuardar }: { items: ItemCompleto[]; enCocina: boolean; alCerrar: () => void; alGuardar: (d: Record<string, unknown>) => Promise<unknown> }) {
   const cat = useDatos<Catalogo>("/api/catalogo").datos;
   const [lineas, setLineas] = useState<LineaEd[]>(() => items.map((i) => ({ clave: i.id, item_id: i.id, producto_id: i.producto_id, tamano_id: i.tamano_id, masa_id: i.masa_id,
-    extras: (i.extras ?? []).map((e) => e.extra_id), cantidad: i.cantidad, notas: i.notas ?? "", descripcion: i.descripcion, admite_extras: (i.extras ?? []).length > 0 })));
+    extras: (i.extras ?? []).filter((e) => !e.incluido).map((e) => e.extra_id), incluidos: (i.extras ?? []).filter((e) => e.incluido).map((e) => e.extra_id), cantidad: i.cantidad, notas: i.notas ?? "", descripcion: i.descripcion, admite_extras: (i.extras ?? []).length > 0 })));
   const [nuevo, setNuevo] = useState(""), [motivo, setMotivo] = useState(""), [destino, setDestino] = useState<"merma" | "recuperar">("merma");
   const cambia = (k: string, f: (l: LineaEd) => LineaEd) => setLineas((ls) => ls.map((l) => (l.clave === k ? f(l) : l)));
   const agregar = () => {
@@ -371,7 +371,7 @@ function FormaEditar({ items, enCocina, alCerrar, alGuardar }: { items: ItemComp
     if (!p) return;
     const v = p.variantes.find((x) => (x.tamano_id ?? "") === tid);
     setLineas((ls) => [...ls, { clave: claveUnica(), item_id: null, producto_id: p.id, tamano_id: v?.tamano_id ?? null, masa_id: p.usa_masa ? cat!.masas.find((m) => m.activa)?.id ?? null : null,
-      extras: [], cantidad: 1, notas: "", descripcion: `${p.nombre}${v && v.tamano_id ? ` ${v.tamano}` : ""}`, admite_extras: p.admite_extras }]);
+      extras: [], incluidos: [], cantidad: 1, notas: "", descripcion: `${p.nombre}${v && v.tamano_id ? ` ${v.tamano}` : ""}`, admite_extras: p.admite_extras }]);
     setNuevo("");
   };
   const admite = (l: LineaEd) => l.admite_extras || Boolean(cat?.productos.find((p) => p.id === l.producto_id)?.admite_extras);
@@ -391,7 +391,12 @@ function FormaEditar({ items, enCocina, alCerrar, alGuardar }: { items: ItemComp
                 <Boton variante="secundario" aria-label="Agregar una" onClick={() => cambia(l.clave, (x) => ({ ...x, cantidad: Math.min(30, x.cantidad + 1) }))}>+</Boton>
               </div>
             </div>
-            {l.cantidad > 0 && admite(l) && cat && <fieldset className="flex flex-wrap gap-x-4 gap-y-1 text-[14px]"><legend className="sr-only">Extras</legend>
+            {l.cantidad > 0 && cat && (() => { const n = cat.productos.find((p) => p.id === l.producto_id)?.ingredientes_incluidos ?? 0; return n > 0 && (
+              <fieldset className="flex flex-wrap gap-x-4 gap-y-1 text-[14px]"><legend className="font-semibold w-full">Incluidos: elige {n} ({l.incluidos.length} de {n})</legend>
+                {cat.extras.filter((e) => e.activo || l.incluidos.includes(e.id)).map((e) => { const on = l.incluidos.includes(e.id); return <label key={e.id} className="flex items-center gap-1.5"><input type="checkbox" className="size-4" checked={on} disabled={!on && l.incluidos.length >= n}
+                  onChange={(ev) => cambia(l.clave, (x) => ({ ...x, incluidos: ev.target.checked ? [...x.incluidos, e.id] : x.incluidos.filter((y) => y !== e.id) }))} />{e.nombre}</label>; })}
+              </fieldset>); })()}
+            {l.cantidad > 0 && admite(l) && cat && <fieldset className="flex flex-wrap gap-x-4 gap-y-1 text-[14px]"><legend className="sr-only">Ingredientes adicionales</legend>
               {cat.extras.filter((e) => e.activo || l.extras.includes(e.id)).map((e) => <label key={e.id} className="flex items-center gap-1.5"><input type="checkbox" className="size-4" checked={l.extras.includes(e.id)}
                 onChange={(ev) => cambia(l.clave, (x) => ({ ...x, extras: ev.target.checked ? [...x.extras, e.id] : x.extras.filter((y) => y !== e.id) }))} />{e.nombre}</label>)}
             </fieldset>}
@@ -412,7 +417,7 @@ function FormaEditar({ items, enCocina, alCerrar, alGuardar }: { items: ItemComp
       <p className="text-[14px] text-oregano mt-2">El total, los descuentos y el IVA se recalculan en el servidor. Si sube, queda saldo por cobrar; si baja, saldo a favor del cliente. El pedido original queda guardado en el historial de versiones.</p>
       <div className="flex justify-end gap-2 mt-4"><Boton variante="fantasma" onClick={alCerrar}>Volver</Boton>
         <Boton variante="primario" grande disabled={motivo.trim().length < 3 || quedan.length === 0} onClick={() => alGuardar({
-          items: quedan.map((l) => ({ item_id: l.item_id, producto_id: l.producto_id, tamano_id: l.tamano_id, masa_id: l.masa_id, extras: l.extras, cantidad: l.cantidad, notas: l.notas.trim() })),
+          items: quedan.map((l) => ({ item_id: l.item_id, producto_id: l.producto_id, tamano_id: l.tamano_id, masa_id: l.masa_id, extras: l.extras, incluidos: l.incluidos, cantidad: l.cantidad, notas: l.notas.trim() })),
           motivo: motivo.trim(), destino_retirados: destino })}>Guardar cambio</Boton></div>
     </Dialogo>
   );
