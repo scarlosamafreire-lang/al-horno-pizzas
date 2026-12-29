@@ -9,6 +9,7 @@ URL: https://al-horno-previa-mnnp.onrender.com. Código desplegado: `ad3d5e2`, e
   - Presidencia confirmó todos los nombres, ingredientes y precios.
 - **16 ingredientes adicionales** con el precio de la carta: $0,35, $0,75, $1,50 o $2,00, según el tamaño.
 - **«Crea tu pizza»:** en Vender hay que elegir exactamente 2 ingredientes incluidos (sin cargo) antes de agregarla; cada ingrediente adicional se cobra según el tamaño. Los incluidos salen en la comanda, en Cocina y en la factura («con jamón y champiñones») y descuentan inventario.
+- **Domicilio:** se cobra automáticamente en cada pedido a domicilio. Caja escribe el valor (propuesto: $1,99, el de Contífico; se cambia en Configuración), nunca menos de $1,50, o marca «Domicilio sin costo». En la factura sale como «Servicio de entrega a domicilio». El producto «DOMICILIO» de Contífico ya no se muestra en Vender.
 - **Caja tiene la pantalla de Cocina**, porque cocina solo tiene la impresora de comandas. Desde ahí confirma los cambios de pedido, marca «Al horno» y «Listo» y registra las mermas.
 - **Horas de cada pedido:** creación, paso a preparación (cuando sale la comanda) y entrada al horno. Se ven en la ficha del pedido, en Cocina y en la cola de Caja.
 - **Tiempo estimado: 10–25 minutos**, en el contador de la comanda y en el Tracker. Se cambia en Configuración.
