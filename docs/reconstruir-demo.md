@@ -23,19 +23,19 @@ Se ensayó completa el 2026-12-28 sobre una base vacía, con el mismo arranque q
    - aplica las migraciones;
    - crea el rol de aplicación;
    - carga la semilla ficticia, con los 4 tamaños de la carta y el tiempo estimado de 10–25 min. Solo lo hace porque la base está vacía.
-3. **Cargar la carta:**
-
-   ```bash
-   AHP_CARGAR_CARTA=si AHP_URL=https://al-horno-previa-mnnp.onrender.com AHP_CLAVE_DEMO=… npx tsx scripts/cargar-carta-demo.ts
-   ```
-
-4. **Opcional, para una reunión: cargar el escenario de demostración.**
+3. **Opcional, para una reunión: cargar el escenario de demostración.** Va antes de la carta, porque usa productos de demostración que la carta desactiva.
 
    ```bash
    AHP_ESCENARIO_DEMO=si AHP_URL=https://al-horno-previa-mnnp.onrender.com AHP_CLAVE_DEMO=… npx tsx scripts/escenario-demo.ts
    ```
 
-5. **Desactivar la Pepperoni de demostración** desde Menú, porque no está en la carta.
+4. **Cargar la carta con los precios de Contífico.** También carga las bebidas, los complementos, las cajas cobradas y el domicilio, y desactiva la Pepperoni y los demás productos de demostración que no están en la carta:
+
+   ```bash
+   AHP_CARGAR_CARTA=si AHP_URL=https://al-horno-previa-mnnp.onrender.com AHP_CLAVE_DEMO=… npx tsx scripts/cargar-carta-demo.ts
+   ```
+
+5. **Personas:** los clientes reales de Contífico **no** se cargan en la demo. Se cargan en el sistema definitivo con «Carga de datos → Personas».
 6. **Verificar.** Esperar 5 minutos después de los pasos 3 y 4, porque el sistema admite 5 reautenticaciones cada 5 minutos por usuario. Luego:
 
    ```bash

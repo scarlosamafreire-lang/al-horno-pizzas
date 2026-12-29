@@ -5,11 +5,20 @@
 //   AHP_CARGAR_CARTA=si npx tsx scripts/cargar-carta-demo.ts                                  (servidor local)
 //   AHP_CARGAR_CARTA=si AHP_URL=https://… AHP_CLAVE_DEMO=… npx tsx scripts/cargar-carta-demo.ts   (previsualización)
 //
-// Nombres, ingredientes, tamaños y precios: los de la carta, confirmados por Presidencia.
+// Nombres e ingredientes: los de la carta. Precios: los de Contífico (Presidencia: «vale Contífico»), leídos de
+// scripts/datos/contifico-productos.json, junto con bebidas, complementos, cajas cobradas y domicilio.
 // Recetas, gramos, costos de insumos y existencias: de DEMOSTRACIÓN, para que la demo pueda vender. No son las fórmulas ni
 // los costos del negocio: los define la propietaria con cocina antes de operar.
 // Compuertas: AHP_CARGAR_CARTA=si; el servidor debe declararse ambiente de demostración; cuentas @demo.alhorno.test.
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+type Precio = { precio_centavos: number; codigo_contifico: string };
+type Otro = { codigo_contifico: string; nombre: string; categoria: string; tipo_categoria: string; precio_centavos: number; iva: string; sin_inventario: boolean };
+const LISTA = JSON.parse(readFileSync(path.join(process.cwd(), "scripts/datos/contifico-productos.json"), "utf8")) as { pizzas: Record<string, Record<string, Precio>>; ingrediente_adicional: Record<string, Precio>; otros: Otro[] };
+const usdTxt = (c: number) => (c / 100).toFixed(2).replace(".", ",");
+const codigoOtro = (o: Otro) => `CT-${o.codigo_contifico.toUpperCase().replace(/[^A-Z0-9-]/g, "")}`;
 
 const BASE = (process.env.AHP_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE);
@@ -66,7 +75,7 @@ const CARTA: [string, string, string, string, [string, string, string, string], 
   ["PZ-MARG", "Margarita", "Clásicas", "Pomodoro, mozzarella suizo, tomate, aceitunas verdes y orégano.", ["3,00", "6,00", "12,00", "16,00"], [["TOM", 80], ["QUE", 140], ["TOMF", 50], ["ACEIT", 25], ["ORE", 1]]],
 ];
 // Ingredientes adicionales de la carta: precio por tamaño de la carta; insumo y gramos (Mediana) de DEMOSTRACIÓN.
-const PRECIO_EXTRA: Record<Tam, string> = { P: "0,35", PQ: "0,75", M: "1,50", F: "2,00" };
+const PRECIO_EXTRA = Object.fromEntries(TAM.map((t) => [t, usdTxt(LISTA.ingrediente_adicional[t].precio_centavos)])) as Record<Tam, string>;
 const EXTRAS: [string, string, string, number][] = [
   ["EX-JAMON", "Jamón", "JAM", 40], ["EX-SALAME", "Salame", "SALA", 35], ["EX-PEPP", "Pepperoni", "PEP", 40], ["EX-TOCINO", "Tocino", "TOC", 35],
   ["EX-CHEDDAR", "Cheddar", "CHED", 40], ["EX-CARNE", "Carne", "CARNE", 50], ["EX-POLLO", "Pollo", "POLLO", 50], ["EX-CHORIZO", "Chorizo", "CHOR", 40],
@@ -91,8 +100,12 @@ const MASA_PQ: Record<string, number> = { Tradicional: 200, Delgada: 145 }; // g
     return JSON.stringify(r.resultado ?? r).slice(0, 200);
   };
 
-  // 1. Insumos nuevos (costos de demostración)
-  paso(`insumos de la carta: ${await importar("insumos", csv("origen;codigo;nombre;unidad;tipo;stock_minimo;costo_usd", INSUMOS.map(([c, n, u, t, m, k]) => ["demo", c, n, u, t, m, String(k).replace(".", ",")])))}`);
+  // 1. Insumos nuevos (costos de demostración). Cada bebida de Contífico es un insumo propio, para controlar sus existencias;
+  //    su costo de demostración es el 45 % del precio sin IVA (Contífico no trae costos).
+  const bebidas = LISTA.otros.filter((o) => o.tipo_categoria === "bebida");
+  const filasInsumos = [...INSUMOS.map(([c, n, u, t, m, k]) => ["demo", c, n, u, t, m, String(k).replace(".", ",")]),
+    ...bebidas.map((o) => ["demo", `BEB-${codigoOtro(o).slice(3)}`, o.nombre.slice(0, 80), "und", "bebida", 6, usdTxt(Math.round(o.precio_centavos / 1.15 * 0.45))])];
+  paso(`insumos de la carta y bebidas: ${await importar("insumos", csv("origen;codigo;nombre;unidad;tipo;stock_minimo;costo_usd", filasInsumos))}`);
 
   // 2. Existencias de demostración: repone lo que no tenga lotes vigentes suficientes
   const inv = await prop<{ insumos: { id: string; codigo: string; unidad: string; costo_promedio: string | null; libre: string | null }[]; lotes: { insumo_id: string; disponible: string; caduca_en: string | null }[] }>("/api/inventario");
@@ -111,14 +124,30 @@ const MASA_PQ: Record<string, number> = { Tradicional: 200, Delgada: 145 }; // g
 
   // 3. Menú de la carta en los 4 tamaños
   paso(`menú: ${await importar("menu", csv("origen;codigo;nombre;categoria;tipo_categoria;descripcion;tamano;precio_usd;usa_masa;admite_extras",
-    CARTA.flatMap(([c, n, cat, d, pr]) => TAM.map((t, k) => ["demo", c, n, cat, "pizza", d, t, pr[k], "si", "si"]))))}`);
+    CARTA.flatMap(([c, n, cat, d]) => TAM.map((t) => { const pr = LISTA.pizzas[c]?.[t]; if (!pr) throw new Error(`Contífico no tiene precio de ${c} ${t}.`); return ["demo", c, n, cat, "pizza", d, t, usdTxt(pr.precio_centavos), "si", "si"]; }))))}`);
 
-  // 4. Ingredientes adicionales con el precio de la carta por tamaño
+  // 3b. Bebidas, complementos, cajas cobradas y domicilio de Contífico (producto de precio único; código auxiliar = código Contífico)
+  paso(`bebidas, complementos, cajas y domicilio: ${await importar("menu", csv("origen;codigo;nombre;categoria;tipo_categoria;descripcion;tamano;precio_usd;usa_masa;admite_extras;codigo_auxiliar;unidad;iva;mostrar_pos;sin_inventario",
+    LISTA.otros.map((o) => ["demo", codigoOtro(o), o.nombre.slice(0, 80), o.categoria, o.tipo_categoria, o.sin_inventario ? "Se cobra aparte; no descuenta inventario." : "", "", usdTxt(o.precio_centavos), "no", "no",
+      o.codigo_contifico, o.tipo_categoria === "bebida" ? "botella" : o.sin_inventario ? "servicio" : "unidad", o.iva, "si", o.sin_inventario ? "si" : "no"])))}`);
+
+  // 4. Ingredientes adicionales con el precio de Contífico por tamaño
   paso(`ingredientes adicionales: ${await importar("extras", csv("origen;codigo;nombre;tamano;precio_usd", EXTRAS.flatMap(([c, n]) => TAM.map((t) => ["demo", c, n, t, PRECIO_EXTRA[t]]))))}`);
 
   // 5. Recetas de demostración de las pizzas (entran como borrador por la carga de datos y se aprueban abajo)
   paso(`recetas de las pizzas (borrador): ${await importar("recetas", csv("origen;producto_codigo;tamano;insumo_codigo;cantidad;merma_pct",
     CARTA.flatMap(([c, , , , , comp]) => TAM.flatMap((t) => comp.map(([ins, g]) => ["demo", c, t, ins, String(Math.max(0.5, Math.round(g * ESC[t] * 10) / 10)).replace(".", ","), 0])))))}`);
+
+  // 5b. Recetas de bebidas (1 unidad de su propio insumo) y de complementos (gramos de DEMOSTRACIÓN)
+  const COMPLEMENTOS: Record<string, [string, number][]> = {
+    "LASAÑA": [["QUE", 120], ["TOM", 120], ["CARNE", 100], ["HAR", 90]], "PAN DE AJO": [["BAG", 1], ["MAN", 20], ["AJO", 5]],
+    "PAN DE AJO A LA PIZZA": [["BAG", 1], ["MAN", 20], ["AJO", 5], ["QUE", 40], ["TOM", 30]],
+  };
+  const filasRecetas = [...bebidas.map((o) => ["demo", codigoOtro(o), "", `BEB-${codigoOtro(o).slice(3)}`, 1, 0]),
+    ...LISTA.otros.filter((o) => o.tipo_categoria !== "bebida" && !o.sin_inventario).flatMap((o) => {
+      const comp = COMPLEMENTOS[o.nombre.trim().toUpperCase()]; if (!comp) throw new Error(`Falta la receta de demostración de ${o.nombre}.`);
+      return comp.map(([ins, g]) => ["demo", codigoOtro(o), "", ins, g, 0]); })];
+  paso(`recetas de bebidas y complementos (borrador): ${await importar("recetas", csv("origen;producto_codigo;tamano;insumo_codigo;cantidad;merma_pct", filasRecetas))}`);
 
   // 6. Recetas de masa, empaque e ingredientes adicionales que falten (Pequeña y extras nuevos), por la API de Recetas
   type R = { id: string; nombre: string; clase: string; producto: string | null; masa: string | null; extra: string | null; tamano: string | null; modalidad: string | null; aprobada: { id: string } | null; versiones: { id: string; estado: string }[] | null };
@@ -149,7 +178,7 @@ const MASA_PQ: Record<string, number> = { Tradicional: 200, Delgada: 145 }; // g
 
   // 7. Aprobación (la hace la propietaria; aquí, la cuenta ficticia de propietaria) de los borradores de la carta
   rec = await prop("/api/recetas");
-  const deCarta = new Set([...CARTA.map((c) => c[1]), ...EXTRAS.map((e) => e[1])]);
+  const deCarta = new Set([...CARTA.map((c) => c[1]), ...EXTRAS.map((e) => e[1]), ...LISTA.otros.map((o) => o.nombre.slice(0, 80))]);
   let aprobadas = 0;
   for (const r of rec.recetas) {
     const propia = (r.clase === "producto" && deCarta.has(r.producto ?? "")) || (r.clase === "extra" && deCarta.has(r.extra ?? "")) || ((r.clase === "masa" || r.clase === "empaque") && r.tamano === "Pequeña");
@@ -166,7 +195,23 @@ const MASA_PQ: Record<string, number> = { Tradicional: 200, Delgada: 145 }; // g
     if (!p || p.variantes.length !== 4) { fallas.push(`${c}: ${p ? p.variantes.length : 0} tamaños`); continue; }
     for (const v of p.variantes) await prop("/api/recetas", { accion: "simular", producto_id: p.id, tamano_id: v.tamano_id, masa_id: cat.masas[0].id, modalidad: "para_llevar" }).catch((e) => fallas.push(`${p.nombre} ${v.tamano}: ${String(e.message).slice(0, 160)}`));
   }
+  for (const o of LISTA.otros) {
+    const p = cat.productos.find((x) => x.codigo === codigoOtro(o));
+    if (!p) { fallas.push(`${o.nombre}: no quedó en el menú`); continue; }
+    await prop("/api/recetas", { accion: "simular", producto_id: p.id, tamano_id: null, masa_id: null, modalidad: "para_llevar" }).catch((e) => fallas.push(`${p.nombre}: ${String(e.message).slice(0, 160)}`));
+  }
   if (fallas.length) throw new Error("La carta quedó incompleta:\n  " + fallas.join("\n  "));
-  paso(`las ${CARTA.length} pizzas tienen fórmula completa en los 4 tamaños (Personal, Pequeña, Mediana y Familiar)`);
-  console.log(`Listo (${randomUUID().slice(0, 8)}). Nombres y precios de la carta; recetas, costos y existencias de demostración.`);
+  // productos de DEMOSTRACIÓN que no están en la carta ni en Contífico: se desactivan (no se borran; el histórico los conserva)
+  const catTodo = await prop<{ productos: { id: string; codigo: string; nombre: string; descripcion: string; categoria: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; variantes: { tamano_id: string | null; precio_centavos: number }[] }[]; categorias: { id: string; nombre: string }[] }>("/api/catalogo");
+  let desactivados = 0;
+  for (const cod of ["PZ-PEPP", "CP-PANAJO", "BB-GAS500", "BB-AGUA500"]) {
+    const p = catTodo.productos.find((x) => x.codigo === cod);
+    if (!p || !p.activo) continue;
+    await prop("/api/catalogo", { id: p.id, codigo: p.codigo, nombre: p.nombre, descripcion: p.descripcion ?? "", categoria_id: catTodo.categorias.find((c) => c.nombre === p.categoria)?.id,
+      usa_tamano: p.usa_tamano, usa_masa: p.usa_masa, admite_extras: p.admite_extras, activo: false, precios: p.variantes.map((v) => ({ tamano_id: v.tamano_id, precio_centavos: v.precio_centavos })) });
+    desactivados++;
+  }
+  paso(`productos de demostración fuera de la carta desactivados: ${desactivados}`);
+  paso(`las ${CARTA.length} pizzas tienen fórmula completa en los 4 tamaños, y los ${LISTA.otros.length} productos de Contífico se pueden vender`);
+  console.log(`Listo (${randomUUID().slice(0, 8)}). Nombres de la carta y precios de Contífico; recetas, costos y existencias de demostración.`);
 })().catch((e) => { console.error("✗", e.message); process.exit(1); });

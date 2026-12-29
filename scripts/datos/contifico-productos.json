@@ -1,0 +1,610 @@
+{
+ "fuente": "Contífico, exportación de productos (Presidencia, 2026-12-29). Precios de venta con IVA 15 % incluido (PVP1 + IVA).",
+ "pizzas": {
+  "PZ-CREA": {
+   "F": {
+    "precio_centavos": 1600,
+    "codigo_contifico": "PZ001"
+   },
+   "M": {
+    "precio_centavos": 1199,
+    "codigo_contifico": "PZ002"
+   },
+   "PQ": {
+    "precio_centavos": 650,
+    "codigo_contifico": "PZ003"
+   },
+   "P": {
+    "precio_centavos": 300,
+    "codigo_contifico": "PZ004"
+   }
+  },
+  "PZ-HAWA": {
+   "M": {
+    "precio_centavos": 1199,
+    "codigo_contifico": "PZ0010"
+   },
+   "PQ": {
+    "precio_centavos": 600,
+    "codigo_contifico": "PZ0011"
+   },
+   "P": {
+    "precio_centavos": 300,
+    "codigo_contifico": "PZ0012"
+   },
+   "F": {
+    "precio_centavos": 1600,
+    "codigo_contifico": "PZ009"
+   }
+  },
+  "PZ-MEXI": {
+   "F": {
+    "precio_centavos": 1800,
+    "codigo_contifico": "PZ0013"
+   },
+   "M": {
+    "precio_centavos": 1400,
+    "codigo_contifico": "PZ0014"
+   },
+   "PQ": {
+    "precio_centavos": 698,
+    "codigo_contifico": "PZ0015"
+   },
+   "P": {
+    "precio_centavos": 350,
+    "codigo_contifico": "PZ0016"
+   }
+  },
+  "PZ-FUGA": {
+   "F": {
+    "precio_centavos": 1600,
+    "codigo_contifico": "PZ0017"
+   },
+   "M": {
+    "precio_centavos": 1199,
+    "codigo_contifico": "PZ0018"
+   },
+   "PQ": {
+    "precio_centavos": 599,
+    "codigo_contifico": "PZ0019"
+   },
+   "P": {
+    "precio_centavos": 299,
+    "codigo_contifico": "PZ0020"
+   }
+  },
+  "PZ-POLLOBBQ": {
+   "F": {
+    "precio_centavos": 1750,
+    "codigo_contifico": "PZ0021"
+   },
+   "M": {
+    "precio_centavos": 1350,
+    "codigo_contifico": "PZ0022"
+   },
+   "PQ": {
+    "precio_centavos": 650,
+    "codigo_contifico": "PZ0023"
+   },
+   "P": {
+    "precio_centavos": 325,
+    "codigo_contifico": "PZ0024"
+   }
+  },
+  "PZ-CARNEBBQ": {
+   "F": {
+    "precio_centavos": 1750,
+    "codigo_contifico": "PZ0025"
+   },
+   "M": {
+    "precio_centavos": 1350,
+    "codigo_contifico": "PZ0026"
+   },
+   "PQ": {
+    "precio_centavos": 650,
+    "codigo_contifico": "PZ0027"
+   },
+   "P": {
+    "precio_centavos": 325,
+    "codigo_contifico": "PZ0028"
+   }
+  },
+  "PZ-CAMP": {
+   "F": {
+    "precio_centavos": 1750,
+    "codigo_contifico": "PZ0029"
+   },
+   "M": {
+    "precio_centavos": 1350,
+    "codigo_contifico": "PZ0030"
+   },
+   "PQ": {
+    "precio_centavos": 650,
+    "codigo_contifico": "PZ0031"
+   },
+   "P": {
+    "precio_centavos": 325,
+    "codigo_contifico": "PZ0032"
+   }
+  },
+  "PZ-SUPR": {
+   "F": {
+    "precio_centavos": 2000,
+    "codigo_contifico": "PZ0033"
+   },
+   "M": {
+    "precio_centavos": 1500,
+    "codigo_contifico": "PZ0034"
+   },
+   "PQ": {
+    "precio_centavos": 750,
+    "codigo_contifico": "PZ0035"
+   },
+   "P": {
+    "precio_centavos": 375,
+    "codigo_contifico": "PZ0036"
+   }
+  },
+  "PZ-RANCH": {
+   "F": {
+    "precio_centavos": 1600,
+    "codigo_contifico": "PZ0037"
+   },
+   "M": {
+    "precio_centavos": 1199,
+    "codigo_contifico": "PZ0038"
+   },
+   "PQ": {
+    "precio_centavos": 600,
+    "codigo_contifico": "PZ0039"
+   },
+   "P": {
+    "precio_centavos": 300,
+    "codigo_contifico": "PZ0040"
+   }
+  },
+  "PZ-MOZZ": {
+   "F": {
+    "precio_centavos": 1600,
+    "codigo_contifico": "PZ0041"
+   },
+   "M": {
+    "precio_centavos": 1199,
+    "codigo_contifico": "PZ0042"
+   },
+   "PQ": {
+    "precio_centavos": 690,
+    "codigo_contifico": "PZ0043"
+   },
+   "P": {
+    "precio_centavos": 300,
+    "codigo_contifico": "PZ0044"
+   }
+  },
+  "PZ-VEGE": {
+   "F": {
+    "precio_centavos": 1800,
+    "codigo_contifico": "PZ0045"
+   },
+   "M": {
+    "precio_centavos": 1400,
+    "codigo_contifico": "PZ0046"
+   },
+   "PQ": {
+    "precio_centavos": 700,
+    "codigo_contifico": "PZ0047"
+   },
+   "P": {
+    "precio_centavos": 350,
+    "codigo_contifico": "PZ0048"
+   }
+  },
+  "PZ-MARG": {
+   "F": {
+    "precio_centavos": 1600,
+    "codigo_contifico": "PZ0049"
+   },
+   "M": {
+    "precio_centavos": 1199,
+    "codigo_contifico": "PZ0050"
+   },
+   "PQ": {
+    "precio_centavos": 600,
+    "codigo_contifico": "PZ0051"
+   },
+   "P": {
+    "precio_centavos": 300,
+    "codigo_contifico": "PZ0052"
+   }
+  },
+  "PZ-AMER": {
+   "F": {
+    "precio_centavos": 1750,
+    "codigo_contifico": "PZ005"
+   },
+   "M": {
+    "precio_centavos": 1350,
+    "codigo_contifico": "PZ006"
+   },
+   "PQ": {
+    "precio_centavos": 650,
+    "codigo_contifico": "PZ007"
+   },
+   "P": {
+    "precio_centavos": 325,
+    "codigo_contifico": "PZ008"
+   }
+  }
+ },
+ "ingrediente_adicional": {
+  "F": {
+   "precio_centavos": 200,
+   "codigo_contifico": "PZ0053"
+  },
+  "M": {
+   "precio_centavos": 149,
+   "codigo_contifico": "PZ0054"
+  },
+  "PQ": {
+   "precio_centavos": 75,
+   "codigo_contifico": "PZ0055"
+  },
+  "P": {
+   "precio_centavos": 34,
+   "codigo_contifico": "PZ0056"
+  }
+ },
+ "otros": [
+  {
+   "codigo_contifico": "002",
+   "nombre": "AGUA",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 75,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "003",
+   "nombre": "COCA COLA 300 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 75,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "004",
+   "nombre": "COCA S/AZUCAR 400ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 100,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "005",
+   "nombre": "FANTA 300 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 75,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "006",
+   "nombre": "SPRITE 300 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 75,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "007",
+   "nombre": "COCA COLA 1 LITRO",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 200,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "008",
+   "nombre": "INKA COLA 1 LITRO",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 125,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "009",
+   "nombre": "COCA COLA 1.350",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 225,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "010",
+   "nombre": "FANTA 1.350ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 200,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "011",
+   "nombre": "SPRITE 1.350 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 200,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "012",
+   "nombre": "COCA COLA 2.25 LITROS",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 300,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "013",
+   "nombre": "FUZE TEA 550 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 100,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "014",
+   "nombre": "FUZE TEA 1 LITRO",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 175,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "015",
+   "nombre": "FUZE TEA 1.5 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 225,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "016",
+   "nombre": "POSTOBON UVA 400 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 100,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "017",
+   "nombre": "POSTOBON MZ 400 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 100,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "018",
+   "nombre": "COLOMBIANA 400 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 100,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "019",
+   "nombre": "POSTOBON UVA 1.5 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 250,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "020",
+   "nombre": "POSTOBON MZ 1.5 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 250,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "021",
+   "nombre": "COLOMBIANA 1.5 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 250,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "022",
+   "nombre": "SUNNY DURAZNO",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 100,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "023",
+   "nombre": "SUNNY MORA",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 100,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "024",
+   "nombre": "AGUA DE JAMAICA DEL CHAVO",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 125,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "025",
+   "nombre": "CERVEZA CLUB",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 200,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "026",
+   "nombre": "PEPSI LITRO",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 125,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "027",
+   "nombre": "FANTA UVA 500 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 100,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "028",
+   "nombre": "FANTA UVA 1350 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 200,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "029",
+   "nombre": "AGUA CON GAS 500 ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 75,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "030",
+   "nombre": "AGUA CON GAS 1.5ML",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 149,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "031",
+   "nombre": "AGUA DE JAMAICA ARTESANAL",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 100,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "PZ00159",
+   "nombre": "LASAÑA",
+   "categoria": "Complementos",
+   "tipo_categoria": "complemento",
+   "precio_centavos": 600,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "PZ0150",
+   "nombre": "PAN DE AJO",
+   "categoria": "Complementos",
+   "tipo_categoria": "complemento",
+   "precio_centavos": 149,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "PZ0151",
+   "nombre": "PAN DE AJO A LA PIZZA",
+   "categoria": "Complementos",
+   "tipo_categoria": "complemento",
+   "precio_centavos": 250,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "PZ0152",
+   "nombre": "COCA COLA 3 LT.",
+   "categoria": "Bebidas",
+   "tipo_categoria": "bebida",
+   "precio_centavos": 375,
+   "iva": "15",
+   "sin_inventario": false
+  },
+  {
+   "codigo_contifico": "PZ0154",
+   "nombre": "CAJA PERSONAL",
+   "categoria": "Cajas y domicilio",
+   "tipo_categoria": "complemento",
+   "precio_centavos": 49,
+   "iva": "15",
+   "sin_inventario": true
+  },
+  {
+   "codigo_contifico": "PZ0155",
+   "nombre": "CAJAS PEQUEÑA",
+   "categoria": "Cajas y domicilio",
+   "tipo_categoria": "complemento",
+   "precio_centavos": 75,
+   "iva": "15",
+   "sin_inventario": true
+  },
+  {
+   "codigo_contifico": "PZ0156",
+   "nombre": "CAJA MEDIANA",
+   "categoria": "Cajas y domicilio",
+   "tipo_categoria": "complemento",
+   "precio_centavos": 100,
+   "iva": "15",
+   "sin_inventario": true
+  },
+  {
+   "codigo_contifico": "PZ0157",
+   "nombre": "CAJA FAMILIAR",
+   "categoria": "Cajas y domicilio",
+   "tipo_categoria": "complemento",
+   "precio_centavos": 125,
+   "iva": "15",
+   "sin_inventario": true
+  },
+  {
+   "codigo_contifico": "PZ0158",
+   "nombre": "DOMICILIO",
+   "categoria": "Cajas y domicilio",
+   "tipo_categoria": "complemento",
+   "precio_centavos": 199,
+   "iva": "15",
+   "sin_inventario": true
+  }
+ ]
+}
