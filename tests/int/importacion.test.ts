@@ -165,3 +165,35 @@ describe("AHP-004 §8 importación", () => {
     expect(() => normalizarCarga({ xlsx_base64: Buffer.from("hola").toString("base64") })).toThrow(/xlsx/);
   });
 });
+
+describe("carga de personas (por ejemplo, exportadas de Contífico)", () => {
+  const CAB = "origen;tipo_persona;tipo_identificacion;identificacion;ruc_adicional;nombre;nombre_comercial;telefono;email;direccion;es_extranjero;es_proveedor;es_empleado\n";
+  it("crea, marca «por revisar» las identificaciones inválidas, omite teléfonos y correos malos y rechaza consumidor final y repetidas", async () => {
+    const csv = CAB
+      + "demo;natural;cedula;0102030400;0102030400001;Persona Importada Uno Demo;;0991230001;uno@demo.alhorno.test;Calle 1;no;no;no\n"
+      + "demo;natural;cedula;1710034066;;Persona Importada Mala Demo;;12;mal;;no;no;no\n"
+      + "demo;juridica;ruc;1710034065001;;Empresa Importada Demo S.A.;Importada Demo;0991230002;;;no;si;no\n"
+      + "demo;natural;cedula;9999999999;;CONSUMIDOR FINAL;;;;;no;no;no\n"
+      + "demo;natural;cedula;0102030400;;Repetida en el archivo;;;;;no;no;no\n";
+    const v = await vistaPrevia(admin, "personas", csv);
+    expect(v.filas.map((f) => f.accion)).toEqual(["crear", "crear", "crear", "error", "error"]);
+    expect(v.filas[1].resumen).toMatch(/por revisar.*teléfono omitido.*correo omitido/);
+    const sinErrores = csv.split("\n").slice(0, 4).join("\n") + "\n";
+    const v2 = await vistaPrevia(admin, "personas", sinErrores);
+    expect(v2.puede_confirmar, JSON.stringify(v2.filas.flatMap((f) => f.problemas))).toBe(true);
+    expect(await tx((t) => confirmar(t, admin, "personas", sinErrores, v2.sha256))).toMatchObject({ personas_creadas: 3, identificaciones_por_revisar: 1 });
+    expect(await q1("select ruc_adicional, telefono, origen from clientes where identificacion='0102030400' and tipo_identificacion='cedula'")).toMatchObject({ ruc_adicional: "0102030400001", telefono: "0991230001", origen: "importacion" });
+    expect(await q1("select identificacion_por_revisar, telefono, email from clientes where identificacion='1710034066'")).toMatchObject({ identificacion_por_revisar: true, telefono: null, email: null });
+    expect(await q1("select tipo_persona, es_proveedor, nombre_comercial from clientes where identificacion='1710034065001' and nombre like 'Empresa Importada%'")).toMatchObject({ tipo_persona: "juridica", es_proveedor: true, nombre_comercial: "Importada Demo" });
+  });
+
+  it("una persona que ya existe solo se completa: no se borran su teléfono, dirección ni notas", async () => {
+    await q("update clientes set direccion='Dirección propia', notas='Nota propia' where identificacion='0102030400' and tipo_identificacion='cedula'");
+    const csv = CAB + "demo;natural;cedula;0102030400;;Persona Importada Uno Demo (nuevo nombre);;0991239999;;Otra dirección;no;no;no\n";
+    const v = await vistaPrevia(admin, "personas", csv);
+    expect(v.filas[0].accion).toBe("actualizar");
+    expect(await tx((t) => confirmar(t, admin, "personas", csv, v.sha256))).toMatchObject({ personas_completadas: 1 });
+    expect(await q1("select nombre, telefono, direccion, notas from clientes where identificacion='0102030400' and tipo_identificacion='cedula'"))
+      .toMatchObject({ nombre: "Persona Importada Uno Demo (nuevo nombre)", telefono: "0991230001", direccion: "Dirección propia", notas: "Nota propia" });
+  });
+});

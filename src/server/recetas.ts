@@ -49,6 +49,9 @@ export type FormulaItem = { consumo: Consumo; versiones: string[]; faltantes: st
 export async function formulaUnidad(tx: Tx, p: { producto_id: string; tamano_id: string | null; masa_id: string | null; extras: string[]; modalidad: Modalidad }, cache: CacheRecetas = new Map()): Promise<FormulaItem> {
   const consumo: Consumo = new Map(), versiones = new Set<string>(), faltantes: string[] = [];
   const buscar = (sql: string, params: unknown[]) => q1<{ id: string }>(sql, params, tx);
+  // servicio o cargo (domicilio, caja que se cobra aparte): se vende sin receta y no descuenta inventario
+  const prod = await q1<{ sin_inventario: boolean }>("select sin_inventario from productos where id=$1", [p.producto_id], tx);
+  if (prod?.sin_inventario) return { consumo, versiones: [], faltantes: [] };
   const principal = await buscar("select id from recetas where clase='producto' and producto_id=$1 and tamano_id is not distinct from $2", [p.producto_id, p.tamano_id]);
   const vp = principal && (await aprobadaDe(tx, principal.id, cache));
   if (!vp) faltantes.push("fórmula del producto"); else await expandir(tx, vp, 1, consumo, versiones, cache, [], faltantes);

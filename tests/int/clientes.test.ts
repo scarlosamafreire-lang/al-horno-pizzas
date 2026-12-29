@@ -67,8 +67,43 @@ describe("comprador de la factura", () => {
     const p = await pedidoCobrado();
     expect(await tx((t) => registrarComprador(t, caja, p, { tipo: "consumidor_final" }))).toBeNull();
     expect(await tx((t) => registrarComprador(t, caja, p, { tipo: "cedula", identificacion: "", razon_social: "X Y" }))).toBeNull();
-    expect(await tx((t) => registrarComprador(t, cocina, p, { tipo: "cedula", identificacion: "0102030405", razon_social: "Sin Permiso Demo" }))).toBeNull();
+    expect(await tx((t) => registrarComprador(t, cocina, p, { tipo: "cedula", identificacion: "0102030400", razon_social: "Sin Permiso Demo" }))).toBeNull();
     expect(Number((await q1<{ n: string }>("select count(*) n from clientes"))!.n)).toBe(antes);
     await q("select 1"); // la conexión sigue sana
+  });
+});
+
+describe("ficha de persona (como en Contífico)", () => {
+  it("editar solo algunos campos NO borra los demás (dirección, identificación, notas, teléfono)", async () => {
+    const id = await tx((t) => guardarCliente(t, caja, { nombre: "Persona Completa Demo", telefono: "0987654321", tipo_identificacion: "cedula", identificacion: "0102030400",
+      direccion: "Av. Ficticia 5", notas: "Cliente frecuente", nombre_comercial: "Completa Demo", es_extranjero: false }));
+    await tx((t) => guardarCliente(t, caja, { id, nombre: "Persona Completa Demo (editada)", email: "completa@demo.alhorno.test" }));
+    const c = await q1<Record<string, unknown>>("select nombre, telefono, identificacion, direccion, notas, nombre_comercial, email from clientes where id=$1", [id]);
+    expect(c).toMatchObject({ nombre: "Persona Completa Demo (editada)", telefono: "0987654321", identificacion: "0102030400", direccion: "Av. Ficticia 5", notas: "Cliente frecuente", nombre_comercial: "Completa Demo", email: "completa@demo.alhorno.test" });
+  });
+
+  it("valida cédula, RUC, RUC adicional, persona jurídica con RUC y no repite identificación ni teléfono", async () => {
+    await expect(tx((t) => guardarCliente(t, caja, { nombre: "Cédula Mala", tipo_identificacion: "cedula", identificacion: "1710034066" }))).rejects.toMatchObject({ codigo: "VALIDACION" });
+    await expect(tx((t) => guardarCliente(t, caja, { nombre: "RUC Malo", tipo_identificacion: "ruc", identificacion: "1710034065000" }))).rejects.toMatchObject({ codigo: "VALIDACION" });
+    await expect(tx((t) => guardarCliente(t, caja, { nombre: "Jurídica Sin RUC", tipo_persona: "juridica", tipo_identificacion: "cedula", identificacion: "0102030400" }))).rejects.toMatchObject({ codigo: "VALIDACION" });
+    await expect(tx((t) => guardarCliente(t, caja, { nombre: "RUC Adicional Malo", tipo_identificacion: "cedula", identificacion: "1710034065", ruc_adicional: "1234567890001" }))).rejects.toMatchObject({ codigo: "VALIDACION" });
+    await expect(tx((t) => guardarCliente(t, caja, { nombre: "Repetida", tipo_identificacion: "cedula", identificacion: "0102030400" }))).rejects.toMatchObject({ codigo: "CONFLICTO" });
+    await expect(tx((t) => guardarCliente(t, caja, { nombre: "Teléfono Repetido", telefono: "098 765 4321" }))).rejects.toMatchObject({ codigo: "CONFLICTO" });
+    await expect(tx((t) => guardarCliente(t, cocina, { nombre: "Sin Permiso" }))).rejects.toMatchObject({ codigo: "PROHIBIDO" });
+    const j = await tx((t) => guardarCliente(t, caja, { nombre: "Empresa Jurídica Demo S.A.", tipo_persona: "juridica", tipo_identificacion: "ruc", identificacion: "0102030400001", nombre_comercial: "Jurídica Demo" }));
+    expect(await q1("select tipo_persona, identificacion from clientes where id=$1", [j])).toMatchObject({ tipo_persona: "juridica", identificacion: "0102030400001" });
+  });
+
+  it("una identificación «por revisar» (importada inválida) se corrige y pierde la marca", async () => {
+    const r = await q1<{ id: string }>("insert into clientes(nombre, tipo_identificacion, identificacion, identificacion_por_revisar, origen) values ('Importada Mala Demo','cedula','1710034066',true,'contifico') returning id");
+    await tx((t) => guardarCliente(t, caja, { id: r!.id, nombre: "Importada Mala Demo", tipo_identificacion: "cedula", identificacion: "0912345675" }));
+    expect(await q1("select identificacion, identificacion_por_revisar from clientes where id=$1", [r!.id])).toMatchObject({ identificacion: "0912345675", identificacion_por_revisar: false });
+  });
+
+  it("la lista filtra en el servidor por nombre comercial, identificación y teléfono", async () => {
+    const { clientesConMetricas } = await import("@/server/crm");
+    expect((await clientesConMetricas(undefined, "Jurídica Demo")).map((c) => (c as { nombre: string }).nombre)).toContain("Empresa Jurídica Demo S.A.");
+    expect((await clientesConMetricas(undefined, "0102030400")).map((c) => (c as { nombre: string }).nombre)).toContain("Persona Completa Demo (editada)");
+    expect((await clientesConMetricas(undefined, "987 654")).length).toBeGreaterThan(0);
   });
 });

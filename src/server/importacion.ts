@@ -19,11 +19,12 @@ import { entradaLote } from "./inventario";
 import { guardarProducto } from "./menu";
 import { crearReceta, crearVersion } from "./recetas";
 import { crearUsuario } from "./usuarios";
+import { isCedula, isRuc } from "@/lib/sri/tax-id.js";
 import { guardarProveedor } from "./compras";
 import { libroXlsx } from "@/lib/exportar/xlsx";
 import { leerXlsx, filasACsv, XlsxInvalido } from "@/lib/exportar/xlsx-leer";
 
-export type TipoImportacion = "menu" | "extras" | "insumos" | "recetas" | "inventario_inicial" | "proveedores" | "comisiones" | "usuarios";
+export type TipoImportacion = "menu" | "extras" | "personas" | "insumos" | "recetas" | "inventario_inicial" | "proveedores" | "comisiones" | "usuarios";
 type Col = { clave: string; titulo: string; ayuda: string; requerida?: boolean; lista?: string[] };
 export type FilaPrevia = { fila: number; accion: "crear" | "actualizar" | "sin_cambios" | "error"; clave: string; resumen: string; problemas: string[] };
 type Ctx = { tx?: PoolClient; actor: Actor };
@@ -40,6 +41,7 @@ const num = (s: string | undefined) => { const t = (s ?? "").trim().replace(",",
 const siNo = (s: string | undefined) => (/^(si|sí|s|1|true)$/i.test((s ?? "").trim()) ? true : /^(no|n|0|false|)$/i.test((s ?? "").trim()) ? false : null);
 const ambienteDemo = () => process.env.AHP_AMBIENTE !== "produccion";
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
+const IVA_TEXTO: Record<string, string> = { "15": "4", "0": "0", "5": "5", "8": "8", "13": "10", "no objeto": "6", "exento": "7" };
 
 // ───────────────────────── Especificaciones ─────────────────────────
 const SPECS: Record<TipoImportacion, Spec> = {
@@ -131,13 +133,17 @@ const SPECS: Record<TipoImportacion, Spec> = {
     columnas: [ORIGEN, { clave: "codigo", titulo: "Código", ayuda: "Identifica el producto (ej. PZ-MARG).", requerida: true }, { clave: "nombre", titulo: "Nombre", ayuda: "Nombre en el menú.", requerida: true },
       { clave: "categoria", titulo: "Categoría", ayuda: "Se crea si no existe.", requerida: true }, { clave: "tipo_categoria", titulo: "Tipo de categoría", ayuda: "pizza, complemento, bebida o combo.", requerida: true, lista: ["pizza", "complemento", "bebida", "combo"] },
       { clave: "descripcion", titulo: "Descripción", ayuda: "Opcional." }, { clave: "tamano", titulo: "Tamaño", ayuda: "Código del tamaño (P, M, F…); vacío = tamaño único." },
-      { clave: "precio_usd", titulo: "Precio con IVA (USD)", ayuda: "Ej. 10,50.", requerida: true }, { clave: "usa_masa", titulo: "Usa masa", ayuda: "si / no.", lista: ["si", "no"] }, { clave: "admite_extras", titulo: "Admite extras", ayuda: "si / no.", lista: ["si", "no"] }],
+      { clave: "precio_usd", titulo: "Precio con IVA (USD)", ayuda: "Ej. 10,50.", requerida: true }, { clave: "usa_masa", titulo: "Usa masa", ayuda: "si / no.", lista: ["si", "no"] }, { clave: "admite_extras", titulo: "Admite extras", ayuda: "si / no.", lista: ["si", "no"] },
+      { clave: "codigo_auxiliar", titulo: "Código auxiliar", ayuda: "Opcional: el código en Contífico u otro sistema." }, { clave: "unidad", titulo: "Unidad", ayuda: "Opcional: unidad, porción, botella… Vacío = unidad." },
+      { clave: "iva", titulo: "IVA", ayuda: "Opcional: 15, 0, 5, 8, 13, no objeto o exento. Vacío = 15.", lista: ["15", "0", "5", "8", "13", "no objeto", "exento"] },
+      { clave: "mostrar_pos", titulo: "Se muestra en Vender", ayuda: "Opcional: si / no. Vacío = si.", lista: ["si", "no"] },
+      { clave: "sin_inventario", titulo: "No descuenta inventario", ayuda: "Opcional: si para servicios o cargos (domicilio, caja cobrada). Vacío = no.", lista: ["si", "no"] }],
     ejemplo: [{ origen: "demo", codigo: "PZ-MARG", nombre: "Margarita", categoria: "Pizzas", tipo_categoria: "pizza", descripcion: "Salsa de tomate, mozzarella y albahaca", tamano: "M", precio_usd: "10,50", usa_masa: "si", admite_extras: "si" }],
     async preparar(filas, { tx }) {
       const tam = new Map((await q<{ id: string; codigo: string }>("select id, codigo from tamanos", [], tx)).map((x) => [x.codigo.toUpperCase(), x.id]));
       const prods = new Map((await q<{ id: string; codigo: string; nombre: string }>("select id, codigo, nombre from productos", [], tx)).map((x) => [x.codigo, x]));
       const cats = new Map((await q<{ id: string; nombre: string; tipo: string }>("select id, nombre, tipo from categorias", [], tx)).map((x) => [x.nombre.toLowerCase(), x]));
-      const grupo = new Map<string, { codigo: string; nombre: string; descripcion: string; categoria: string; tipo: string; usa_masa: boolean; admite_extras: boolean; precios: { tamano_id: string | null; precio_centavos: number; tam: string }[]; filas: number[] }>();
+      const grupo = new Map<string, { codigo: string; nombre: string; descripcion: string; categoria: string; tipo: string; usa_masa: boolean; admite_extras: boolean; codigo_auxiliar: string | null; unidad: string; iva_codigo: string; mostrar_pos: boolean; sin_inventario: boolean; precios: { tamano_id: string | null; precio_centavos: number; tam: string }[]; filas: number[] }>();
       const problemasPorFila = new Map<number, string[]>();
       filas.forEach((f, i) => {
         const n = i + 2, p: string[] = [], codigo = (f.codigo ?? "").trim().toUpperCase();
@@ -152,6 +158,11 @@ const SPECS: Record<TipoImportacion, Spec> = {
         const c = aCentavos(f.precio_usd ?? ""); if (c == null || c <= 0) p.push("Precio con IVA mayor que cero y hasta 2 decimales.");
         const um = siNo(f.usa_masa), ae = siNo(f.admite_extras);
         if (um == null) p.push("Usa masa: si o no."); if (ae == null) p.push("Admite extras: si o no.");
+        const ivaTxt = (f.iva ?? "").trim().toLowerCase(), iva = ivaTxt === "" ? "4" : IVA_TEXTO[ivaTxt.replace("%", "").trim()];
+        if (!iva) p.push("IVA: 15, 0, 5, 8, 13, no objeto o exento.");
+        const mp = (f.mostrar_pos ?? "").trim() === "" ? true : siNo(f.mostrar_pos); if (mp == null) p.push("Se muestra en Vender: si o no.");
+        const si_ = (f.sin_inventario ?? "").trim() === "" ? false : siNo(f.sin_inventario); if (si_ == null) p.push("No descuenta inventario: si o no.");
+        const aux = (f.codigo_auxiliar ?? "").trim() || null; if (aux && aux.length > 40) p.push("Código auxiliar: hasta 40 caracteres.");
         const g = grupo.get(codigo);
         if (g) {
           if (g.nombre !== f.nombre.trim()) p.push(`El código ${codigo} aparece con otro nombre («${g.nombre}»).`);
@@ -160,7 +171,7 @@ const SPECS: Record<TipoImportacion, Spec> = {
         }
         problemasPorFila.set(n, p);
         if (!p.length) {
-          const x = g ?? { codigo, nombre: f.nombre.trim(), descripcion: (f.descripcion ?? "").trim(), categoria: f.categoria.trim(), tipo: f.tipo_categoria, usa_masa: um!, admite_extras: ae!, precios: [], filas: [] };
+          const x = g ?? { codigo, nombre: f.nombre.trim(), descripcion: (f.descripcion ?? "").trim(), categoria: f.categoria.trim(), tipo: f.tipo_categoria, usa_masa: um!, admite_extras: ae!, codigo_auxiliar: aux, unidad: ((f.unidad ?? "").trim().toLowerCase() || "unidad").slice(0, 30), iva_codigo: iva!, mostrar_pos: mp!, sin_inventario: si_!, precios: [], filas: [] };
           x.precios.push({ tamano_id: t ? tam.get(t)! : null, precio_centavos: c!, tam: t || "ÚNICO" }); x.filas.push(n);
           grupo.set(codigo, x);
         }
@@ -174,10 +185,10 @@ const SPECS: Record<TipoImportacion, Spec> = {
     },
     async aplicar(tx, actor, plan) {
       let creados = 0, actualizados = 0, categorias = 0;
-      for (const g of plan as { id: string | null; codigo: string; nombre: string; descripcion: string; categoria: string; categoria_id: string | null; tipo: string; usa_masa: boolean; admite_extras: boolean; precios: { tamano_id: string | null; precio_centavos: number }[] }[]) {
+      for (const g of plan as { id: string | null; codigo: string; nombre: string; descripcion: string; categoria: string; categoria_id: string | null; tipo: string; usa_masa: boolean; admite_extras: boolean; codigo_auxiliar: string | null; unidad: string; iva_codigo: string; mostrar_pos: boolean; sin_inventario: boolean; precios: { tamano_id: string | null; precio_centavos: number }[] }[]) {
         let cat = g.categoria_id ?? (await q1<{ id: string }>("select id from categorias where lower(nombre)=lower($1)", [g.categoria], tx))?.id;
         if (!cat) { cat = (await q1<{ id: string }>("insert into categorias(nombre, tipo, orden) values ($1,$2,(select coalesce(max(orden),0)+1 from categorias)) returning id", [g.categoria.slice(0, 60), g.tipo], tx))!.id; categorias++; }
-        await guardarProducto(tx, actor, { id: g.id ?? undefined, codigo: g.codigo, nombre: g.nombre, descripcion: g.descripcion, categoria_id: cat, usa_tamano: g.precios.some((x) => x.tamano_id), usa_masa: g.usa_masa, admite_extras: g.admite_extras, activo: true,
+        await guardarProducto(tx, actor, { id: g.id ?? undefined, codigo: g.codigo, nombre: g.nombre, descripcion: g.descripcion, categoria_id: cat, usa_tamano: g.precios.some((x) => x.tamano_id), usa_masa: g.usa_masa, admite_extras: g.admite_extras, activo: true, codigo_auxiliar: g.codigo_auxiliar, unidad: g.unidad, iva_codigo: g.iva_codigo, mostrar_pos: g.mostrar_pos, sin_inventario: g.sin_inventario,
           precios: g.precios.map((x) => ({ tamano_id: x.tamano_id, precio_centavos: x.precio_centavos })) });
         if (g.id) actualizados++; else creados++;
       }
@@ -225,6 +236,81 @@ const SPECS: Record<TipoImportacion, Spec> = {
         if (g.id) actualizados++; else creados++;
       }
       return { extras_creados: creados, extras_actualizados: actualizados };
+    },
+  },
+
+  personas: {
+    titulo: "Personas (clientes)", descripcion: "Clientes con su identificación y contacto (por ejemplo, exportados de Contífico). Una identificación que no pasa el dígito verificador entra marcada «por revisar»: no se puede facturar hasta corregirla. Una persona que ya existe (misma identificación) solo se completa: no se borra nada.",
+    permisos: ["clientes.gestionar"],
+    columnas: [ORIGEN, { clave: "tipo_persona", titulo: "Tipo de persona", ayuda: "natural o juridica. Vacío = natural.", lista: ["natural", "juridica"] },
+      { clave: "tipo_identificacion", titulo: "Tipo de identificación", ayuda: "cedula, ruc o pasaporte.", requerida: true, lista: ["cedula", "ruc", "pasaporte"] },
+      { clave: "identificacion", titulo: "Identificación", ayuda: "Número sin puntos ni guiones.", requerida: true },
+      { clave: "ruc_adicional", titulo: "RUC adicional", ayuda: "Opcional: el RUC de una persona natural identificada con cédula." },
+      { clave: "nombre", titulo: "Nombre o razón social", ayuda: "Como va en la factura.", requerida: true },
+      { clave: "nombre_comercial", titulo: "Nombre comercial", ayuda: "Opcional." }, { clave: "telefono", titulo: "Teléfono", ayuda: "Opcional. 8 a 15 dígitos." },
+      { clave: "email", titulo: "Correo", ayuda: "Opcional." }, { clave: "direccion", titulo: "Dirección", ayuda: "Opcional." },
+      { clave: "es_extranjero", titulo: "Es extranjero", ayuda: "si / no. Vacío = no.", lista: ["si", "no"] },
+      { clave: "es_proveedor", titulo: "Es proveedor", ayuda: "si / no. Vacío = no.", lista: ["si", "no"] },
+      { clave: "es_empleado", titulo: "Es empleado", ayuda: "si / no. Vacío = no.", lista: ["si", "no"] }],
+    ejemplo: [{ origen: "demo", tipo_persona: "natural", tipo_identificacion: "cedula", identificacion: "1710034065", ruc_adicional: "", nombre: "Cliente Ficticio Demo", nombre_comercial: "", telefono: "0990000001", email: "cliente@demo.alhorno.test", direccion: "Calle Ficticia 1", es_extranjero: "no", es_proveedor: "no", es_empleado: "no" }],
+    async preparar(filas, { tx }) {
+      const exist = new Map((await q<{ id: string; k: string }>("select id, tipo_identificacion || '|' || identificacion k from clientes where identificacion is not null", [], tx)).map((x) => [x.k, x.id]));
+      const tels = new Map((await q<{ id: string; telefono: string }>("select id, telefono from clientes where telefono is not null", [], tx)).map((x) => [x.telefono, x.id]));
+      const vistos = new Set<string>(), telsArchivo = new Set<string>();
+      const plan: Record<string, unknown>[] = [];
+      const previa: FilaPrevia[] = filas.map((f, i) => {
+        const p: string[] = [], notas: string[] = [];
+        const tipo = (f.tipo_identificacion ?? "").trim().toLowerCase(), id = (f.identificacion ?? "").replace(/[\s.-]/g, "").toUpperCase();
+        const tp = ((f.tipo_persona ?? "").trim().toLowerCase() || "natural").replace("jurídica", "juridica");
+        const nombre = (f.nombre ?? "").trim();
+        if (!["cedula", "ruc", "pasaporte"].includes(tipo)) p.push("Tipo de identificación: cedula, ruc o pasaporte.");
+        if (!id) p.push("Falta la identificación.");
+        if (id === "9999999999" || id === "9999999999999") p.push("Consumidor final: no se registra como persona.");
+        if (!["natural", "juridica"].includes(tp)) p.push("Tipo de persona: natural o juridica.");
+        if (nombre.length < 2) p.push("Falta el nombre o razón social.");
+        const valida = tipo === "cedula" ? isCedula(id) : tipo === "ruc" ? isRuc(id) : /^[A-Z0-9]{5,20}$/.test(id);
+        if (id && !valida && !p.length) notas.push("identificación por revisar");
+        const k = `${tipo}|${id}`;
+        if (vistos.has(k)) p.push("Identificación repetida en el archivo."); vistos.add(k);
+        let ruc = (f.ruc_adicional ?? "").replace(/\D/g, "") || null;
+        if (ruc && (!isRuc(ruc) || tipo !== "cedula")) { notas.push("RUC adicional omitido (no válido o la identificación ya es RUC)"); ruc = null; }
+        let tel: string | null = (f.telefono ?? "").replace(/[\s()-]/g, "").split(/[,;/]/)[0] || null;
+        if (tel && !/^\+?\d{8,15}$/.test(tel)) { notas.push("teléfono omitido (formato no válido)"); tel = null; }
+        if (tel && ((tels.has(tel) && tels.get(tel) !== exist.get(k)) || telsArchivo.has(tel))) { notas.push("teléfono omitido (ya lo tiene otra persona)"); tel = null; }
+        if (tel) telsArchivo.add(tel);
+        let email: string | null = (f.email ?? "").trim().toLowerCase() || null;
+        if (email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)) { notas.push("correo omitido (formato no válido)"); email = null; }
+        const sn = (v: string | undefined) => siNo(v) ?? false;
+        const accion = p.length ? "error" : exist.has(k) ? "actualizar" : "crear";
+        if (!p.length) plan.push({ id: exist.get(k) ?? null, tipo_persona: tp, tipo_identificacion: tipo, identificacion: id.slice(0, 20), por_revisar: !valida, ruc_adicional: ruc,
+          nombre: nombre.slice(0, 120), nombre_comercial: (f.nombre_comercial ?? "").trim() === nombre ? "" : (f.nombre_comercial ?? "").trim().slice(0, 120), telefono: tel, email,
+          direccion: (f.direccion ?? "").trim().slice(0, 300), es_extranjero: sn(f.es_extranjero), es_proveedor: sn(f.es_proveedor), es_empleado: sn(f.es_empleado) });
+        return { fila: i + 2, accion, clave: k, problemas: p, resumen: `${nombre || "(sin nombre)"} · ${tipo} ${id}${notas.length ? ` · ${notas.join(" · ")}` : ""}` };
+      });
+      return { previa, plan };
+    },
+    async aplicar(tx, actor, plan) {
+      exigir(actor, "clientes.gestionar");
+      let creadas = 0, completadas = 0, porRevisar = 0;
+      const origen = "importacion";
+      for (const x of plan as { id: string | null; tipo_persona: string; tipo_identificacion: string; identificacion: string; por_revisar: boolean; ruc_adicional: string | null; nombre: string; nombre_comercial: string; telefono: string | null; email: string | null; direccion: string; es_extranjero: boolean; es_proveedor: boolean; es_empleado: boolean }[]) {
+        if (x.por_revisar) porRevisar++;
+        if (x.id) {
+          // completar sin borrar: solo llena lo vacío; nombre, tipo y marcas se actualizan
+          await q(`update clientes set nombre=$2, tipo_persona=$3, nombre_comercial=case when $4 <> '' then $4 else nombre_comercial end, ruc_adicional=coalesce(ruc_adicional, $5),
+              telefono=coalesce(telefono, $6), email=coalesce(email, $7), direccion=case when direccion = '' then $8 else direccion end,
+              es_extranjero=$9, es_proveedor=es_proveedor or $10, es_empleado=es_empleado or $11 where id=$1`,
+            [x.id, x.nombre, x.tipo_persona, x.nombre_comercial, x.ruc_adicional, x.telefono, x.email, x.direccion, x.es_extranjero, x.es_proveedor, x.es_empleado], tx);
+          completadas++;
+        } else {
+          await q(`insert into clientes(nombre, tipo_persona, tipo_identificacion, identificacion, identificacion_por_revisar, ruc_adicional, nombre_comercial, telefono, email, direccion,
+              es_extranjero, es_proveedor, es_empleado, origen) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+            [x.nombre, x.tipo_persona, x.tipo_identificacion, x.identificacion, x.por_revisar, x.ruc_adicional, x.nombre_comercial, x.telefono, x.email, x.direccion, x.es_extranjero, x.es_proveedor, x.es_empleado, origen], tx);
+          creadas++;
+        }
+      }
+      await auditar(tx, actor, "crm.personas_importadas", "cliente", null, { creadas, completadas, por_revisar: porRevisar });
+      return { personas_creadas: creadas, personas_completadas: completadas, identificaciones_por_revisar: porRevisar };
     },
   },
 

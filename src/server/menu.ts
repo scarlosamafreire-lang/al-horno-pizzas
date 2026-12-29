@@ -7,12 +7,15 @@ import { existenciasLibres, unidadesPosibles } from "./inventario";
 import { formulaUnidad, costoConsumo, type CacheRecetas } from "./recetas";
 import type { Actor } from "./seguridad/permisos";
 
+/** Tarifas de IVA vigentes que se pueden asignar a un producto (catálogo del SRI). */
+export const IVA_VIGENTES = ["4", "0", "5", "8", "10", "6", "7"];
+
 /** Pizzas primero (es una pizzería), luego combos, complementos y bebidas; dentro de cada tipo, el orden configurado. */
 export const ORDEN_CATEGORIAS = "case c.tipo when 'pizza' then 0 when 'combo' then 1 when 'complemento' then 2 else 3 end, c.orden";
 
 export async function catalogoConDisponibilidad(tx?: Tx) {
-  const productos = await q<{ id: string; codigo: string; nombre: string; descripcion: string; categoria: string; categoria_tipo: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; iva_codigo: string }>(
-    `select p.id, p.codigo, p.nombre, p.descripcion, c.nombre categoria, c.tipo categoria_tipo, p.usa_tamano, p.usa_masa, p.admite_extras, p.activo, p.iva_codigo
+  const productos = await q<{ id: string; codigo: string; nombre: string; descripcion: string; categoria: string; categoria_tipo: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; iva_codigo: string; codigo_auxiliar: string | null; codigo_barras: string | null; unidad: string; mostrar_pos: boolean; sin_inventario: boolean }>(
+    `select p.id, p.codigo, p.nombre, p.descripcion, c.nombre categoria, c.tipo categoria_tipo, p.usa_tamano, p.usa_masa, p.admite_extras, p.activo, p.iva_codigo, p.codigo_auxiliar, p.codigo_barras, p.unidad, p.mostrar_pos, p.sin_inventario
      from productos p join categorias c on c.id=p.categoria_id order by ${ORDEN_CATEGORIAS}, p.orden, p.nombre`, [], tx);
   const precios = await q<{ producto_id: string; tamano_id: string | null; precio_centavos: string }>("select producto_id, tamano_id, precio_centavos from precios", [], tx);
   const tamanos = await q<{ id: string; codigo: string; nombre: string; porciones: number }>("select * from tamanos order by orden", [], tx);
@@ -37,7 +40,8 @@ export async function catalogoConDisponibilidad(tx?: Tx) {
   return { productos: out, tamanos, masas, extras: extras.map((e) => ({ ...e, precios: extraPrecios.filter((x) => x.extra_id === e.id).map((x) => ({ tamano_id: x.tamano_id, precio_centavos: Number(x.precio_centavos) })) })) };
 }
 
-export async function guardarProducto(tx: Tx, actor: Actor, d: { id?: string; codigo: string; nombre: string; descripcion?: string; categoria_id: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; precios: { tamano_id: string | null; precio_centavos: number }[] }) {
+export async function guardarProducto(tx: Tx, actor: Actor, d: { id?: string; codigo: string; nombre: string; descripcion?: string; categoria_id: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; precios: { tamano_id: string | null; precio_centavos: number }[];
+  codigo_auxiliar?: string | null; codigo_barras?: string | null; unidad?: string; iva_codigo?: string; mostrar_pos?: boolean; sin_inventario?: boolean }) {
   exigir(actor, "menu.gestionar");
   const codigo = d.codigo?.trim().toUpperCase();
   if (!/^[A-Z0-9-]{2,25}$/.test(codigo ?? "")) throw falla("VALIDACION", "Código: 2 a 25 letras, números o guiones.");
@@ -46,13 +50,26 @@ export async function guardarProducto(tx: Tx, actor: Actor, d: { id?: string; co
   for (const p of d.precios) if (!(Number.isInteger(p.precio_centavos) && p.precio_centavos > 0 && p.precio_centavos < 1_000_000)) throw falla("VALIDACION", "Precios en centavos, mayores que cero.");
   if (d.usa_tamano && d.precios.some((p) => !p.tamano_id)) throw falla("VALIDACION", "Con tamaños, cada precio indica su tamaño.");
   if (!d.usa_tamano && (d.precios.length !== 1 || d.precios[0].tamano_id)) throw falla("VALIDACION", "Sin tamaños, el producto tiene un único precio.");
-  const vals = [codigo, d.nombre.trim().slice(0, 80), (d.descripcion ?? "").slice(0, 300), d.categoria_id, d.usa_tamano, d.usa_masa, d.admite_extras, d.activo];
-  const r = d.id ? await q1<{ id: string }>("update productos set codigo=$2, nombre=$3, descripcion=$4, categoria_id=$5, usa_tamano=$6, usa_masa=$7, admite_extras=$8, activo=$9 where id=$1 returning id", [d.id, ...vals], tx)
-    : await q1<{ id: string }>("insert into productos(codigo, nombre, descripcion, categoria_id, usa_tamano, usa_masa, admite_extras, activo) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id", vals, tx);
+  const aux = d.codigo_auxiliar?.trim() || null, barras = d.codigo_barras?.trim() || null, unidad = (d.unidad ?? "unidad").trim().toLowerCase() || "unidad";
+  const iva = d.iva_codigo ?? "4";
+  if (aux && aux.length > 40) throw falla("VALIDACION", "Código auxiliar: hasta 40 caracteres.");
+  if (barras && !/^[0-9A-Za-z-]{4,40}$/.test(barras)) throw falla("VALIDACION", "Código de barras: 4 a 40 letras, números o guiones.");
+  if (unidad.length > 30) throw falla("VALIDACION", "Unidad: hasta 30 caracteres.");
+  if (!IVA_VIGENTES.includes(iva)) throw falla("VALIDACION", "Tarifa de IVA no vigente.");
+  for (const [col, v, nombre] of [["lower(codigo_auxiliar)", aux?.toLowerCase(), "código auxiliar"], ["codigo_barras", barras, "código de barras"]] as const) {
+    if (!v) continue;
+    const otro = await q1<{ nombre: string }>(`select nombre from productos where ${col} = $1 and id is distinct from $2`, [v, d.id ?? null], tx);
+    if (otro) throw falla("CONFLICTO", `El ${nombre} ya lo usa «${otro.nombre}».`);
+  }
+  const vals = [codigo, d.nombre.trim().slice(0, 80), (d.descripcion ?? "").slice(0, 300), d.categoria_id, d.usa_tamano, d.usa_masa, d.admite_extras, d.activo, aux, barras, unidad, iva, d.mostrar_pos ?? true, d.sin_inventario ?? false];
+  const r = d.id ? await q1<{ id: string }>(`update productos set codigo=$2, nombre=$3, descripcion=$4, categoria_id=$5, usa_tamano=$6, usa_masa=$7, admite_extras=$8, activo=$9,
+        codigo_auxiliar=$10, codigo_barras=$11, unidad=$12, iva_codigo=$13, mostrar_pos=$14, sin_inventario=$15 where id=$1 returning id`, [d.id, ...vals], tx)
+    : await q1<{ id: string }>(`insert into productos(codigo, nombre, descripcion, categoria_id, usa_tamano, usa_masa, admite_extras, activo, codigo_auxiliar, codigo_barras, unidad, iva_codigo, mostrar_pos, sin_inventario)
+        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning id`, vals, tx);
   if (!r) throw falla("NO_ENCONTRADO", "Producto no encontrado.");
   const antes = await q<{ tamano_id: string | null; precio_centavos: string }>("select tamano_id, precio_centavos from precios where producto_id=$1", [r.id], tx);
   await q("delete from precios where producto_id=$1", [r.id], tx);
   for (const p of d.precios) await q("insert into precios(producto_id, tamano_id, precio_centavos) values ($1,$2,$3)", [r.id, p.tamano_id, p.precio_centavos], tx);
-  await auditar(tx, actor, d.id ? "menu.producto_editar" : "menu.producto_crear", "producto", r.id, { precios_antes: antes, precios: d.precios, activo: d.activo });
+  await auditar(tx, actor, d.id ? "menu.producto_editar" : "menu.producto_crear", "producto", r.id, { precios_antes: antes, precios: d.precios, activo: d.activo, iva_codigo: iva, mostrar_pos: d.mostrar_pos ?? true, sin_inventario: d.sin_inventario ?? false });
   return r.id;
 }

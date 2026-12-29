@@ -10,7 +10,7 @@ import { IlustracionProducto, IconoCategoria } from "@/components/ilustracion";
 import { DetallePedido } from "@/components/pedido";
 
 type Variante = { tamano_id: string | null; tamano: string; precio_centavos: number; disponibles: number; formula_pendiente: boolean };
-type Producto = { id: string; nombre: string; descripcion: string; categoria: string; categoria_tipo: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; variantes: Variante[]; disponible: boolean };
+type Producto = { id: string; nombre: string; descripcion: string; categoria: string; categoria_tipo: string; usa_tamano: boolean; usa_masa: boolean; admite_extras: boolean; activo: boolean; mostrar_pos?: boolean; variantes: Variante[]; disponible: boolean };
 type Catalogo = { productos: Producto[]; masas: { id: string; nombre: string; activa: boolean }[]; extras: { id: string; nombre: string; activo: boolean; precios: { tamano_id: string; precio_centavos: number }[] }[]; categorias: { id: string; nombre: string }[] };
 type Linea = { clave: string; producto: Producto; variante: Variante; masa_id: string | null; masa: string | null; extras: { id: string; nombre: string; precio: number }[]; cantidad: number; notas: string };
 
@@ -31,11 +31,11 @@ export function Pos() {
   const [carritoMovil, setCarritoMovil] = useState(false);
   const [buscar, setBuscar] = useState("");
 
-  const categorias = useMemo(() => [...new Set((datos?.productos ?? []).filter((p) => p.activo).map((p) => p.categoria))], [datos]);
+  const categorias = useMemo(() => [...new Set((datos?.productos ?? []).filter((p) => p.activo && p.mostrar_pos !== false).map((p) => p.categoria))], [datos]);
   const cat = categoria ?? categorias[0];
   const tipoDe = (c: string) => datos?.productos.find((p) => p.categoria === c)?.categoria_tipo ?? "complemento";
   const termino = buscar.trim().toLowerCase();
-  const visibles = (datos?.productos ?? []).filter((p) => p.activo && (termino ? `${p.nombre} ${p.descripcion}`.toLowerCase().includes(termino) : p.categoria === cat));
+  const visibles = (datos?.productos ?? []).filter((p) => p.activo && p.mostrar_pos !== false && (termino ? `${p.nombre} ${p.descripcion}`.toLowerCase().includes(termino) : p.categoria === cat));
   const estimado = lineas.reduce((s, l) => s + l.cantidad * (l.variante.precio_centavos + l.extras.reduce((a, e) => a + e.precio, 0)), 0);
   const unidades = lineas.reduce((s, l) => s + l.cantidad, 0);
   const modalidadesValidas = canal === "whatsapp" ? (["retirar", "domicilio"] as const) : MODALIDADES;
