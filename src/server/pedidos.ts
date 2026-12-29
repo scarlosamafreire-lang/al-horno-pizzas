@@ -109,7 +109,12 @@ export type EntradaPedido = {
   local_externo?: string | null; id_externo?: string | null; ingreso_manual?: boolean;
   externo?: { total_centavos?: number; descuento_centavos?: number; descuento_financiado_por?: "local" | "plataforma"; pagado?: boolean; mapeo_incompleto?: boolean; envio_centavos?: number };
   enviar_a_cocina?: boolean; clave_idempotencia?: string | null;
+  /** Valor del domicilio que indica caja en este pedido (centavos, IVA incluido). Si no viene, se usa el de Configuración. */
+  envio_centavos?: number | null;
 };
+
+/** Valor mínimo del domicilio cuando se cobra (centavos). Un domicilio sin costo se registra como 0 y se marca expresamente. */
+export const DOMICILIO_MINIMO = 150;
 
 export type ResultadoPedido = { id: string; numero: number; duplicado: boolean; tracker_token: string | null; advertencias: string[] };
 
@@ -180,7 +185,12 @@ export async function crearPedido(tx: PoolClient, actor: Actor, e: EntradaPedido
     if (!(d > 0 && d <= subtotal)) throw falla("VALIDACION", "Descuento manual fuera de rango.");
     descuento = d; financiado = "local";
   }
-  let envio = e.modalidad === "domicilio" && !externo ? cfg.envio_centavos : 0;
+  if (e.envio_centavos != null) {
+    const v = Number(e.envio_centavos);
+    if (e.modalidad !== "domicilio" || externo) throw falla("VALIDACION", "El valor del domicilio solo aplica a pedidos a domicilio propios.");
+    if (!Number.isInteger(v) || (v !== 0 && v < DOMICILIO_MINIMO) || v > 5000) throw falla("VALIDACION", "Valor del domicilio: desde $1,50 hasta $50,00 (o marcar «Domicilio sin costo»).");
+  }
+  let envio = e.modalidad === "domicilio" && !externo ? (e.envio_centavos != null ? Number(e.envio_centavos) : cfg.envio_centavos) : 0;
   let total = subtotal - descuento + envio;
   if (externo && e.externo) {
     // importes reportados por la plataforma (fuente oficial de lo cobrado al cliente); se registra si difieren del catálogo

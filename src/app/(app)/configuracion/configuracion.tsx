@@ -32,7 +32,7 @@ export function Configuracion() {
         <Panel titulo="WhatsApp y domicilio">
           <div className="grid grid-cols-2 gap-3">
             <Campo etiqueta="Reserva de insumos (min)" ayuda="Tiempo que se apartan los insumos esperando la transferencia.">{num("reserva_minutos")}</Campo>
-            <Campo etiqueta="Costo de envío propio (USD)" ayuda="0 = sin costo de envío.">{(id) => <EntradaDolares id={id} centavos={c.envio_centavos} alCambiar={(v) => setC({ ...c, envio_centavos: v ?? 0 })} />}</Campo>
+            <Campo etiqueta="Valor del domicilio propuesto (USD)" ayuda="Caja lo ve ya escrito en cada pedido a domicilio y puede cambiarlo. Mínimo $1,50.">{(id) => <EntradaDolares id={id} centavos={c.envio_centavos} alCambiar={(v) => setC({ ...c, envio_centavos: v ?? 0 })} />}</Campo>
             <Campo etiqueta="Devolución que caja registra sola (USD)" ayuda="Por encima de este valor la devolución la autoriza administración o la propietaria.">{(id) => <EntradaDolares id={id} centavos={c.devolucion_limite_caja_centavos} alCambiar={(v) => setC({ ...c, devolucion_limite_caja_centavos: v ?? 0 })} />}</Campo>
           </div>
         </Panel>

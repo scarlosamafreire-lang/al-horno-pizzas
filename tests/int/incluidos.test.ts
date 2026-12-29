@@ -57,3 +57,25 @@ describe("ingredientes incluidos", () => {
     await expect(tx((t) => crearPedido(t, caja, { canal: "mostrador", modalidad: "para_llevar", items: [{ producto_id: "x", cantidad: 1 }] }))).rejects.toMatchObject({ codigo: "VALIDACION" });
   });
 });
+
+describe("valor del domicilio que indica caja", () => {
+  const dom = (extra: Record<string, unknown> = {}) => ({ canal: "mostrador" as const, modalidad: "domicilio" as const, direccion_entrega: "Calle Ficticia 7", items: [margM({ incluidos: [S.extras["EX-PEPP"], S.extras["EX-CHAMP"]] })], ...extra });
+  it("se cobra automático con el valor que escribe caja (mínimo $1,50, o 0 si se marca sin costo); sin valor usa el de Configuración; fuera de rango o fuera de domicilio se rechaza", async () => {
+    const r = await tx((t) => crearPedido(t, caja, dom({ envio_centavos: 250 })));
+    const p = await q1<{ envio_centavos: string; total_centavos: string; subtotal_centavos: string }>("select envio_centavos, total_centavos, subtotal_centavos from pedidos where id=$1", [r.id]);
+    expect(Number(p!.envio_centavos)).toBe(250);
+    expect(Number(p!.total_centavos)).toBe(Number(p!.subtotal_centavos) + 250);
+    const { leerConfig } = await import("@/server/config");
+    const cfg = (await leerConfig()).envio_centavos;
+    const r2 = await tx((t) => crearPedido(t, caja, dom()));
+    expect(Number((await q1<{ envio_centavos: string }>("select envio_centavos from pedidos where id=$1", [r2.id]))!.envio_centavos)).toBe(cfg);
+    const r3 = await tx((t) => crearPedido(t, caja, dom({ envio_centavos: 0 })));
+    expect(Number((await q1<{ envio_centavos: string }>("select envio_centavos from pedidos where id=$1", [r3.id]))!.envio_centavos)).toBe(0);
+    await expect(tx((t) => crearPedido(t, caja, dom({ envio_centavos: 6000 })))).rejects.toMatchObject({ codigo: "VALIDACION" });
+    await expect(tx((t) => crearPedido(t, caja, dom({ envio_centavos: 149 })))).rejects.toMatchObject({ codigo: "VALIDACION" }); // nunca menos de $1,50
+    const r4 = await tx((t) => crearPedido(t, caja, dom({ envio_centavos: 150 })));
+    expect(Number((await q1<{ envio_centavos: string }>("select envio_centavos from pedidos where id=$1", [r4.id]))!.envio_centavos)).toBe(150);
+    await expect(tx((t) => crearPedido(t, caja, dom({ envio_centavos: 1.5 })))).rejects.toMatchObject({ codigo: "VALIDACION" });
+    await expect(tx((t) => crearPedido(t, caja, { canal: "mostrador", modalidad: "para_llevar", items: [margM({ incluidos: [S.extras["EX-PEPP"], S.extras["EX-CHAMP"]] })], envio_centavos: 100 }))).rejects.toMatchObject({ codigo: "VALIDACION" });
+  });
+});

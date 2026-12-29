@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { api, useDatos, claveUnica } from "@/lib/cliente";
 import { BuscadorCliente, type ClienteBuscado } from "@/components/buscador-cliente";
 import { MODALIDAD, usd } from "@/lib/etiquetas";
-import { Boton, Campo, Cargando, Dialogo, ErrorCarga, Icono, Insignia, Nota, useAvisos } from "@/components/ui";
+import { EntradaDolares, Boton, Campo, Cargando, Dialogo, ErrorCarga, Icono, Insignia, Nota, useAvisos } from "@/components/ui";
 import { IlustracionProducto, IconoCategoria } from "@/components/ilustracion";
 import { DetallePedido } from "@/components/pedido";
 
@@ -18,6 +18,10 @@ const MODALIDADES = ["para_llevar", "servir", "retirar", "domicilio"] as const;
 
 export function Pos() {
   const { datos, error, recargar } = useDatos<Catalogo>("/api/catalogo", { vivo: true, intervalo: 60000 });
+  const config = useDatos<{ config: { envio_centavos: number } }>("/api/configuracion").datos?.config;
+  const [envio, setEnvio] = useState<number | null>(null); // null = aún no tocado: se propone el de Configuración
+  const [sinCostoEnvio, setSinCostoEnvio] = useState(false);
+  const envioPropuesto = Math.max(150, config?.envio_centavos ?? 0); // nunca menos de $1,50
   const avisar = useAvisos();
   const [categoria, setCategoria] = useState<string | null>(null);
   const [eligiendo, setEligiendo] = useState<Producto | null>(null);
@@ -36,15 +40,17 @@ export function Pos() {
   const tipoDe = (c: string) => datos?.productos.find((p) => p.categoria === c)?.categoria_tipo ?? "complemento";
   const termino = buscar.trim().toLowerCase();
   const visibles = (datos?.productos ?? []).filter((p) => p.activo && p.mostrar_pos !== false && (termino ? `${p.nombre} ${p.descripcion}`.toLowerCase().includes(termino) : p.categoria === cat));
-  const estimado = lineas.reduce((s, l) => s + l.cantidad * (l.variante.precio_centavos + l.extras.reduce((a, e) => a + e.precio, 0)), 0);
+  const valorEnvio = sinCostoEnvio ? 0 : envio ?? envioPropuesto;
+  const envioInvalido = modalidad === "domicilio" && !sinCostoEnvio && valorEnvio < 150;
+  const estimado = lineas.reduce((s, l) => s + l.cantidad * (l.variante.precio_centavos + l.extras.reduce((a, e) => a + e.precio, 0)), 0) + (modalidad === "domicilio" ? valorEnvio : 0);
   const unidades = lineas.reduce((s, l) => s + l.cantidad, 0);
   const modalidadesValidas = canal === "whatsapp" ? (["retirar", "domicilio"] as const) : MODALIDADES;
 
-  const limpiar = () => { setLineas([]); setMesa(""); setNombre(""); setCliente(null); setDireccion(""); setReferencia(""); setHora(""); setNotas(""); setCupon(""); setClave(claveUnica()); };
+  const limpiar = () => { setLineas([]); setMesa(""); setNombre(""); setCliente(null); setDireccion(""); setReferencia(""); setHora(""); setNotas(""); setCupon(""); setEnvio(null); setSinCostoEnvio(false); setClave(claveUnica()); };
   const crear = async () => {
     const hoy = new Date();
     const r = await api<{ id: string; numero: number; duplicado: boolean; advertencias: string[]; tracker_token: string | null }>("/api/pedidos", {
-      canal, modalidad, cliente_id: cliente?.id ?? null, nombre_cliente: nombre || null, mesa: modalidad === "servir" ? mesa : null, direccion_entrega: modalidad === "domicilio" ? direccion : null,
+      canal, modalidad, cliente_id: cliente?.id ?? null, nombre_cliente: nombre || null, mesa: modalidad === "servir" ? mesa : null, direccion_entrega: modalidad === "domicilio" ? direccion : null, envio_centavos: modalidad === "domicilio" ? valorEnvio : null,
       referencia_entrega: modalidad === "domicilio" ? referencia : null, referencia_retiro: modalidad === "retirar" ? (referencia || nombre) : null,
       hora_pactada: modalidad === "retirar" && horaPactada ? new Date(`${hoy.toISOString().slice(0, 10)}T${horaPactada}:00-05:00`).toISOString() : null,
       notas, promocion_codigo: cupon || null, clave_idempotencia: clave,
@@ -79,7 +85,12 @@ export function Pos() {
         {modalidad === "retirar" && <><Campo etiqueta="Quién retira">{(id) => <input id={id} className="entrada" value={referencia} onChange={(e) => setReferencia(e.target.value)} />}</Campo>
           <Campo etiqueta="Hora de retiro">{(id) => <input id={id} type="time" className="entrada" value={horaPactada} onChange={(e) => setHora(e.target.value)} />}</Campo></>}
         {modalidad === "domicilio" && <><Campo etiqueta="Dirección" className="col-span-2">{(id) => <input id={id} className="entrada" value={direccion} onChange={(e) => setDireccion(e.target.value)} />}</Campo>
-          <Campo etiqueta="Referencia" className="col-span-2">{(id) => <input id={id} className="entrada" value={referencia} onChange={(e) => setReferencia(e.target.value)} />}</Campo></>}
+          <Campo etiqueta="Referencia" className="col-span-2">{(id) => <input id={id} className="entrada" value={referencia} onChange={(e) => setReferencia(e.target.value)} />}</Campo>
+          <div>
+            <Campo etiqueta="Valor del domicilio (USD)" ayuda={envioInvalido ? undefined : "Se cobra en el pedido. Cámbialo según la distancia; mínimo $1,50."}>{(id) => <EntradaDolares id={id} centavos={sinCostoEnvio ? null : valorEnvio} alCambiar={(v) => setEnvio(v ?? 0)} />}</Campo>
+            {envioInvalido && <p role="alert" className="text-[13px] text-tomate mt-1">El domicilio cuesta al menos $1,50. Si no se cobra, marca «Domicilio sin costo».</p>}
+            <label className="flex items-center gap-2 min-h-11 text-[14px]"><input type="checkbox" className="size-5" checked={sinCostoEnvio} onChange={(e) => setSinCostoEnvio(e.target.checked)} />Domicilio sin costo</label>
+          </div></>}
       </div>
       <div className="ticket p-4 pt-5">
         <div className="flex items-baseline justify-between mb-1"><h2 className="condensada text-[1.7rem] uppercase">Tu comanda</h2><span className="num text-[13px] text-oregano">{unidades} {unidades === 1 ? "producto" : "productos"}</span></div>
@@ -108,7 +119,7 @@ export function Pos() {
         <Campo etiqueta="Cupón">{(id) => <input id={id} className="entrada uppercase" value={cupon} onChange={(e) => setCupon(e.target.value.toUpperCase())} />}</Campo>
         <Campo etiqueta="Nota para cocina">{(id) => <input id={id} className="entrada" value={notas} onChange={(e) => setNotas(e.target.value)} maxLength={300} />}</Campo>
       </div>
-      <Boton variante="primario" grande disabled={!lineas.length} onClick={crear}>{canal === "mostrador" ? "Crear pedido y enviar a cocina" : "Crear pedido por WhatsApp"}</Boton>
+      <Boton variante="primario" grande disabled={envioInvalido || !lineas.length} onClick={crear}>{canal === "mostrador" ? "Crear pedido y enviar a cocina" : "Crear pedido por WhatsApp"}</Boton>
       {lineas.length > 0 && <Boton variante="fantasma" onClick={limpiar}>Vaciar pedido</Boton>}
     </div>
   );

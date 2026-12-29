@@ -60,7 +60,7 @@ const INSUMOS: [string, string, "g" | "und", "ingrediente" | "empaque", number, 
 ];
 // [código, nombre, categoría, descripción, precios P/PQ/M/F, receta de demostración para la Mediana (gramos)]
 const CARTA: [string, string, string, string, [string, string, string, string], [string, number][]][] = [
-  ["PZ-CREA", "Crea tu pizza", "Crea tu pizza", "Incluye queso mozzarella y 2 ingredientes a elección (jamón, salame, pepperoni, tocino, cheddar, carne, pollo, chorizo, aceitunas, salsa BBQ, maíz dulce, piña, champiñones, pimiento, cebolla o tomate). Cada ingrediente adicional se cobra según el tamaño.", ["3,00", "6,00", "12,00", "16,00"], [["TOM", 80], ["QUE", 150]]],
+  ["PZ-CREA", "Crea tu pizza", "Crea tu pizza", "Salsa pomodoro y queso mozzarella sin costo, más 2 ingredientes a libre elección (jamón, salame, pepperoni, tocino, cheddar, carne, pollo, chorizo, aceitunas, salsa BBQ, maíz dulce, piña, champiñones, pimiento, cebolla o tomate). Desde el tercer ingrediente, cada uno se cobra según el tamaño.", ["3,00", "6,00", "12,00", "16,00"], [["TOM", 80], ["QUE", 150]]],
   ["PZ-AMER", "Americana", "Fusión", "Pomodoro, mozzarella suizo, jamón, pepperoni y tocino.", ["3,25", "6,50", "13,50", "17,50"], [["TOM", 80], ["QUE", 140], ["JAM", 50], ["PEP", 40], ["TOC", 40]]],
   ["PZ-HAWA", "Hawaiana", "Fusión", "Pomodoro, mozzarella suizo, jamón y piña.", ["3,00", "6,00", "12,00", "16,00"], [["TOM", 80], ["QUE", 140], ["JAM", 70], ["PIN", 60]]],
   ["PZ-MEXI", "Mexicana", "Fusión", "Pomodoro, mozzarella suizo, chili con carne, pico de gallo y nachos.", ["3,50", "7,00", "14,00", "18,00"], [["TOM", 80], ["QUE", 130], ["CHILI", 80], ["PICO", 50], ["NACHO", 30]]],
@@ -129,7 +129,8 @@ const MASA_PQ: Record<string, number> = { Tradicional: 200, Delgada: 145 }; // g
   // 3b. Bebidas, complementos, cajas cobradas y domicilio de Contífico (producto de precio único; código auxiliar = código Contífico)
   paso(`bebidas, complementos, cajas y domicilio: ${await importar("menu", csv("origen;codigo;nombre;categoria;tipo_categoria;descripcion;tamano;precio_usd;usa_masa;admite_extras;codigo_auxiliar;unidad;iva;mostrar_pos;sin_inventario",
     LISTA.otros.map((o) => ["demo", codigoOtro(o), o.nombre.slice(0, 80), o.categoria, o.tipo_categoria, o.sin_inventario ? "Se cobra aparte; no descuenta inventario." : "", "", usdTxt(o.precio_centavos), "no", "no",
-      o.codigo_contifico, o.tipo_categoria === "bebida" ? "botella" : o.sin_inventario ? "servicio" : "unidad", o.iva, "si", o.sin_inventario ? "si" : "no"])))}`);
+      o.codigo_contifico, o.tipo_categoria === "bebida" ? "botella" : o.sin_inventario ? "servicio" : "unidad", o.iva, o.nombre.trim().toUpperCase() === "DOMICILIO" ? "no" : "si", o.sin_inventario ? "si" : "no"])))}`);
+  // el domicilio se cobra automático en cada pedido a domicilio (caja escribe el valor): el producto «DOMICILIO» no se muestra en Vender
 
   // 4. Ingredientes adicionales con el precio de Contífico por tamaño
   paso(`ingredientes adicionales: ${await importar("extras", csv("origen;codigo;nombre;tamano;precio_usd;activo", [...EXTRAS.flatMap(([c, n]) => TAM.map((t) => ["demo", c, n, t, PRECIO_EXTRA[t], "si"])),
