@@ -5,13 +5,14 @@ import { useState } from "react";
 import { api, useDatos, useAhora, claveUnica } from "@/lib/cliente";
 import { ACCION_CIERRE, CANAL, COMPROBANTE, IMPRESION, MODALIDAD, cantidad, fechaHora, hora, hoyEc, menos, usd } from "@/lib/etiquetas";
 import { usePuede } from "./marco";
+import { BuscadorCliente, type ClienteBuscado } from "./buscador-cliente";
 import { Boton, Campo, Cronometro, HorasPedido, BarraCalor, Dialogo, EntradaDolares, Insignia, InsigniaCanal, InsigniaEstado, InsigniaFiscal, InsigniaModalidad, InsigniaPago, Nota, Cargando, ErrorCarga, useAvisos, type Tiempo } from "./ui";
 
 type Item = { id: string; cantidad: number; descripcion: string; extras: { nombre: string }[]; notas: string; total_centavos: string };
 type Pedido = Record<string, unknown> & {
   id: string; numero: number; canal: string; modalidad: string; estado: string; estado_pago: string; estado_fiscal: string; version: number; total_centavos: string; subtotal_centavos: string;
   descuento_centavos: string; envio_centavos: string; mesa: string | null; nombre_cliente: string | null; cliente_nombre: string | null; cliente_telefono: string | null; direccion_entrega: string | null;
-  referencia_entrega: string | null; referencia_retiro: string | null; hora_pactada: string | null; id_externo: string | null; notas: string | null; comanda_emitida_en: string | null; horno_en: string | null; creado_en: string;
+  referencia_entrega: string | null; referencia_retiro: string | null; hora_pactada: string | null; id_externo: string | null; notas: string | null; comanda_emitida_en: string | null; horno_en: string | null; creado_en: string; cliente_id: string | null; cliente_tipo_identificacion: string | null; cliente_identificacion: string | null; cliente_email: string | null; cliente_direccion: string | null;
   repartidor: string | null; evidencia_entrega: string | null; tiene_tracker: boolean; mapeo_incompleto: boolean; ingreso_manual: boolean; reserva_expira_en: string | null; motivo_cancelacion: string | null;
 };
 type Detalle = {
@@ -213,7 +214,9 @@ function Contenido({ id }: { id: string }) {
       {forma === "saldo" && <FormaSaldo aFavor={aFavor} alCerrar={() => setForma(null)} alEnviar={(d) => hacer("reembolsar_saldo", d, "Saldo devuelto al cliente.")} />}
       {forma === "cobrar" && <FormaCobro saldo={saldo} alCerrar={() => setForma(null)} alCobrar={(d) => hacer("cobrar", d)} />}
       {forma === "verificar" && <FormaVerificar total={Number(p.total_centavos)} alCerrar={() => setForma(null)} alVerificar={(d) => hacer("verificar_transferencia", d, "Abono verificado. La comanda salió a cocina.")} alRechazar={(m) => hacer("rechazar_transferencia", { motivo: m }, "Aviso de transferencia rechazado.")} />}
-      {forma === "factura" && <FormaFactura total={Number(p.total_centavos)} alCerrar={() => setForma(null)} alEmitir={async (c) => { const r = await hacer("factura", { comprador: c }); avisar(`Factura ${r?.envio?.estado === "autorizado_simulado" ? "firmada y aceptada por el simulador (sin validez tributaria)" : r?.envio?.estado === "autorizado" ? "autorizada por el SRI" : `en estado: ${COMPROBANTE[r?.envio?.estado ?? ""] ?? r?.envio?.estado}`}.`); }} />}
+      {forma === "factura" && <FormaFactura total={Number(p.total_centavos)}
+        cliente={p.cliente_id ? { id: p.cliente_id, nombre: p.cliente_nombre ?? "", telefono: p.cliente_telefono, email: p.cliente_email, tipo_identificacion: p.cliente_tipo_identificacion, identificacion: p.cliente_identificacion, direccion: p.cliente_direccion ?? "" } : null}
+        alCerrar={() => setForma(null)} alEmitir={async (c, guardar) => { const r = await hacer("factura", { comprador: c, guardar_cliente: guardar }); avisar(`Factura ${r?.envio?.estado === "autorizado_simulado" ? "firmada y aceptada por el simulador (sin validez tributaria)" : r?.envio?.estado === "autorizado" ? "autorizada por el SRI" : `en estado: ${COMPROBANTE[r?.envio?.estado ?? ""] ?? r?.envio?.estado}`}.`); }} />}
       {forma === "cancelar" && <FormaTexto titulo={`Cancelar pedido #${p.numero}`} etiqueta="Motivo de la cancelación" boton="Cancelar pedido" peligro
         aviso={p.comanda_emitida_en ? "La comanda ya salió: los insumos consumidos quedan registrados como merma." : "Se liberan los insumos reservados."} alCerrar={() => setForma(null)} alEnviar={(m) => hacer("cancelar", { motivo: m }, "Pedido cancelado.")} />}
       {forma === "rechazar" && <FormaTexto titulo="Rechazar pedido de plataforma" etiqueta="Motivo (se informa a la plataforma cuando la integración esté activa)" boton="Rechazar pedido" peligro alCerrar={() => setForma(null)} alEnviar={(m) => hacer("rechazar", { motivo: m }, "Pedido rechazado.")} />}
@@ -293,14 +296,23 @@ function FormaVerificar({ total, alCerrar, alVerificar, alRechazar }: { total: n
   );
 }
 
-function FormaFactura({ total, alCerrar, alEmitir }: { total: number; alCerrar: () => void; alEmitir: (c: Record<string, unknown>) => Promise<unknown> }) {
+type TipoComprador = "consumidor_final" | "cedula" | "ruc" | "pasaporte";
+function FormaFactura({ total, cliente, alCerrar, alEmitir }: { total: number; cliente: ClienteBuscado | null; alCerrar: () => void; alEmitir: (c: Record<string, unknown>, guardar: boolean) => Promise<unknown> }) {
   const limite = total > 5000;
-  const [tipo, setTipo] = useState<"consumidor_final" | "cedula" | "ruc" | "pasaporte">(limite ? "cedula" : "consumidor_final");
-  const [identificacion, setId] = useState(""), [razon, setRazon] = useState(""), [direccion, setDir] = useState(""), [email, setEmail] = useState("");
+  const conId = (c: ClienteBuscado | null) => Boolean(c?.identificacion && ["cedula", "ruc", "pasaporte"].includes(c.tipo_identificacion ?? ""));
+  const [tipo, setTipo] = useState<TipoComprador>(conId(cliente) ? cliente!.tipo_identificacion as TipoComprador : limite ? "cedula" : "consumidor_final");
+  const [identificacion, setId] = useState(conId(cliente) ? cliente!.identificacion! : ""), [razon, setRazon] = useState(conId(cliente) ? cliente!.nombre : "");
+  const [direccion, setDir] = useState(conId(cliente) ? cliente!.direccion : ""), [email, setEmail] = useState(cliente?.email ?? "");
+  const [busqueda, setBusqueda] = useState(""), [guardar, setGuardar] = useState(true);
+  const usar = (c: ClienteBuscado) => {
+    if (conId(c)) { setTipo(c.tipo_identificacion as TipoComprador); setId(c.identificacion!); } else if (tipo === "consumidor_final") setTipo("cedula");
+    setRazon(c.nombre); setDir(c.direccion ?? ""); if (c.email) setEmail(c.email); setBusqueda("");
+  };
   return (
     <Dialogo abierto alCerrar={alCerrar} titulo="Emitir factura electrónica">
       <Nota>Entorno de pruebas: la factura se firma con un certificado ficticio y el SRI se simula. No tiene validez tributaria.</Nota>
       <div className="grid grid-cols-2 gap-3 mt-4">
+        <div className="col-span-2"><BuscadorCliente etiqueta="Buscar cliente" texto={busqueda} alCambiarTexto={setBusqueda} alElegir={usar} placeholder="Cédula, RUC, nombre o teléfono" /></div>
         <Campo etiqueta="Comprador" className="col-span-2">{(id) => (
           <select id={id} className="entrada" value={tipo} onChange={(e) => setTipo(e.target.value as typeof tipo)}>
             <option value="consumidor_final" disabled={limite}>Consumidor final{limite ? " (no disponible: más de USD 50)" : ""}</option>
@@ -312,9 +324,10 @@ function FormaFactura({ total, alCerrar, alEmitir }: { total: number; alCerrar: 
           <Campo etiqueta="Dirección" className="col-span-2">{(id) => <input id={id} className="entrada" value={direccion} onChange={(e) => setDir(e.target.value)} />}</Campo>
         </>}
         <Campo etiqueta="Correo para el RIDE (opcional)" className="col-span-2" ayuda="En esta fase no se envían correos.">{(id) => <input id={id} type="email" className="entrada" value={email} onChange={(e) => setEmail(e.target.value)} />}</Campo>
+        {tipo !== "consumidor_final" && <label className="col-span-2 flex items-center gap-2 text-[14px]"><input type="checkbox" checked={guardar} onChange={(e) => setGuardar(e.target.checked)} /> Guardar o actualizar este comprador en Clientes</label>}
       </div>
       <div className="flex justify-end gap-2 mt-4"><Boton variante="fantasma" onClick={alCerrar}>Volver</Boton>
-        <Boton variante="primario" onClick={() => alEmitir({ tipo, identificacion, razon_social: razon, direccion, email: email || undefined })}>Emitir factura de {usd(total)}</Boton></div>
+        <Boton variante="primario" onClick={() => alEmitir({ tipo, identificacion, razon_social: razon, direccion, email: email || undefined }, guardar)}>Emitir factura de {usd(total)}</Boton></div>
     </Dialogo>
   );
 }

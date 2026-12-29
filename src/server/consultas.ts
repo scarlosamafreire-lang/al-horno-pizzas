@@ -35,7 +35,7 @@ export async function listaPedidos(f: FiltroPedidos) {
 
 export async function detallePedido(id: string) {
   const p = await q1<Record<string, unknown> & { id: string; comanda_emitida_en: Date | null; eta_min: number | null; eta_max: number | null; estado: string }>(
-    "select p.*, c.nombre cliente_nombre, c.telefono cliente_telefono from pedidos p left join clientes c on c.id = p.cliente_id where p.id=$1", [id]);
+    "select p.*, c.nombre cliente_nombre, c.telefono cliente_telefono, c.tipo_identificacion cliente_tipo_identificacion, c.identificacion cliente_identificacion, c.email cliente_email, c.direccion cliente_direccion from pedidos p left join clientes c on c.id = p.cliente_id where p.id=$1", [id]);
   if (!p) throw falla("NO_ENCONTRADO", "Pedido no encontrado.");
   delete (p as Record<string, unknown>).tracker_hash;
   const [items, eventos, pagos, comprobantes, impresion, reservas] = await Promise.all([

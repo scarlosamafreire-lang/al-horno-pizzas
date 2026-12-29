@@ -3,6 +3,7 @@
 // servidor; aquí solo se arma la orden. Cada pedido lleva una clave de idempotencia: un doble toque no duplica.
 import { useMemo, useState } from "react";
 import { api, useDatos, claveUnica } from "@/lib/cliente";
+import { BuscadorCliente, type ClienteBuscado } from "@/components/buscador-cliente";
 import { MODALIDAD, usd } from "@/lib/etiquetas";
 import { Boton, Campo, Cargando, Dialogo, ErrorCarga, Icono, Insignia, Nota, useAvisos } from "@/components/ui";
 import { IlustracionProducto, IconoCategoria } from "@/components/ilustracion";
@@ -23,6 +24,7 @@ export function Pos() {
   const [lineas, setLineas] = useState<Linea[]>([]);
   const [canal, setCanal] = useState<"mostrador" | "whatsapp">("mostrador");
   const [modalidad, setModalidad] = useState<(typeof MODALIDADES)[number]>("para_llevar");
+  const [cliente, setCliente] = useState<ClienteBuscado | null>(null);
   const [mesa, setMesa] = useState(""), [nombre, setNombre] = useState(""), [direccion, setDireccion] = useState(""), [referencia, setReferencia] = useState(""), [horaPactada, setHora] = useState(""), [notas, setNotas] = useState(""), [cupon, setCupon] = useState("");
   const [clave, setClave] = useState(claveUnica);
   const [abierto, setAbierto] = useState<string | null>(null);
@@ -38,11 +40,11 @@ export function Pos() {
   const unidades = lineas.reduce((s, l) => s + l.cantidad, 0);
   const modalidadesValidas = canal === "whatsapp" ? (["retirar", "domicilio"] as const) : MODALIDADES;
 
-  const limpiar = () => { setLineas([]); setMesa(""); setNombre(""); setDireccion(""); setReferencia(""); setHora(""); setNotas(""); setCupon(""); setClave(claveUnica()); };
+  const limpiar = () => { setLineas([]); setMesa(""); setNombre(""); setCliente(null); setDireccion(""); setReferencia(""); setHora(""); setNotas(""); setCupon(""); setClave(claveUnica()); };
   const crear = async () => {
     const hoy = new Date();
     const r = await api<{ id: string; numero: number; duplicado: boolean; advertencias: string[]; tracker_token: string | null }>("/api/pedidos", {
-      canal, modalidad, nombre_cliente: nombre || null, mesa: modalidad === "servir" ? mesa : null, direccion_entrega: modalidad === "domicilio" ? direccion : null,
+      canal, modalidad, cliente_id: cliente?.id ?? null, nombre_cliente: nombre || null, mesa: modalidad === "servir" ? mesa : null, direccion_entrega: modalidad === "domicilio" ? direccion : null,
       referencia_entrega: modalidad === "domicilio" ? referencia : null, referencia_retiro: modalidad === "retirar" ? (referencia || nombre) : null,
       hora_pactada: modalidad === "retirar" && horaPactada ? new Date(`${hoy.toISOString().slice(0, 10)}T${horaPactada}:00-05:00`).toISOString() : null,
       notas, promocion_codigo: cupon || null, clave_idempotencia: clave,
@@ -68,7 +70,11 @@ export function Pos() {
       </div>
       {canal === "whatsapp" && <Nota>El pedido queda esperando la transferencia; la comanda sale cuando caja verifique el abono en el banco.</Nota>}
       <div className="grid grid-cols-2 gap-3">
-        <Campo etiqueta="Cliente" className={modalidad === "servir" ? "" : "col-span-2"}>{(id) => <input id={id} className="entrada" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre (opcional)" />}</Campo>
+        <div className={modalidad === "servir" ? "" : "col-span-2"}>
+          <BuscadorCliente etiqueta="Cliente" texto={nombre} alCambiarTexto={setNombre} elegido={cliente} placeholder="Nombre, teléfono o cédula (opcional)"
+            alElegir={(c) => { setCliente(c); setNombre(c.nombre); if (modalidad === "domicilio" && !direccion && c.direccion) setDireccion(c.direccion); }}
+            alQuitar={() => { setCliente(null); setNombre(""); }} />
+        </div>
         {modalidad === "servir" && <Campo etiqueta="Mesa">{(id) => <input id={id} className="entrada" value={mesa} onChange={(e) => setMesa(e.target.value)} />}</Campo>}
         {modalidad === "retirar" && <><Campo etiqueta="Quién retira">{(id) => <input id={id} className="entrada" value={referencia} onChange={(e) => setReferencia(e.target.value)} />}</Campo>
           <Campo etiqueta="Hora de retiro">{(id) => <input id={id} type="time" className="entrada" value={horaPactada} onChange={(e) => setHora(e.target.value)} />}</Campo></>}

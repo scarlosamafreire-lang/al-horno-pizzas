@@ -4,7 +4,7 @@ import { q, q1, type Tx } from "./db";
 import { falla } from "./errores";
 import { auditar } from "./auditoria";
 import { exigir } from "./guardias";
-import type { Actor } from "./seguridad/permisos";
+import { puede, type Actor } from "./seguridad/permisos";
 
 export async function guardarCliente(tx: Tx, actor: Actor, d: { id?: string; nombre: string; telefono?: string; email?: string; tipo_identificacion?: string | null; identificacion?: string; direccion?: string; consentimiento_marketing?: boolean; notas?: string }) {
   exigir(actor, "clientes.gestionar");
@@ -19,6 +19,42 @@ export async function guardarCliente(tx: Tx, actor: Actor, d: { id?: string; nom
         values ($1,$2,$3,$4,$5,$6,$7,$8, case when $7 then now() end) returning id`, vals, tx);
   await auditar(tx, actor, "crm.cliente", "cliente", r!.id, { consentimiento: Boolean(d.consentimiento_marketing) });
   return r!.id;
+}
+
+export type ClienteBuscado = { id: string; nombre: string; telefono: string | null; email: string | null; tipo_identificacion: string | null; identificacion: string | null; direccion: string };
+
+/** Buscador de clientes para Vender y para la factura: por teléfono o identificación (dígitos) o por nombre o correo. */
+export async function buscarClientes(texto: string, tx?: Tx): Promise<ClienteBuscado[]> {
+  const t = texto.trim().slice(0, 60);
+  if (t.length < 2) return [];
+  const digitos = t.replace(/[\s+-]/g, "");
+  const esNumero = /^\d{2,20}$/.test(digitos);
+  const patron = `%${t.replace(/[\\%_]/g, (m) => "\\" + m)}%`;
+  const campos = "select id, nombre, telefono, email, tipo_identificacion, identificacion, direccion from clientes";
+  return esNumero
+    ? q<ClienteBuscado>(`${campos} where regexp_replace(coalesce(telefono,''), '\\D', '', 'g') like $1 or identificacion like $1
+        order by (identificacion = $2) desc nulls last, nombre limit 8`, [`%${digitos}%`, digitos], tx)
+    : q<ClienteBuscado>(`${campos} where nombre ilike $1 or email ilike $1 order by nombre limit 8`, [patron], tx);
+}
+
+/**
+ * Al emitir una factura con identificación: crea o completa el cliente (por tipo + número de identificación) y enlaza el
+ * pedido si aún no tenía cliente. No borra datos existentes (teléfono, notas, consentimiento): solo completa nombre,
+ * correo y dirección. Si el usuario no gestiona clientes, no hace nada y la factura sigue su curso.
+ */
+export async function registrarComprador(tx: Tx, actor: Actor, pedidoId: string, c: { tipo?: string; identificacion?: string; razon_social?: string; direccion?: string; email?: string }) {
+  if (!c || c.tipo === "consumidor_final" || !["cedula", "ruc", "pasaporte"].includes(String(c.tipo)) || !puede(actor, "clientes.gestionar")) return null;
+  const ident = String(c.identificacion ?? "").trim().slice(0, 20), nombre = String(c.razon_social ?? "").trim().slice(0, 120);
+  if (!ident || nombre.length < 2) return null;
+  const email = c.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email) ? c.email.toLowerCase() : null;
+  const direccion = String(c.direccion ?? "").trim().slice(0, 300);
+  const ex = await q1<{ id: string }>("select id from clientes where tipo_identificacion=$1 and identificacion=$2 order by creado_en limit 1", [c.tipo, ident], tx);
+  const id = ex
+    ? (await q1<{ id: string }>(`update clientes set nombre=$2, email=coalesce($3, email), direccion=case when $4 <> '' then $4 else direccion end where id=$1 returning id`, [ex.id, nombre, email, direccion], tx))!.id
+    : (await q1<{ id: string }>("insert into clientes(nombre, email, tipo_identificacion, identificacion, direccion) values ($1,$2,$3,$4,$5) returning id", [nombre, email, c.tipo, ident, direccion], tx))!.id;
+  await q("update pedidos set cliente_id=$2 where id=$1 and cliente_id is null", [pedidoId, id], tx);
+  await auditar(tx, actor, ex ? "crm.cliente_desde_factura" : "crm.cliente_creado_desde_factura", "cliente", id, { pedido_id: pedidoId });
+  return id;
 }
 
 export const SEGMENTOS = {

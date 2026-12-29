@@ -1,4 +1,5 @@
 import { exigirReautenticacion } from "@/server/seguridad/sesiones";
+import { registrarComprador } from "@/server/crm";
 import { ruta, uuid, entero, texto } from "@/server/http";
 import { transaccion, q1 } from "@/server/db";
 import { falla } from "@/server/errores";
@@ -34,7 +35,12 @@ export const POST = ruta<B>(null, async ({ usuario, req, cuerpo: b }) => {
     case "verificar_transferencia": resultado = await transaccion((tx) => verificarTransferencia(tx, usuario, id, { banco: String(b.banco ?? ""), referencia: String(b.referencia ?? ""), fecha_abono: String(b.fecha_abono ?? ""), monto_centavos: entero(b.monto_centavos), clave_idempotencia: texto(b.clave_idempotencia, 80) })); break;
     case "rechazar_transferencia": await transaccion((tx) => rechazarTransferencia(tx, usuario, id, String(b.motivo ?? ""))); break;
     case "factura": {
-      const f = await transaccion((tx) => crearFactura(tx, usuario, id, (b.comprador ?? { tipo: "consumidor_final" }) as never));
+      const comprador = (b.comprador ?? { tipo: "consumidor_final" }) as Record<string, string>;
+      const f = await transaccion(async (tx) => {
+        const fac = await crearFactura(tx, usuario, id, comprador as never);
+        if (b.guardar_cliente !== false) await registrarComprador(tx, usuario, id, comprador); // completa o crea el cliente y enlaza el pedido
+        return fac;
+      });
       resultado = { ...f, envio: await transmitir(usuario, f.id) }; break;
     }
     case "ticket": case "precuenta": resultado = await imprimirTicket(id, b.accion, usuario); break;
