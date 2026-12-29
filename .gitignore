@@ -28,3 +28,9 @@ next-env.d.ts
 .next-e2e/
 .next-demo/
 .next-prod/
+
+# Datos reales exportados de Contífico (personas con datos personales): nunca en Git
+*.xls
+*.xlsx.local
+personas-contifico*.csv
+datos-reales/
